@@ -63,7 +63,7 @@ INK = {
 }
 MIN_OPACITY = 0.4
 MIN_FONT_SIZE = 8
-HOUSE_FONTS = {"geist", "geist mono", "instrument serif"}
+HOUSE_FONTS = {"inter", "inter variable", "monaspace neon"}
 MAX_STROKE_WIDTH = 4
 FONTS_HREF = "https://fonts.googleapis.com/css2?"
 PAGE_TAGS = {
@@ -311,7 +311,13 @@ def page_errors(tree: Tree) -> tuple[list[str], Node | None]:
         extra = sorted(set(node.attrs) - (allowed or set()))
         if allowed is None or extra:
             errors.append(f"page: unsupported <{node.tag}> {' '.join(extra)}".rstrip() + " around the diagram")
-        if node.tag == "link" and not (node.attrs.get("rel") == "stylesheet" and node.attrs.get("href", "").startswith(FONTS_HREF)):
+        if node.tag == "link" and not (
+            node.attrs.get("rel") == "stylesheet"
+            and (
+                node.attrs.get("href", "").startswith(FONTS_HREF)
+                or node.attrs.get("href", "").startswith("https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon@")
+            )
+        ):
             errors.append("page: only the Google Fonts stylesheet link is allowed")
     if svg is not None and any(node.tag not in SVG_CONTAINERS for node in svg.ancestors()):
         errors.append("page: the diagram SVG must sit in block containers (html, body, div, main, section, article)")

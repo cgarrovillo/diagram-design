@@ -1410,7 +1410,7 @@ def positioned_tspan(body: str) -> bool:
 
 
 def font_stylesheet(href: str) -> bool:
-    return href.startswith("https://fonts.googleapis.com/")
+    return href.startswith("https://fonts.googleapis.com/") or href.startswith("https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon@")
 
 
 def nonrendering_spans(source: str) -> list:

@@ -1,36 +1,37 @@
-# Annotation Callout (italic-serif aside)
+# Annotation Callout (Inter italic aside)
 
-Use for editorial asides — the "italic pointer" that marks a detail without competing with the primary diagram grammar. Think marginalia: *"structure IS the index"*, *"no imports, no configuration"*.
+Use for concise marginalia — an italic sans pointer that marks one non-obvious constraint without competing with the primary diagram grammar. Linear's brand typography uses zero serif faces, so callouts use `Inter` italic (`{callout}` from [`style-guide.md`](style-guide.md)).
 
 ## Grammar
 
 ```svg
-<!-- 1. Italic serif text: the `callout` role from style-guide.md -->
-<text x="904" y="36" fill="{ink}" font-size="14" font-style="italic"
-      font-family="{callout}" text-anchor="end">no imports, no configuration</text>
+<!-- 1. Inter italic text: the `callout` role from style-guide.md -->
+<text x="904" y="36" fill="var(--color-muted)" font-size="14" font-style="italic"
+      font-family="{callout}" letter-spacing="-0.011em" text-anchor="end">locks cart version before capture</text>
 <!-- 2. Dashed Bézier leader -->
 <path d="M 820 44 Q 700 84 520 216" fill="none"
-      stroke="{ink @ 0.40}" stroke-width="1" stroke-dasharray="4,3"/>
+      stroke="var(--color-rule-solid)" stroke-width="1" stroke-dasharray="4,3"/>
 <!-- 3. Landing dot -->
-<circle cx="520" cy="216" r="2" fill="{ink}"/>
+<circle cx="520" cy="216" r="2" fill="var(--color-muted)"/>
 ```
 
 ## Rules
-- Italic + serif together signal "editorial voice" against the diagram's sans/mono body. Don't substitute italic sans or italic mono — the combination is load-bearing.
-- Dashed path (`stroke-dasharray="4,3"`) distinguishes the callout leader from primary arrows (which are solid).
-- Place callouts in margins (top-right, bottom-left). Never inside the active diagram area.
-- Max 2 callouts per diagram. More becomes commentary, not signal.
+- Keep callouts in `Inter` (`--font-sans`) italic — never introduce any serif display font.
+- Dashed path (`stroke-dasharray="4,3"`) distinguishes the callout leader from flow arrows.
+- Place callouts in outer margins (top-right, bottom-left). Never inside the active node grid.
+- Max 2 callouts per diagram. Prefer progressive-disclosure drawers (`[data-disclosure-panel]`) when explaining concrete classes or edge cases.
 
 ## Colors
 
 | Intent | Text | Leader |
 |---|---|---|
-| Neutral aside | `ink` | `ink @ 0.40` |
-| Focal / accent | `accent` | `accent @ 0.50` |
-| Tertiary (muted) | `muted` | `ink @ 0.30` |
+| Neutral aside | `muted` | `rule-solid` |
+| Problem note | `removed` | `removed-border` |
+| Guardrail note | `added` | `added-border` |
+| Focal / accent | `accent` | `accent` |
 
 ## Anti-patterns
-- Solid arrow leader (reads as a flow arrow).
-- Italic sans or italic mono — the serif is load-bearing.
-- Callouts crossing primary arrows / lifelines — offset to a clear margin.
-- Using a callout to label something the diagram should label directly — put the label on the element.
+- Any serif font family (banned across the design system).
+- Solid arrow leader (reads as a runtime flow arrow).
+- Callouts crossing primary arrows or lifelines.
+- Using a callout to dump code identifiers that belong in a progressive-disclosure panel.

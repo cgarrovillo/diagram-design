@@ -2,7 +2,7 @@
 
 **The single source of truth for colors, typography, and tokens.** Every diagram draws from this — not from hex values inlined in other reference files. If you want to change the visual skin of Diagram Design, change this file.
 
-Default skin is a cool editorial palette — white-smoke paper, jet-black ink, burnt-tangerine accent, blue-slate muted. It's designed to look good out of the box; swap these values (or run [`onboarding.md`](onboarding.md)) and every new diagram inherits the new skin without touching any type-specific logic.
+Default skin is a Linear-inspired neutral palette paired with accessible git-diff semantic tokens: neutral light/dark paper and card surfaces, crisp hairline rules, Linear indigo neutral focal accent, git-diff RED for removed or broken problem states, and git-diff GREEN for added or proposed guardrails. Swap these values (or run [`onboarding.md`](onboarding.md)) and every new diagram inherits the new skin without touching type-specific logic.
 
 To generate your own from a website URL, see [`onboarding.md`](onboarding.md).
 
@@ -12,23 +12,32 @@ To generate your own from a website URL, see [`onboarding.md`](onboarding.md).
 
 ### Semantic roles
 
-Every token is referred to by **semantic role**, not by its hex value. Type references (`type-*.md`) and SKILL.md say `accent`, not `#bf4520`.
+Every token is referred to by **semantic role**, not by its hex value. Type references (`type-*.md`) and SKILL.md say `accent`, `removed`, or `added`, and inline SVGs bind fills and strokes to CSS custom properties (`var(--color-...)`) so Light and Dark skins switch cleanly without hardcoded light hex overrides.
 
 | Role | Purpose | Default (light) | Default (dark) |
 |---|---|---|---|
-| `paper` | Page background, default node fill | `#f5f5f5` (white-smoke) | `#2d3142` (jet-black) |
-| `paper-2` | Diagram container bg, secondary fill | `#ececec` | `#393e53` |
-| `ink` | Primary text, primary stroke | `#2d3142` (jet-black) | `#f5f5f5` (white-smoke) |
-| `ink-strong` | High-contrast text on warm accent fills | `#111111` | `#111111` |
-| `muted` | Secondary text, default arrow stroke | `#4f5d75` (blue-slate) | `#bfc0c0` (silver) |
-| `soft` | Sublabels, boundary labels | `#5a6580` | `#949eb2` |
-| `rule` | Hairline borders | `rgba(45,49,66,0.12)` | `rgba(245,245,245,0.12)` |
-| `rule-solid` | Stronger borders, baselines | `#bfc0c0` (silver) | `rgba(191,192,192,0.25)` |
-| `accent` | Focal / 1–2 max per diagram | `#bf4520` (burnt-tangerine) | `#f08a59` |
-| `accent-tint` | Fill for accent-bordered boxes | `rgba(191,69,32,0.08)` | `rgba(240,138,89,0.10)` |
-| `link` | HTTP/API calls, external arrows | `#2e5aa8` | `#739fdf` |
+| `paper` | Page background, default canvas fill | `#f7f8f8` | `#0f1011` |
+| `paper-2` | Secondary surface, toolbar strip, code pill bg | `#eef0f2` | `#18191b` |
+| `card` | Default node box fill, framing card, disclosure drawer | `#ffffff` | `#1c1c1f` |
+| `ink` | Primary text, primary node stroke | `#1f2328` | `#f7f8f8` |
+| `ink-strong` | High-contrast text on dense accent fills | `#ffffff` | `#0b0c0e` |
+| `muted` | Secondary prose, default connector stroke, neutral borders | `#525866` | `#b4bcd0` |
+| `soft` | Optional plain sublabels, boundary captions, subtle metadata | `#5e6573` | `#8a8f98` |
+| `rule` | Subtle section dividers and table row hairlines | `rgba(31,35,40,0.10)` | `rgba(247,248,248,0.10)` |
+| `rule-solid` | Card borders, frame outlines, container dividers | `#d8dce2` | `#2e3138` |
+| `accent` | Neutral focal stroke/text (non-diff diagrams, ≤2 nodes) | `#4b4ec4` (indigo) | `#8b8dff` |
+| `accent-tint` | Fill for neutral focal nodes and active selection ring | `rgba(75,78,196,0.08)` | `rgba(139,141,255,0.12)` |
+| `link` | Hyperlinks, page navigation links, external API calls | `#2457c5` | `#6cb6ff` |
+| `removed` | Git-diff RED semantic text, problem headings, failure labels | `#b42318` | `#ff7b72` |
+| `removed-border` | Git-diff RED node border, broken-path arrow stroke, marker fill | `#d92d20` | `#f85149` |
+| `removed-tint` | Git-diff RED soft surface tint for problem banners | `rgba(217,45,32,0.08)` | `rgba(248,81,73,0.12)` |
+| `removed-surface` | Git-diff RED opaque node fill (masks connectors behind boxes) | `#fef3f2` | `#281315` |
+| `added` | Git-diff GREEN semantic text, guardrail headings, fix labels | `#116329` | `#56d364` |
+| `added-border` | Git-diff GREEN node border, protected-path arrow stroke, marker fill | `#1a7f37` | `#2ea043` |
+| `added-tint` | Git-diff GREEN soft surface tint for solution banners | `rgba(26,127,55,0.08)` | `rgba(46,160,67,0.14)` |
+| `added-surface` | Git-diff GREEN opaque node fill (masks connectors behind boxes) | `#eefbf2` | `#12261a` |
 
-> **Brand palette source:** this skin maps to a five-color brand palette: `jet-black #2d3142`, `silver #bfc0c0`, `white-smoke #f5f5f5`, `atomic-tangerine`, `blue-slate #4f5d75`. The light `accent` is not the raw brand tangerine. Raw atomic-tangerine reads 2.86:1 on `paper`, too faint for an arrow or a label, so the skin uses `#bf4520`, the same hue darkened until it clears 4.5:1 as text. The `soft`, `rule`, and `link` tokens are derived (a darker slate, ink at opacity, and a saturated variant in the blue-slate hue family) to cover roles the brand palette doesn't name directly. Every derived value is held to the contrast contract below.
+> **Palette rationale:** neutral surfaces follow Linear's neutral grey ramp (`#f7f8f8` / `#ffffff` in Light; `#0f1011` / `#1c1c1f` in Dark). In Before/After comparisons, architecture deltas, and problem-vs-guardrail walkthroughs, `removed*` (git-diff RED) encodes the broken/previous state and `added*` (git-diff GREEN) encodes the proposed/fixed guardrail, always paired with explicit non-color markers (`− Current problem` / `+ Proposed guardrail`). Reserve `accent` (`#4b4ec4` / `#8b8dff`) for ≤2 neutral focal elements when neither red nor green applies.
 
 ### Contrast contract
 
@@ -36,37 +45,36 @@ Every token must clear the threshold for each role it plays, against the backgro
 
 | Use | Minimum vs. its actual background |
 |---|---|
-| Regular text, including any `soft`, `link`, or `accent` used as text | 4.5:1 |
+| Regular text, including any `soft`, `link`, `accent`, `removed`, or `added` used as text | 4.5:1 |
 | Large text (24px+, or 18.7px+ at weight 600+) | 3:1 |
-| Essential non-text marks: lines, arrows, borders, focus outlines, data points | 3:1 against the adjacent color |
-| Decorative rules and translucent tints (`rule`, `rule-solid`, `paper-2`, `accent-tint`, fills at opacity) | No minimum, but never the only carrier of meaning |
+| Essential non-text marks: lines, arrows, borders (`removed-border`, `added-border`), focus outlines, data points | 3:1 against the adjacent color |
+| Decorative rules and surfaces (`rule`, `rule-solid`, `paper-2`, `card`, `accent-tint`, `removed-tint`, `removed-surface`, `added-tint`, `added-surface`) | No minimum vs. paper, never the sole carrier of meaning; `ink` text placed on them clears 14:1+ |
 
-- **A token used in several roles must pass each one.** `accent` is a stroke in one place and a label in another, so it is held to 4.5:1, not the 3:1 its strokes alone would need. Don't assume a token is non-text because it usually is.
-- **Translucent colors are composited first.** An `rgba()` fill or stroke is blended over `paper` before its ratio is measured. A value that clears the bar at full strength can fail at 0.5 opacity.
-- **Surfaces other than `paper` cost contrast.** Inside an `accent-tint` box or on `paper-2` every ratio drops. Measure text placed there against that surface, not against `paper`.
-- **Current defaults:** light `accent` 4.71:1, `soft` 5.34:1, `link` 6.13:1, `muted` 6.11:1 on `#f5f5f5`; dark `accent` 5.21:1, `soft` 4.78:1, `link` 4.76:1 on `#2d3142`.
+- **A token used in several roles must pass each one.** `accent`, `removed`, and `added` are used as text and strokes, so each clears 4.5:1.
+- **Translucent colors are composited first.** An `rgba()` fill or stroke is blended over `paper` before its ratio is measured.
+- **Verified defaults:** light `accent` 6.19:1, `soft` 5.51:1, `link` 6.08:1, `muted` 6.70:1, `removed` 6.18:1, `removed-border` 4.54:1, `added` 6.95:1, `added-border` 4.77:1 on `#f7f8f8`; dark `accent` 6.67:1, `soft` 5.86:1, `link` 8.86:1, `muted` 10.02:1, `removed` 7.55:1, `removed-border` 5.68:1, `added` 9.88:1, `added-border` 5.65:1 on `#0f1011`.
 
 ### Inversion rule (light → dark)
 
-Any `rgba(45,49,66, X)` in light becomes `rgba(245,245,245, X)` in dark. Same opacities, RGB flipped. The accent gets a slight hue-shift brighter to read on dark paper.
+Any `rgba(31,35,40, X)` in light becomes `rgba(247,248,248, X)` in dark. Bind SVG attributes to `var(--color-...)` tokens on `:root` and `[data-theme="dark"]` rather than hardcoding light hex values in SVG markup.
 
 ### Series palette (multi-series chart types only)
 
-A small set of desaturated, editorial-tone colors for chart types that genuinely need to distinguish multiple overlapping entities (currently: **radar**). The "1-focal" rule still holds — `accent` is reserved for the focal series; the palette below covers the rest.
+A small set of desaturated colors for chart types that genuinely need to distinguish multiple overlapping entities (currently: **radar**). `accent` is reserved for the focal series; the palette below covers the rest.
 
 | Token | Light | Dark | Notes |
 |---|---|---|---|
-| `series-1` | `#7c8f6f` (sage) | `#9caf8f` | Non-focal series |
-| `series-2` | `#5e7a9b` (dusty-blue) | `#82a0c0` | Non-focal series |
-| `series-3` | `#b8915a` (mustard) | `#d3ad7a` | Non-focal series |
-| `series-4` | `#9c6b50` (rust-brown) | `#b88670` | Non-focal series |
-| `series-5` | `#6e6479` (slate) | `#8d8298` | Non-focal series |
+| `series-1` | `#5f7854` (sage) | `#9caf8f` | Non-focal series |
+| `series-2` | `#4c6b8c` (dusty-blue) | `#82a0c0` | Non-focal series |
+| `series-3` | `#94713c` (ochre) | `#d3ad7a` | Non-focal series |
+| `series-4` | `#8f5c42` (terracotta) | `#b88670` | Non-focal series |
+| `series-5` | `#665c72` (slate) | `#8d8298` | Non-focal series |
 
-Fills sit at `0.18` opacity light, `0.22` dark; strokes use the full color. **Don't backfill these tokens to non-chart types** — architecture, swimlane, etc. continue to use muted-ink variants. The series palette is opt-in for diagrams where overlapping shapes demand distinguishable color, not a license to add color elsewhere.
+Fills sit at `0.18` opacity light, `0.22` dark; strokes use the full color. **Don't backfill these tokens to non-chart types.**
 
 ### Terminal skin (opt-in alternate)
 
-A self-contained palette for the terminal-window primitive (see [primitive-terminal.md](primitive-terminal.md)) — a CLI-chrome register for dev-tool posts and technical social cards. It does not replace the default skin above and isn't affected by onboarding; it's a second, fixed skin you opt into per-diagram.
+A self-contained palette for the terminal-window primitive (see [primitive-terminal.md](primitive-terminal.md)) — a CLI-chrome register for dev-tool posts and technical social cards.
 
 | Token | Hex | Purpose |
 |---|---|---|
@@ -74,32 +82,71 @@ A self-contained palette for the terminal-window primitive (see [primitive-termi
 | `terminal-paper` | `#141414` | Window body, node fill |
 | `terminal-bar` | `#1b1b1b` | Titlebar strip |
 | `terminal-border` | `#2b2b2b` | Window border, hairlines |
-| `terminal-ink` | `#f5f5f5` | Primary text, primary stroke (same white-smoke as default `ink`) |
+| `terminal-ink` | `#f5f5f5` | Primary text, primary stroke |
 | `terminal-muted` | `#9a9a9a` | Secondary text, sublabels, ring stroke |
 | `terminal-soft` | `#5c5c5c` | Tertiary — inactive dots, spokes |
 | `terminal-accent` | `#ff5a36` | The one accent — focal station, prompt sign, active dot |
 | `terminal-accent-tint` | `rgba(255,90,54,0.12)` | Fill for accent-bordered boxes |
 
-**1-accent rule still holds.** Everything that isn't `terminal-ink` or `terminal-muted`/`terminal-soft` should be `terminal-accent` — never introduce a second hue.
-
 ---
 
 ## Typography
 
+Linear's brand typography (`Inter Variable` / `Inter` v4.1, zero serif display fonts, OpenType `"cv01" 1, "ss03" 1`) governs all headings, body prose, UI controls, callouts, and human-readable diagram labels. GitHub's open-source `Monaspace Neon` governs all code identifiers, endpoints, ports, SQL types, and technical annotations.
+
 | Role | Family | Size | Weight | Usage |
 |---|---|---|---|---|
-| `title` | Instrument Serif | 1.75rem | 400 | Page H1 |
-| `node-name` | Geist (sans) | 12px | 600 | Human-readable labels |
-| `sublabel` | Geist Mono | 9px | 400 | Port, protocol, URL, field type |
-| `eyebrow` | Geist Mono | 7–8px | 500, tracked 0.18em, uppercase | Type tags, axis labels |
-| `arrow-label` | Geist Mono | 8px | 400, tracked 0.06em | Arrow annotations |
-| `callout` | Instrument Serif *italic* | 14px | 400 | Editorial asides only |
+| `title` | Inter Variable, Inter | 2.0rem (`32px`) | 590 (`600` SVG), tracked `-0.022em` | Page H1 and diagram title |
+| `node-name` | Inter Variable, Inter | 12–13px | 600, tracked `-0.01em` | Human-readable node labels |
+| `sublabel` | Monaspace Neon | 9–10px | 400, tracked `0` | Optional technical port, protocol, URL, or SQL type (plain sublabels use Inter 11px) |
+| `eyebrow` | Inter Variable, Inter | 11px (`8px` SVG zone) | 600, tracked `0.06em`, uppercase | `WHAT` / `WHY` framing labels, comparison headers, zone captions |
+| `arrow-label` | Monaspace Neon | 8–10px | 500, tracked `0` (`0.02em` Inter) | Concise connector verbs or protocol names |
+| `callout` | Inter Variable, Inter *italic* | 14px | 400, tracked `-0.011em` | Marginalia / editorial asides only |
+
+### Linear type scale and letter-spacing ramp
+
+| Role / Token | Family | Size | Weight | Line-height | `letter-spacing` | Usage |
+|---|---|---|---|---|---|---|
+| `display-lg` | `--font-sans` | `3.0rem` (`48px`) | `590` | `1.00` | `-0.022em` | Slide cover title (`slide-16x9` hero only) |
+| `page-h1` | `--font-sans` | `2.0rem` (`32px`) | `590` (`600` SVG) | `1.125` | `-0.022em` | Report page `<h1>` and standalone diagram `<h1>` |
+| `section-h2` | `--font-sans` | `1.5rem` (`24px`) | `590` | `1.33` | `-0.012em` | Primary section heading `<h2>` |
+| `subsection-h3` | `--font-sans` | `1.25rem` (`20px`) | `590` | `1.33` | `-0.012em` | Comparison frame or drawer heading `<h3>` |
+| `card-title` | `--font-sans` | `1.0625rem` (`17px`) | `590` | `1.40` | `-0.012em` | Disclosure panel heading `<h4>` |
+| `body-large` | `--font-sans` | `1.0625rem` (`17px`) | `400` | `1.60` | `0em` | Top-level overview summary (2 sentences max, zero `<code>`) |
+| `body-regular` | `--font-sans` | `0.9375rem` (`15px`) | `400` | `1.60` | `-0.011em` | Standard prose inside progressive-disclosure drawers |
+| `body-small` | `--font-sans` | `0.875rem` (`14px`) | `400` | `1.50` | `-0.013em` | **What** / **Why** 1-sentence columns and detail rows |
+| `ui-control` | `--font-sans` | `0.8125rem` (`13px`) | `510` (`500`) | `1.50` | `-0.01em` | Page nav links, view toggles, buttons, drawer triggers |
+| `framing-label` | `--font-sans` | `0.6875rem` (`11px`) | `590` (`600`) | `1.35` | `0.06em` | Uppercase column labels (`WHAT`, `WHY`) |
+| `code-inline` | `--font-mono` | `0.85em` (`12–13px`) | `500` | `1.45` | `0em` | Concrete class, gateway, method, and file references inside disclosure panels |
+
+### Permanent font ban
+
+The following four legacy or generic font families are **strictly banned** everywhere (`SKILL.md`, presets, templates, HTML `<link>` tags, CSS `<style>`, inline styles, and SVG `font-family` attributes); `scripts/self_check.py` fails immediately if any appear:
+
+- Banned: `Instrument Serif`, `Geist`, `Geist Mono`, `JetBrains Mono`.
+- Never define `--font-serif`. Use `--font-sans` (`Inter Variable` / `Inter`) and `--font-mono` (`Monaspace Neon`) exclusively.
 
 ### Font stack
 
 ```html
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon@5.3.1/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon@5.3.1/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon@5.3.1/600.css">
 ```
+
+```css
+:root {
+  --font-sans: 'Inter Variable', 'InterVariable', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --font-mono: 'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-feature-sans: "cv01" 1, "ss03" 1;
+  --font-feature-mono: "calt" 1, "liga" 1;
+}
+```
+
+On SVG `<text>` elements using monospace, always write the complete fallback stack `'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace` (so `self_check.py` matches `monospace` for width budgeting) and write literal numeric `letter-spacing` values (`letter-spacing="-0.01em"` or `letter-spacing="0"`).
 
 ### Font source
 
@@ -109,76 +156,46 @@ Font source: `web`
 
 | Value | What ships | Network |
 |---|---|---|
-| `web` (default) | The Google Fonts `<link>` above; text renders in Instrument Serif, Geist, and Geist Mono | One stylesheet request to `fonts.googleapis.com`, plus the font files |
-| `system` | No font `<link>`; every family stack falls through to the platform's own serif, sans, and monospace faces | None |
+| `web` (default) | The Google Fonts `Inter` (`+ Noto Sans KR/TC`) `<link>` and jsDelivr `@fontsource/monaspace-neon@5.3.1` `<link>` tags above | Stylesheet requests to `fonts.googleapis.com` and `cdn.jsdelivr.net`, plus WOFF2 font slices |
+| `system` | No remote `<link>` tags; `--font-sans` and `--font-mono` fall through to locally installed `Inter` / `Monaspace Neon` or platform system UI and monospace faces | None |
 
-Use `system` when the user asks for offline output, system fonts, or no Google Fonts, or when this line says `system`. In `system` mode:
+Use `system` when the user asks for offline output, system fonts, or zero network requests, or when this line says `system`. In `system` mode:
 
-- Omit the font `<link>` (and the export `@import`) entirely. Keep every `font-family` stack as written: each one already ends in a generic family (`serif`, `system-ui, sans-serif`, `ui-monospace, monospace`), so a viewer who has Geist installed still gets it and everyone else gets their system face.
-- Fallback faces have different metrics from Geist, so keep the 8px label padding intact rather than trimming boxes to the Geist measurement.
-- Export with `python3 scripts/export_svg.py <file> --system-fonts`, and verify with `python3 scripts/self_check.py --offline <file>`, which fails if the Google Fonts link is still present.
-
-The render linter's default run (`lint-render.py` with network blocked) measures exactly this fallback rendering, so every shipped template and example is already checked in system-font mode.
-
-To keep the editorial faces with no network at all, install Instrument Serif, Geist, and Geist Mono locally (all three are SIL Open Font License) and use `system`: the stacks resolve to the installed faces first.
+- Omit all remote font and preconnect `<link>` tags (and the export `@import`). Keep every `font-family` stack intact.
+- Keep the 8px label padding intact rather than trimming boxes to tight metrics.
+- Export with `python3 scripts/export_svg.py <file> --system-fonts`, and verify with `python3 scripts/self_check.py --offline <file>`, which fails if any remote font `<link>` remains.
 
 ### Korean labels
 
-Geist and Instrument Serif carry no Hangul. A Korean `<text>` element extends its own family — never swap the skin:
+`Inter` carries no Hangul. A Korean `<text>` element extends `--font-sans` — never swap the skin:
 
 ```svg
-<text font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">결제 서비스</text>
+<text font-family="'Inter Variable', 'Inter', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">결제 서비스</text>
 ```
 
-Both Noto faces ship in the font link above, so the web font resolves before any locally installed one and the same file renders identically on macOS, Windows, and a reviewer's browser. The local families follow it for offline viewing. Page titles need the serif equivalent — `'Instrument Serif', 'Noto Serif KR', serif` — or a mixed Latin/Korean title resolves Hangul through the platform's generic serif and the two halves disagree. Google's `css2` endpoint slices Korean by unicode-range, so a diagram with a handful of Korean labels downloads only the slices it touches. The four templates carry both faces because a new diagram may contain Hangul; the shipped Latin-only examples keep the shorter link, since a file with no Hangul has nothing to resolve.
+`Noto Sans KR` ships in the default Google Fonts link, so web rendering is consistent across platforms. Page titles use the same sans stack because `title` is `Inter`.
 
-**Width budget.** Measure per character, not per script: **every Unicode wide or full-width character costs 1em, every other character costs its face's Latin advance** (0.60em sans, 0.62em mono), and nonspacing/enclosing marks cost nothing. Sum over the string and multiply by the font size for the text width, then add padding and round the box up to the next multiple of 4. `verify-treemap.py` enforces exactly this text width for treemap cell labels. The skill's `scripts/self_check.py` applies the same width, plus any letter-spacing, to text inside a visible box of any type, and fails a label that runs more than 0.3em past the box edge. Padding, rounding, and labels on paper-coloured arrow-label masks are not checked, so those stay yours to hold.
-
-Counting by script is the trap. `주문 v2.1` is two full-width syllables and five narrow characters; a formula that tallies Hangul, Latin letters, and spaces silently drops `2`, `.`, and `1` and sizes the box for four of its seven characters. Every rendered character costs something — measure per character, never per script.
+**Width budget.** Measure per character, not per script: **every Unicode wide or full-width character costs 1em, every other character costs its face's Latin advance** (0.60em sans, 0.62em mono), and nonspacing/enclosing marks cost nothing. Sum over the string and multiply by the font size for the text width, then add padding and round the box up to the next multiple of 4.
 
 Three rules follow from Hangul metrics:
 
-- **Sublabels stay Latin.** Ports, protocols, field types, and URLs are Latin anyway — keep `Geist Mono` there and don't translate them. Hangul in a 9px mono sublabel is unreadable and has no mono face to fall back to.
-- **Floor of 12px.** Hangul goes muddy below 12px. If a Korean name doesn't fit at 12px, cut the name — don't shrink the type.
-- **Arrow labels, eyebrows, and legend text switch register.** Those slots are 7–8px Geist Mono, uppercase and tracked, which Hangul has neither a face nor legibility for. A Korean label in one of those slots becomes 12px sans at weight 500 with no tracking and no uppercase transform, and its mask rect grows to match (16px tall, width from the budget above, still rounded to a multiple of 4). Latin labels in the same diagram keep the mono treatment.
-
-**Load-bearing rule:** Mono is for *technical* content (ports, commands, URLs, field types). Names go in Geist sans. Page title is Instrument Serif. Italic Instrument Serif is reserved for annotation callouts (see [primitive-annotation.md](primitive-annotation.md)). **Never JetBrains Mono** as a blanket "dev" font.
+- **Technical sublabels stay Latin.** Ports, protocols, field types, and URLs stay Latin in `Monaspace Neon`.
+- **Floor of 12px.** Hangul goes muddy below 12px. Cut the label rather than shrinking below 12px.
+- **Arrow labels, eyebrows, and legend text switch register.** Korean labels in those slots use 12px sans at weight 500 with `letter-spacing="0"` and no uppercase transform, with a 16px-tall mask rect.
 
 ### Traditional Chinese labels
 
-Geist and Instrument Serif carry no Han. A Traditional Chinese `<text>` element extends its own family — never swap the skin:
+`Inter` carries no Han. A Traditional Chinese `<text>` element extends `--font-sans`:
 
 ```svg
-<text font-family="'Geist', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">請求項比對</text>
+<text font-family="'Inter Variable', 'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">請求項比對</text>
 ```
 
-Both Noto TC faces ship in the font link above, so the web font resolves before any locally installed one and the same file renders identically on macOS, Windows, and a reviewer's browser. The local families follow it for offline viewing. Page titles need the serif equivalent — `'Instrument Serif', 'Noto Serif TC', serif` — or a mixed Latin/Han title resolves Han through the platform's generic serif and the two halves disagree. Google's `css2` endpoint slices Chinese by unicode-range, so a diagram with a handful of Chinese labels downloads only the slices it touches.
-
-**Width budget.** The per-character contract above is unchanged: every Unicode wide or full-width character costs 1em, every other character costs its face's Latin advance, and nonspacing marks cost nothing. Full-width punctuation — `（）「」，。：` — is wide and costs 1em as well, which is the part most often dropped.
-
-Counting by script is the trap. `請求項 v2.1` is three full-width characters and five narrow ones; a formula that tallies Han and Latin letters silently drops `2`, `.`, and `1` and sizes the box for six of its nine characters.
-
-Three rules follow from Han metrics, mirroring the Hangul ones:
-
-- **Sublabels stay Latin.** Ports, protocols, field types, and URLs are Latin anyway — keep `Geist Mono` there and don't translate them. Han in a 9px mono sublabel is unreadable and has no mono face to fall back to. A sublabel that is prose rather than a value may be Chinese, but it then switches register by the third rule below.
-- **Floor of 12px.** Han packs more strokes than Hangul into the same em box, so the 12px floor binds at least as hard here. If a Chinese name doesn't fit at 12px, cut the name — don't shrink the type.
-- **Arrow labels, eyebrows, and legend text switch register.** Those slots are 7–8px Geist Mono, uppercase and tracked, which Han has neither a face nor legibility for. A Chinese label in one of those slots becomes 12px sans at weight 500 with no tracking and no uppercase transform, and its mask rect grows to match (16px tall, width from the budget above, still rounded to a multiple of 4). Latin labels in the same diagram keep the mono treatment.
-
-Simplified Chinese takes the same three rules with the Simplified stack (`'Noto Sans SC'`, `'PingFang SC'`, `'Microsoft YaHei'`). That face does not ship in the link, so Simplified labels still resolve through whatever the viewer has locally.
+`Noto Sans TC` ships in the default Google Fonts link. Full-width punctuation (`（）「」，。：`) costs 1em per character. The same three Hangul rules apply: keep Latin technical sublabels in `Monaspace Neon`, hold a 12px floor, and switch Chinese arrow/eyebrow/legend labels to 12px sans weight 500 with no tracking. Simplified Chinese uses `'Inter Variable', 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`.
 
 ### Cyrillic labels
 
-Geist and Geist Mono ship Cyrillic (`cyrillic` and `cyrillic-ext` on Google Fonts), so names, sublabels, arrow labels, eyebrows, and legend text in Bulgarian, Russian, Ukrainian, or Serbian keep the Latin treatment: same faces, sizes, tracking, and uppercase. There is no register switch: Hangul and Han switch register because Geist Mono has no face for them, and Geist Mono does cover Cyrillic.
-
-Instrument Serif carries no Cyrillic. A page title extends its family — `'Instrument Serif', 'Noto Serif', serif` — or a mixed Latin/Cyrillic title resolves Cyrillic through whatever face comes next and the two halves disagree. Noto Serif ships in the font link above, upright and italic, so an italic callout in Cyrillic takes the same stack.
-
-**Noto Serif goes ahead of the CJK serifs.** When a stack also lists `'Noto Serif KR'` or `'Noto Serif TC'`, put `'Noto Serif'` ahead of them. Google Fonts slices Cyrillic into those faces as well, so a stack that reaches a CJK face first draws its Cyrillic from it. That is why the templates put `'Noto Serif'` between `'Instrument Serif'` and `'Noto Serif KR'`; Noto Serif has no Hangul or Han, so Korean and Chinese titles pass straight through it.
-
-**Width budget.** The per-character contract above is unchanged: every character costs its face's Latin advance (0.60em sans, 0.62em mono). It fits Geist Mono exactly and Geist sans only on average. Geist Mono is monospaced: a Cyrillic glyph advances exactly as far as a Latin one, so sublabels, arrow labels, eyebrows, legend text, and their mask rects are sized as for Latin. Geist sans is not. Its wide Cyrillic letters, capitals and lowercase alike (such as `Ж Ш Щ Ю Ы`, `ж ш щ ы ю`), run well past the 0.60em average: `Шкаф ODF-2` at 12px is budgeted at 72px and draws at about 76. Rounding the box up to a multiple of 4 recovers at most 3px, so it is not the remedy. Leave the overshoot in the box padding and measure a Cyrillic sans name in the browser — `verify-treemap.py` holds the budget, not the drawn width, so it will not catch the overshoot.
-
-Counting by script is still the trap. `Шкаф ODF-2` is four Cyrillic letters, a space, three Latin letters, a hyphen, and a digit; a formula that tallies Cyrillic letters, Latin letters, and spaces silently drops `-` and `2` and sizes the box for eight of its ten characters.
-
-**Preserve printed labels.** A label the reader matches against a physical thing — a cabinet, a splice closure, a port map — carries the exact printed string. Don't transliterate it and don't re-case it; if one has to sit in an uppercase slot such as an eyebrow, drop the transform for that label rather than re-case the printed string. `Шкаф ODF-2` stays `Шкаф ODF-2`, not `Shkaf ODF-2`.
+`Inter` ships full Cyrillic (`cyrillic` and `cyrillic-ext`), so page titles, node names, callouts, eyebrows, and plain arrow labels in Bulgarian, Russian, Ukrainian, or Serbian keep the standard `Inter` stack, sizes, and tracking with no register switch. For Cyrillic technical monospace labels, include system monospace fallbacks (`'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace`) and leave comfortable box padding for wide Cyrillic capitals (`Ж Ш Щ Ю Ы`). Preserve exact printed identifiers (`Шкаф ODF-2`) without transliteration or forced re-casing.
 
 ---
 
@@ -186,29 +203,31 @@ Counting by script is still the trap. `Шкаф ODF-2` is four Cyrillic letters,
 
 | Token | Value | Use |
 |---|---|---|
-| `stroke-thin` | `0.8` | Tag-box outlines, leaf nodes |
-| `stroke-default` | `1` | Most strokes |
-| `stroke-strong` | `1.2` | Emphasis strokes |
-| `radius-sm` | `4` | Small tags |
-| `radius-md` | `6` | Node boxes |
-| `radius-lg` | `8` | Containers, rings |
+| `stroke-thin` | `0.8` | Subtle dividers, leaf accents |
+| `stroke-default` | `1` | Default node and container strokes |
+| `stroke-strong` | `1.2` | Emphasis, diff-removed, and diff-added strokes |
+| `radius-sm` | `4` | Mask plates, small controls |
+| `radius-md` | `6` | Node boxes, framing cards |
+| `radius-lg` | `8` | Outer region containers, drawers |
 | `grid` | `4` | Every coord, size, and gap is divisible by 4 (hard rule) |
 
 ---
 
 ## Node type → treatment
 
-Semantic role combinations — reference these by name in type specs.
+Semantic role combinations — reference these by name in type specs and bind to `var(--color-...)` in SVG. Never add rectangular `rx=2` type-tag badges (`CLIENT STATE`, `API`, `GATEWAY BRANCH`) inside boxes.
 
 | Type | Fill | Stroke |
 |---|---|---|
-| `focal` (1–2 max) | `accent-tint` | `accent` |
-| `backend` | `#ffffff` (white) | `ink` |
-| `store` | `ink @ 0.05` | `muted` |
-| `external` | `ink @ 0.03` | `ink @ 0.30` |
-| `input` | `muted @ 0.10` | `soft` |
-| `optional` | `ink @ 0.02` | `ink @ 0.20` dashed `4,3` |
-| `security` | `accent @ 0.05` | `accent @ 0.50` dashed `4,4` |
+| `problem` / `removed` | `removed-surface` (`var(--color-removed-surface)`) | `removed-border` (`var(--color-removed-border)`, `1.2px`) |
+| `solution` / `added` | `added-surface` (`var(--color-added-surface)`) | `added-border` (`var(--color-added-border)`, `1.2px`) |
+| `focal` (neutral, 1–2 max) | `accent-tint` (`var(--color-accent-tint)`) | `accent` (`var(--color-accent)`, `1.2px`) |
+| `backend` / `default` | `card` (`var(--color-card)`) | `ink` (`var(--color-ink)`) |
+| `store` | `paper-2` (`var(--color-paper-2)`) | `muted` (`var(--color-muted)`) |
+| `external` | `paper` (`var(--color-paper)`) | `rule-solid` (`var(--color-rule-solid)`) |
+| `input` | `paper-2` (`var(--color-paper-2)`) | `soft` (`var(--color-soft)`) |
+| `optional` | `paper` (`var(--color-paper)`) | `muted` (`var(--color-muted)`) dashed `4,3` |
+| `security` | `accent-tint` (`var(--color-accent-tint)`) | `accent` (`var(--color-accent)`) dashed `4,4` |
 
 ---
 
@@ -217,16 +236,14 @@ Semantic role combinations — reference these by name in type specs.
 Four options:
 
 1. **Run onboarding** — see [`onboarding.md`](onboarding.md). Drop a URL; the skill extracts the palette + fonts and rewrites this file.
-2. **Edit by hand** — change the hex values in the tables above. Run the pre-output taste gate afterward to verify the accent still reads as "focal" against the new paper color.
-3. **Brand handoff** — paste your existing design-token JSON into a new section here and map its tokens to the semantic roles above.
-4. **Client profiles** — save and switch named skins, or bind one to a project, using [`profiles.md`](profiles.md). Shipped presets `blueprint`, `mono-print`, and `graphite` load the same way.
+2. **Edit by hand** — change the hex values in the tables above, then run `python3 scripts/verify-contrast.py` to verify contrast in both Light and Dark skins.
+3. **Brand handoff** — paste existing design-token JSON and map its tokens to the semantic roles above.
+4. **Client profiles** — save and switch named skins using [`profiles.md`](profiles.md). Shipped presets `blueprint`, `mono-print`, and `graphite` load the same way.
 
 ### Constraints (don't break these)
 
-- **Contrast**: every text token (`ink`, `muted`, `soft`, `link`, and `accent`) must clear 4.5:1 on `paper`, in both skins. See the [contrast contract](#contrast-contract); `scripts/verify-contrast.py` checks it.
-- **One accent**: pick one color for `accent`. Two accents erases the focal signal.
-- **No rainbow palette**: if your brand ships 8 colors, pick 3 (paper, ink, accent). The rest become `muted` variants.
-- **Serif + sans + mono**: three families, not more. If brand typography is all sans, keep Instrument Serif for `title` and `callout` anyway — the contrast is load-bearing.
-- **Paper is warm-neutral, not pure white**: pure white turns the design sterile. Pick a cream, bone, or light grey with a hint of warmth.
-- **Dot pattern is optional, not default**: the 22×22 dot pattern is an opt-in "dotted paper" variant (good for long-form editorial hero diagrams). The default background is a clean `paper` fill, no pattern. When the pattern is enabled, it should sit at ~10% opacity of `ink` on `paper` — visible but quiet.
-- **Container is clean by default**: the diagram sits directly on the page paper, no secondary container background or border. A framed variant (`paper-2` bg + `rule` border + 8px radius + padding) is available as an opt-in for card-heavy layouts, but don't reach for it by default — the extra chrome fights the figure.
+- **Contrast**: every text token (`ink`, `muted`, `soft`, `link`, `accent`, `removed`, and `added`) must clear 4.5:1 on `paper` in both skins, and `removed-border` / `added-border` must clear 3:1. `scripts/verify-contrast.py` checks all of them.
+- **Git-diff semantics for comparisons**: problem/removed states always use git-diff RED (`removed*`) and proposed/added fixes always use git-diff GREEN (`added*`), paired with `−` / `+` or explicit text labels. Reserve neutral `accent` for ≤2 focal nodes in non-diff diagrams.
+- **Sans + mono only (zero serif)**: Linear `Inter` (`--font-sans`) + GitHub `Monaspace Neon` (`--font-mono`). Never introduce serif display fonts or any family from the permanent font ban list.
+- **No shadows, no category badges**: borders carry hierarchy; never add `box-shadow` or `rx=2` type-tag chips inside nodes.
+- **CSS variables inside SVG**: bind SVG fills and strokes to `var(--color-...)` so Dark theme switches natively without hardcoded light hex overrides.

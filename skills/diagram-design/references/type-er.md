@@ -6,7 +6,7 @@
 
 ## Layout conventions
 - Each entity is a two-section box:
-  - **Header**: type tag (`ENTITY`) + entity name in the `node-name` role.
+  - **Header**: entity name in the `node-name` role (no `ENTITY` category badge).
   - **Body**: field list in the `sublabel` role, one per line. PK prefixed with `#`, FK prefixed with `→`.
 - Relationships: lines between entities with cardinality at each end:
   - `1`, `N`, `0..1`, `1..*` in the `arrow-label` role, 8px, placed 10–12px from the entity edge.

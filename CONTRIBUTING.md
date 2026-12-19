@@ -348,7 +348,7 @@ Clipping is measured by paint, not geometry. `getBoundingClientRect()` on an SVG
 
 There are no golden images, so there is nothing to re-record and no PNGs in the repo for this gate. Network is cut at the browser's resolver, which covers WebSockets and anything else that bypasses request routing, with request routing as a second layer; `--fonts` excludes exactly the two Google Fonts hostnames and allows them only over HTTPS. Since the oracle is pixels, CI pins Playwright and its Chromium build rather than installing whatever is newest.
 
-**Font metrics differ between the default run and `--fonts`.** With network blocked (the default, and what CI runs), text is laid out in the fallback faces, not Instrument Serif and Geist. That is deterministic and machine-independent, which is what a linter needs, and it is also exactly what a diagram looks like in system-font mode. Run `--fonts --all` locally when you care whether real webfont text fits its box.
+**Font metrics differ between the default run and `--fonts`.** With network blocked (the default, and what CI runs), text is laid out in the fallback faces, not `Inter` and `Monaspace Neon`. That is deterministic and machine-independent, which is what a linter needs, and it is also what a diagram looks like in system-font mode. Run `--fonts --all` locally when you care whether real webfont text fits its box.
 
 ### CI
 

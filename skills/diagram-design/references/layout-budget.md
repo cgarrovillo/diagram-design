@@ -1,6 +1,6 @@
-# Layout grid, per-type budgets, page layout, and summary cards
+# Layout grid, per-type budgets, page framing, and progressive disclosure
 
-Routed from SKILL.md §7 and §8. SKILL.md keeps the grid rule in one line, the universal complexity limits, and the split rule. This file holds the full grid table, every per-type budget row, the page layout, and the summary card pattern.
+Routed from SKILL.md §7 and §8. SKILL.md keeps the grid rule in one line, the universal complexity limits, and the split rule. This file holds the full grid table, every per-type budget row, the multi-page split rule, and the mandatory **What / Why** framing contract.
 
 ## Layout & Spacing
 
@@ -17,7 +17,7 @@ Routed from SKILL.md §7 and §8. SKILL.md keeps the grid rule in one line, the 
 
 ### Complexity budget (per diagram)
 
-These are the per-type limits. The universal rows in SKILL.md §7 (9 nodes, 12 arrows or transitions, 2 coral elements, 2 annotation callouts, and the motion limits) apply to every type on top of these, and a semantic pattern's own budget in [semantic-patterns.md](semantic-patterns.md) can only tighten them. Two types are the exceptions. SBGN replaces the 9 nodes and 12 arrows rows with its own ceiling below, because a process square is a reaction marker rather than a node and every reaction needs its consumption and production arcs. Procedure chart replaces them with its own step, activity and handoff ceiling below, because each activity is a symbol on a fixed step grid rather than a free node. Their other universal rows still apply, and no other type may exceed 9 nodes or 12 arrows by analogy.
+These are the per-type limits. The universal rows in SKILL.md §7 (9 nodes, 12 arrows or transitions, 2 focal elements, 2 annotation callouts, and the motion limits) apply to every type on top of these, and a semantic pattern's own budget in [semantic-patterns.md](semantic-patterns.md) can only tighten them. Two types are the exceptions. SBGN replaces the 9 nodes and 12 arrows rows with its own ceiling below, because a process square is a reaction marker rather than a node and every reaction needs its consumption and production arcs. Procedure chart replaces them with its own step, activity and handoff ceiling below, because each activity is a symbol on a fixed step grid rather than a free node. Their other universal rows still apply, and no other type may exceed 9 nodes or 12 arrows by analogy.
 
 | Limit | Rule |
 |---|---|
@@ -28,7 +28,7 @@ These are the per-type limits. The universal rows in SKILL.md §7 (9 nodes, 12 a
 | Max `alt` regions (sequence) | 2 |
 | Max fragment nesting (sequence) | 1 |
 | Max lanes (swimlane) | 5 |
-| Max lanes / commits / coral (git graph) | 5 / 16 / 2 |
+| Max lanes / commits / focal (git graph) | 5 / 16 / 2 |
 | Max items (quadrant) | 12 |
 | Max entities (ER) | 8 |
 | Max nesting levels (nested) | 6 |
@@ -74,34 +74,39 @@ These are the per-type limits. The universal rows in SKILL.md §7 (9 nodes, 12 a
 | Max tables / columns / FKs (db schema) | 5 / 8 shown / 6 |
 | Max macromolecules / processes / compartments / source-sink / arcs (SBGN) | 7 / 6 / 1 / 2 / 16; replaces the 9 nodes and 12 arrows rows |
 
-If you exceed, split into two diagrams (overview + detail).
+If you exceed a budget or cover more than one distinct problem/scenario, **split into a multi-page HTML suite** (`index.html` overview hub + dedicated `pages/*.html` files — one concept per page). Never mash multiple failures (`"Overcharge, Double Pay, Seat Leak"`) into one diagram box.
 
-### Page layout
+### Page layout and multi-page decomposition
 
-1. **Header** — `eyebrow` role, `title` role, optional subtitle (`node-name` family, `muted`).
-2. **Diagram container** — default: **clean, borderless**, no background — the SVG sits directly on the page paper. Optional *framed* variant (for card-heavy layouts or hero placements): `paper-2` bg + 1px `rule` border + 8px radius + `1.5rem` padding + `overflow-x: auto`.
-3. **Summary cards** — 2–3 col grid with *varied* widths (e.g., `1.1fr 1fr 0.9fr`).
-4. **Footer** — colophon in the `sublabel` role, `muted`, hairline top border.
+1. **Multi-page navigation (when >1 scenario or subsystem)** — `<nav aria-label="Walkthrough pages">` with relative `.html` links and `aria-current="page"`.
+2. **Minimal header** — `h1` (`Inter` `2.0rem`, weight `590`, `-0.022em` tracking) and optional `[data-summary]` capped at **2 sentences maximum** with **zero `<code>` identifiers**. Strictly ban `"Executive summary"` captions and decorative top meta-eyebrows everywhere.
+3. **Mandatory 2-column What / Why framing (`[data-framing]`)** — placed immediately before every interactive diagram or comparison figure:
+   - Left column (`[data-what]`): **1 sentence max** stating what the reader is looking at (plain English, zero `<code>`).
+   - Right column (`[data-why]`): **1 sentence max** stating why it matters (plain English, zero `<code>`).
+4. **Diagram container** — clean `overflow-x: auto` wrapper sized so `1280×800` and `1440×900` viewports render with zero horizontal clipping (`viewBox` width `≤ 1080` single figure, `≤ 560` per side-by-side comparison pane).
+5. **Progressive disclosure drawer (`[data-disclosure-panel]`)** — concrete class names, every affected gateway/service, methods, and source anchors open on node click/Enter (`<script data-progressive-disclosure>`) and stay visible in `@media print` and no-JS.
+6. **Footer** — concise prev/next page navigation or source revision line, hairline top border.
 
 ## Summary Card Pattern
 
-Don't use 3 identical generic cards. Vary the treatment:
+Replaced bloated multi-bullet `.cards` grids and `"Executive summary"` banners with the **2-column What / Why framing pattern** (`[data-what]` + `[data-why]`) before the diagram and **click-to-disclose detail panels** (`[data-disclosure-panel]`) for engineering specifics:
 
 ```html
-<div class="card">
-  <p class="eyebrow">SECTION LABEL</p>
-  <div class="card-header">
-    <span class="card-dot coral"></span>
-    <h3>Card Title</h3>
+<section class="framing-grid" data-framing aria-label="Diagram context">
+  <div class="framing-col" data-what>
+    <h2 class="framing-label">What</h2>
+    <p>Two browser tabs share one active checkout cart while a buyer edits ticket quantities during payment.</p>
   </div>
-  <ul><li>Item</li></ul>
-</div>
+  <div class="framing-col" data-why>
+    <h2 class="framing-label">Why</h2>
+    <p>Without cross-tab synchronization and base-level total checks, one tab can block retries or charge an updated higher total silently.</p>
+  </div>
+</section>
 ```
 
 Rules:
 
-- `background: #ffffff` (not paper — slight lift without shadow)
-- `border: 1px solid` the `rule` color
-- `border-radius: 6px`, `padding: 1.25rem`
-- **No `box-shadow`**
-- Card dots: 7px, `border-radius: 50%` — ink / muted / coral / link / soft variants
+- **Never write `"Executive summary"`** anywhere in titles, headings, eyebrows, or card tags.
+- **2-sentence hard cap** on any page or section summary (`[data-summary]`), and **1-sentence hard cap** in `[data-what]` and `[data-why]`.
+- **Zero `<code>` symbol soup** in summaries or What/Why columns — keep concrete class names, method signatures, status codes, and gateway lists inside Layer 2 `[data-disclosure-panel]` drawers.
+- `background: var(--color-card)`, `border: 1px solid var(--color-rule-solid)`, `border-radius: 6px`, **no `box-shadow`**.

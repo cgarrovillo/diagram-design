@@ -590,7 +590,46 @@ def main() -> int:
         failures.append(f"offline: Google Fonts link not rejected, got {offline_errors}")
     else:
         print("OK: offline mode rejects the Google Fonts link")
-    system_font = re.sub(r'<link[^>]*fonts\.googleapis\.com[^>]*>', "", static)
+    walkthrough_template = ASSET_DIR / "template-walkthrough.html"
+    check_pass("shipped walkthrough template", walkthrough_template)
+    walkthrough = walkthrough_template.read_text(encoding="utf-8")
+    check_fail(
+        "broken walkthrough disclosure target",
+        walkthrough.replace('data-disclose="panel-all-gateways"', 'data-disclose="missing-panel"', 1),
+        "does not match any data-disclosure-panel",
+    )
+    check_fail(
+        "banned Instrument Serif font",
+        static.replace("'Inter'", "'Instrument Serif'", 1),
+        "banned font family 'Instrument Serif'",
+    )
+    check_fail(
+        "banned Geist font",
+        static.replace("'Inter'", "'Geist'", 1),
+        "banned font family 'Geist'",
+    )
+    check_fail(
+        "banned Geist Mono font",
+        static.replace("'Monaspace Neon'", "'Geist Mono'", 1),
+        "banned font family 'Geist Mono'",
+    )
+    check_fail(
+        "banned JetBrains Mono font",
+        static.replace("'Monaspace Neon'", "'JetBrains Mono'", 1),
+        "banned font family 'JetBrains Mono'",
+    )
+    check_fail(
+        "banned Executive summary heading",
+        static.replace("<body>", "<body><p>Executive summary</p>", 1),
+        '"Executive summary" is banned',
+    )
+    check_fail(
+        "disabled-looking motion opacity",
+        animated.replace("opacity: .78;", "opacity: .12;", 1),
+        "disabled-looking opacity",
+    )
+
+    system_font = re.sub(r'<link[^>]*>', "", static)
     with tempfile.TemporaryDirectory() as scratch:
         candidate = Path(scratch) / "candidate.html"
         candidate.write_text(system_font, encoding="utf-8")

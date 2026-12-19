@@ -348,7 +348,7 @@ class Presentation(TokenizerComments, HTMLParser):
         if tag == "style":
             self.in_style = True
         if tag == "link" and "stylesheet" in (tag_attrs.get("rel") or "").lower().split() \
-                and not (tag_attrs.get("href") or "").startswith(FONTS_HREF):
+                and not ((tag_attrs.get("href") or "").startswith(FONTS_HREF) or (tag_attrs.get("href") or "").startswith("https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon@")):
             self.errors.append("only the Google Fonts stylesheet may be linked; a linked stylesheet can repaint cells")
         is_cell = tag == "rect" and "data-unit-cell" in tag_attrs
         if tag in {"svg", "g"} or is_cell:

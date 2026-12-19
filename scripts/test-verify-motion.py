@@ -443,7 +443,7 @@ def main() -> int:
         check(
             "comma-unscoped-opacity",
             source.replace(
-                ".motion-ready [data-motion-item] {\n      opacity: .12;",
+                ".motion-ready [data-motion-item] {\n      opacity: .78;",
                 ".motion-ready [data-motion-item], [data-motion-item] {\n      opacity: 0;",
                 1,
             ),

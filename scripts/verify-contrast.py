@@ -61,6 +61,7 @@ THRESHOLDS = {
 ROLE_USES = {
     "paper": ("background",),
     "paper-2": ("decorative",),
+    "card": ("decorative",),
     "ink": ("text", "non-text"),
     "ink-strong": ("text",),
     "muted": ("text", "non-text"),
@@ -70,6 +71,14 @@ ROLE_USES = {
     "accent": ("text", "non-text"),
     "accent-tint": ("decorative",),
     "link": ("text", "non-text"),
+    "removed": ("text", "non-text"),
+    "removed-border": ("non-text",),
+    "removed-tint": ("decorative",),
+    "removed-surface": ("decorative",),
+    "added": ("text", "non-text"),
+    "added-border": ("non-text",),
+    "added-tint": ("decorative",),
+    "added-surface": ("decorative",),
 }
 
 # Roles measured against something other than plain paper, as (role, alpha).

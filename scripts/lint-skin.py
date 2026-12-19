@@ -25,6 +25,7 @@ BASELINE = ROOT / "scripts/lint-skin-baseline.txt"
 CONTROLLER_TEMPLATES = {
     "data-diagram-controls": ASSET_DIR / "template-motion.html",
     "data-diagram-explore": ASSET_DIR / "template-explore.html",
+    "data-progressive-disclosure": ASSET_DIR / "template-walkthrough.html",
 }
 
 HEX_RE = re.compile(
@@ -56,17 +57,26 @@ FONT_ATTR_RE = re.compile(
 )
 
 ALLOWED_FONTS = {
-    "instrument serif",
-    "geist",
-    "geist mono",
-    "noto serif",
+    "inter",
+    "inter variable",
+    "intervariable",
+    "monaspace neon",
+    "-apple-system",
+    "blinkmacsystemfont",
+    "sf pro display",
+    "segoe ui",
+    "roboto",
+    "oxygen",
+    "ubuntu",
+    "cantarell",
+    "sfmono-regular",
+    "menlo",
     "hiragino sans",
     "noto sans jp",
     "yu gothic",
     "noto sans mono cjk jp",
     "apple sd gothic neo",
     "noto sans kr",
-    "noto serif kr",
     "malgun gothic",
     "noto sans mono cjk kr",
     "pingfang sc",
@@ -75,12 +85,10 @@ ALLOWED_FONTS = {
     "noto sans mono cjk sc",
     "pingfang tc",
     "noto sans tc",
-    "noto serif tc",
     "microsoft jhenghei",
     "noto sans mono cjk tc",
     "system-ui",
     "sans-serif",
-    "serif",
     "monospace",
     "ui-monospace",
 }
@@ -187,8 +195,34 @@ class ResourceParser(HTMLParser):
                     if tag == "link" and attr == "href" and "stylesheet" in rel
                     else set()
                 )
+                is_monaspace_cdn = (
+                    tag == "link"
+                    and attr == "href"
+                    and "stylesheet" in rel
+                    and re.fullmatch(
+                        r"https://cdn\.jsdelivr\.net/npm/@fontsource/monaspace-neon@[0-9A-Za-z._-]+/(?:400|500|600|700|index)\.css",
+                        candidate,
+                    )
+                    is not None
+                )
+                is_preconnect = (
+                    tag == "link"
+                    and attr == "href"
+                    and set(rel) <= {"preconnect", "dns-prefetch"}
+                    and bool(rel)
+                    and candidate.rstrip("/") in {
+                        "https://fonts.googleapis.com",
+                        "https://fonts.gstatic.com",
+                        "https://cdn.jsdelivr.net",
+                        "https://rsms.me",
+                    }
+                )
                 if approved_fonts:
                     self.fonts.update(approved_fonts)
+                elif is_monaspace_cdn:
+                    self.fonts.add("monaspace neon")
+                elif is_preconnect:
+                    pass
                 else:
                     self.remote.append((line, tag, attr, candidate))
 
@@ -467,7 +501,18 @@ def lint_accessible_svgs(text, expected_slug, allow_template_placeholders=False)
 
         expected_title_id = f"{expected_slug}-title"
         expected_description_id = f"{expected_slug}-desc"
-        if not placeholder_ids and (
+        checkable_count = sum(
+            1 for item in parser.svgs if (item.attrs.get("aria-hidden") or "").casefold() != "true"
+        )
+        multi_svg_prefixed = (
+            checkable_count > 1
+            and bool(title_id)
+            and bool(description_id)
+            and title_id.startswith(f"{expected_slug}-")
+            and title_id.endswith("-title")
+            and description_id == f"{title_id[:-6]}-desc"
+        )
+        if not placeholder_ids and not multi_svg_prefixed and (
             title_id != expected_title_id or description_id != expected_description_id
         ):
             add(
@@ -669,6 +714,27 @@ def lint_text(
         rel_values = rel_match.group(2).casefold().split() if rel_match else []
         if approved_families and "stylesheet" in rel_values:
             allowed_fonts.update(approved_families)
+            continue
+        if (
+            "stylesheet" in rel_values
+            and re.fullmatch(
+                r"https://cdn\.jsdelivr\.net/npm/@fontsource/monaspace-neon@[0-9A-Za-z._-]+/(?:400|500|600|700|index)\.css",
+                href,
+            )
+            is not None
+        ):
+            allowed_fonts.add("monaspace neon")
+            continue
+        if (
+            set(rel_values) <= {"preconnect", "dns-prefetch"}
+            and bool(rel_values)
+            and href.rstrip("/") in {
+                "https://fonts.googleapis.com",
+                "https://fonts.gstatic.com",
+                "https://cdn.jsdelivr.net",
+                "https://rsms.me",
+            }
+        ):
             continue
         parsed_href = urlparse(href)
         if parsed_href.scheme.casefold() in {"http", "https"} or parsed_href.netloc:

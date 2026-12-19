@@ -174,10 +174,9 @@ def _stylesheet_can_target_chart(css: str) -> bool:
 
 def _allowed_stylesheet(href: str) -> bool:
     parsed = urlsplit(href.strip())
-    return (
-        parsed.scheme == "https"
-        and parsed.hostname == "fonts.googleapis.com"
-        and parsed.path == "/css2"
+    return parsed.scheme == "https" and (
+        (parsed.hostname == "fonts.googleapis.com" and parsed.path == "/css2")
+        or (parsed.hostname == "cdn.jsdelivr.net" and parsed.path.startswith("/npm/@fontsource/monaspace-neon@"))
     )
 
 

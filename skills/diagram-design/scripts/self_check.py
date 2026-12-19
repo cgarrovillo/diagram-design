@@ -33,10 +33,36 @@ from urllib.parse import urlparse
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 MOTION_TEMPLATE = SKILL_DIR / "assets" / "template-motion.html"
+WALKTHROUGH_TEMPLATE = SKILL_DIR / "assets" / "template-walkthrough.html"
 CONTROLLER_TEMPLATES = {
     "data-diagram-controls": MOTION_TEMPLATE,
     "data-diagram-explore": SKILL_DIR / "assets" / "template-explore.html",
+    "data-progressive-disclosure": WALKTHROUGH_TEMPLATE,
 }
+# Strictly banned font families across all HTML, CSS, and SVG diagrams.
+BANNED_FONT_PATTERNS = (
+    (re.compile(r"instrument(?:\s+|\+|%20)serif", re.IGNORECASE), "Instrument Serif"),
+    (re.compile(r"geist(?:\s+|\+|%20)mono", re.IGNORECASE), "Geist Mono"),
+    (re.compile(r"\bgeist\b", re.IGNORECASE), "Geist"),
+    (re.compile(r"jetbrains(?:\s+|\+|%20)mono", re.IGNORECASE), "JetBrains Mono"),
+)
+EXECUTIVE_SUMMARY_RE = re.compile(r"\bexecutive\s+summary\b", re.IGNORECASE)
+DISABLED_CARD_OPACITY_RE = re.compile(
+    r"\.motion-ready\s+\[\s*data-motion-item\s*\]\s*\{[^{}]*\bopacity\s*:\s*0?\.(?:1[0-9]|2[0-9])\b",
+    re.IGNORECASE | re.DOTALL,
+)
+PD_FORBIDDEN_JS_RE = re.compile(
+    r"\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|eval|Function)\b|\bimport\s*\(",
+)
+MONASPACE_STYLESHEET_RE = re.compile(
+    r"^/npm/@fontsource/monaspace-neon@[0-9A-Za-z._-]+/(?:400|500|600|700|index)\.css$"
+)
+APPROVED_PRECONNECT_HOSTS = frozenset({
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "cdn.jsdelivr.net",
+    "rsms.me",
+})
 MODES = {"none", "reveal", "step", "loop"}
 ACTIONS = {"play", "pause", "replay", "prev", "next"}
 ASCII_DECIMAL_RE = re.compile(r"^[0-9]+$")
@@ -81,7 +107,7 @@ TEXT_FIT_IGNORED = {"font-weight", "font-style"}
 PAINT_PROPERTIES = frozenset({"fill", "stroke", "stroke-width", "fill-opacity", "stroke-opacity", "opacity"})
 # Bidi, vertical and preserved-space text lays out in ways the left-to-right budget can't place.
 TEXT_LAYOUT_PROPERTIES = ("direction", "unicode-bidi", "writing-mode", "white-space", "xml:space")
-# Half a narrow glyph. The budget is an average that runs wide of Geist (about 0.52em
+# Half a narrow glyph. The budget is an average that runs wide of Inter (about 0.52em
 # sans, 0.60em mono drawn), so a smaller overshoot is budget error on a label that
 # draws inside its box; a whole character past the edge is the real defect.
 TEXT_FIT_TOLERANCE_EM = 0.3
@@ -191,6 +217,10 @@ class DiagramParser(HTMLParser):
         self.scripts: list[dict[str, object]] = []
         self.styles: list[str] = []
         self.css_attributes: list[str] = []
+        self.font_attributes: list[str] = []
+        self.visible_text: list[str] = []
+        self.disclose_triggers: list[str] = []
+        self.disclosure_panels: list[str] = []
         self.svgs: list[dict[str, object]] = []
         self.ids: Counter[str] = Counter()
         self.unsafe: list[str] = []
@@ -224,8 +254,14 @@ class DiagramParser(HTMLParser):
                 self.references.append((tag, data.get("rel", ""), value))
             if key in CSS_REFERENCE_ATTRS:
                 self.css_attributes.append(value)
+            if key == "font-family":
+                self.font_attributes.append(value)
             if key.startswith("data-problem-"):
                 self.problem_contract = True
+        if "data-disclose" in data:
+            self.disclose_triggers.append(data["data-disclose"])
+        if "data-disclosure-panel" in data:
+            self.disclosure_panels.append(data.get("id", ""))
         if tag in {"dt", "dd"}:
             self._close_open_term()
         if "data-explore-root" in data:
@@ -347,8 +383,10 @@ class DiagramParser(HTMLParser):
             body = self._current_script["body"]
             assert isinstance(body, list)
             body.append(data)
-        if self._in_style:
+        elif self._in_style:
             self.styles.append(data)
+        else:
+            self.visible_text.append(data)
         if self._capture and self._current_svg:
             node = self._current_svg[self._capture]
             assert isinstance(node, dict)
@@ -545,6 +583,39 @@ def is_approved_google_fonts_stylesheet(value: str) -> bool:
     )
 
 
+def is_approved_webfont_stylesheet(value: str) -> bool:
+    if is_approved_google_fonts_stylesheet(value):
+        return True
+    try:
+        parsed = urlparse(value)
+    except ValueError:
+        return False
+    if parsed.scheme != "https" or parsed.hostname is None or parsed.port is not None or parsed.fragment or parsed.query:
+        return False
+    host = parsed.hostname.casefold()
+    if host == "cdn.jsdelivr.net" and MONASPACE_STYLESHEET_RE.fullmatch(parsed.path):
+        return True
+    if host == "rsms.me" and parsed.path == "/inter/inter.css":
+        return True
+    return False
+
+
+def is_approved_preconnect(value: str) -> bool:
+    try:
+        parsed = urlparse(value)
+    except ValueError:
+        return False
+    return (
+        parsed.scheme == "https"
+        and parsed.hostname is not None
+        and parsed.hostname.casefold() in APPROVED_PRECONNECT_HOSTS
+        and parsed.port is None
+        and parsed.path in {"", "/"}
+        and not parsed.query
+        and not parsed.fragment
+    )
+
+
 def reference_error(tag: str, rel: str, value: str) -> str | None:
     stripped = value.strip()
     lowered = stripped.casefold()
@@ -559,10 +630,18 @@ def reference_error(tag: str, rel: str, value: str) -> str | None:
         if lowered.startswith("data:") and not lowered.startswith("data:image/"):
             return f"non-image data URL on <{tag}>: {stripped[:80]}"
         return None
-    if tag == "link" and "stylesheet" in rel.casefold().split():
-        if is_approved_google_fonts_stylesheet(stripped):
+    rels = set(rel.casefold().split())
+    if tag == "link" and "stylesheet" in rels:
+        if is_approved_webfont_stylesheet(stripped):
             return None
-        return f"remote stylesheet is not the approved Google Fonts /css2 URL: {stripped[:80]}"
+        return (
+            "remote stylesheet is not an approved Google Fonts /css2, "
+            f"jsDelivr @fontsource/monaspace-neon, or rsms.me/inter URL: {stripped[:80]}"
+        )
+    if tag == "link" and rels <= {"preconnect", "dns-prefetch"} and rels:
+        if is_approved_preconnect(stripped):
+            return None
+        return f"remote preconnect is not an approved webfont host: {stripped[:80]}"
     return f"remote reference on <{tag}>: {stripped[:80]}"
 
 
@@ -840,6 +919,8 @@ def zero_alpha(value: str) -> bool | None:
     value = value.strip().casefold()
     if value in {"none", "transparent"}:
         return True
+    if value.startswith("var(") and value.endswith(")"):
+        return "transparent" in value or "none" in value
     number = re.fullmatch(rf"({SVG_NUMBER})(%?)", value)
     if number:
         return float(number.group(1)) <= 0
@@ -1132,6 +1213,26 @@ def check_text_fit(source: str, errors: list[str]) -> None:
                 )
 
 
+def check_banned_fonts_and_slop(parser: DiagramParser, errors: list[str]) -> None:
+    css_surface = CSS_COMMENT_RE.sub("", normalize_css_escapes("\n".join(parser.styles)))
+    link_urls = "\n".join(value for tag, _rel, value in parser.references if tag == "link")
+    font_surfaces = "\n".join([link_urls, css_surface, *parser.css_attributes, *parser.font_attributes])
+    for pattern, family_name in BANNED_FONT_PATTERNS:
+        if pattern.search(font_surfaces):
+            errors.append(
+                f"banned font family {family_name!r} is not allowed; "
+                "use Linear Inter and GitHub Monaspace Neon"
+            )
+    if EXECUTIVE_SUMMARY_RE.search(" ".join(parser.visible_text)):
+        errors.append(
+            '"Executive summary" is banned; use a <=2-sentence summary and 1-sentence What/Why framing'
+        )
+    if DISABLED_CARD_OPACITY_RE.search(css_surface):
+        errors.append(
+            "motion items must not dim to disabled-looking opacity (<0.5); keep pending steps >=0.55 opacity"
+        )
+
+
 def check_scripts(parser: DiagramParser, errors: list[str]) -> None:
     if not parser.scripts:
         return
@@ -1146,16 +1247,51 @@ def check_scripts(parser: DiagramParser, errors: list[str]) -> None:
             errors.append(f"script {number} must have a closing script tag")
         if len(attr_names) != 1 or attr_names[0] not in CONTROLLER_TEMPLATES or attrs[attr_names[0]] != "":
             errors.append(
-                f"script {number} must carry only the canonical data-diagram-controls attribute "
-                "or data-diagram-explore attribute"
+                f"script {number} must carry only the canonical data-diagram-controls attribute, "
+                "data-diagram-explore attribute, or data-progressive-disclosure attribute"
             )
             continue
-        template = CONTROLLER_TEMPLATES[attr_names[0]]
+        attr_name = attr_names[0]
+        script_body = normalized_controller("".join(body))
+        if attr_name == "data-progressive-disclosure":
+            if not script_body:
+                errors.append(f"script {number} (data-progressive-disclosure) must not be empty")
+            elif PD_FORBIDDEN_JS_RE.search(script_body):
+                errors.append(
+                    f"script {number} (data-progressive-disclosure) must not use network, eval, or dynamic import APIs"
+                )
+            elif not any(
+                hook in script_body
+                for hook in ("data-disclose", "data-disclosure-panel", "data-view-mode")
+            ):
+                errors.append(
+                    f"script {number} (data-progressive-disclosure) must wire data-disclose, "
+                    "data-disclosure-panel, or data-view-mode attributes"
+                )
+            continue
+        template = CONTROLLER_TEMPLATES[attr_name]
         try:
-            if normalized_controller("".join(body)) != canonical_controller(template):
+            if script_body != canonical_controller(template):
                 errors.append(f"script {number} must exactly match the controller in {template.name}")
         except RuntimeError as exc:
             errors.append(str(exc))
+
+
+def check_progressive_disclosure(parser: DiagramParser, errors: list[str]) -> None:
+    if parser.roots or parser.explore_roots:
+        errors.append(
+            "progressive disclosure cannot share a document with data-motion-root or data-explore-root"
+        )
+    panel_ids = {panel_id for panel_id in parser.disclosure_panels if panel_id.strip()}
+    for panel_id in parser.disclosure_panels:
+        if not panel_id.strip():
+            errors.append("every data-disclosure-panel needs a non-empty id attribute")
+    for target in parser.disclose_triggers:
+        if not target.strip() or target not in panel_ids:
+            errors.append(f"data-disclose target {target!r} does not match any data-disclosure-panel id")
+    style_source = "".join(parser.styles)
+    if re.search(r"@media\s+print\b", style_source, re.IGNORECASE) is None:
+        errors.append("progressive-disclosure file needs a @media print fallback")
 
 
 def check_exploration(parser: DiagramParser, errors: list[str]) -> None:
@@ -1305,15 +1441,24 @@ def verify(path: Path, offline: bool = False) -> list[str]:
         finding = reference_error(tag, rel, value)
         if finding:
             errors.append(finding)
-        elif offline and is_approved_google_fonts_stylesheet(value.strip()):
+        elif offline and (
+            is_approved_webfont_stylesheet(value.strip()) or is_approved_preconnect(value.strip())
+        ):
             errors.append(
-                "offline: file loads Google Fonts; remove the font <link> to use system fonts"
+                "offline: file loads Google Fonts or remote webfont stylesheet; remove the font <link> to use system fonts"
             )
+    check_banned_fonts_and_slop(parser, errors)
     check_svgs(parser, errors)
     check_viewbox(source, errors)
     check_text_fit(source, errors)
     check_scripts(parser, errors)
-    if parser.explore_roots or any("data-diagram-explore" in script["attrs"] for script in parser.scripts):
+    has_pd_script = any(
+        isinstance(script["attrs"], dict) and "data-progressive-disclosure" in script["attrs"]
+        for script in parser.scripts
+    )
+    if has_pd_script or parser.disclose_triggers or parser.disclosure_panels:
+        check_progressive_disclosure(parser, errors)
+    elif parser.explore_roots or any("data-diagram-explore" in script["attrs"] for script in parser.scripts):
         check_exploration(parser, errors)
     else:
         check_motion(parser, source, errors)

@@ -3,20 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Motion diagram template</title>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <title>Request evaluation · Step walkthrough</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon@5.3.1/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon@5.3.1/500.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon@5.3.1/600.css">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     :root {
-      --color-paper: #f5f5f5;
-      --color-ink: #2d3142;
-      --color-muted: #4f5d75;
-      --color-soft: #5a6580;
-      --color-accent: #bf4520;
-      --color-rule: rgba(45,49,66,0.12);
-      --font-sans: 'Geist', system-ui, sans-serif;
-      --font-serif: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
-      --font-mono: 'Geist Mono', ui-monospace, monospace;
+      color-scheme: light;
+      --color-paper: #f7f8f8;
+      --color-paper-2: #eef0f2;
+      --color-card: #ffffff;
+      --color-ink: #1f2328;
+      --color-muted: #525866;
+      --color-soft: #5e6573;
+      --color-accent: #4b4ec4;
+      --color-accent-tint: rgba(75, 78, 196, 0.08);
+      --color-added: #116329;
+      --color-added-border: #1a7f37;
+      --color-added-surface: #eefbf2;
+      --color-rule: rgba(31, 35, 40, 0.10);
+      --color-rule-solid: #d8dce2;
+      --font-sans: 'Inter Variable', 'InterVariable', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      --font-mono: 'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --font-feature-sans: "cv01" 1, "ss03" 1;
       --motion-fast: 160ms;
       --motion-step: 480ms;
       --motion-hold: 720ms;
@@ -28,37 +41,50 @@
       min-height: 100vh;
       display: grid;
       place-items: center;
-      padding: 48px 32px;
+      padding: 40px 28px;
       color: var(--color-ink);
       background: var(--color-paper);
       font-family: var(--font-sans);
+      font-feature-settings: var(--font-feature-sans);
+      font-optical-sizing: auto;
     }
-    [data-motion-root] { width: min(100%, 1000px); }
-    .eyebrow {
-      margin: 0 0 8px;
+    [data-motion-root] { width: min(100%, 1040px); max-width: 100%; min-width: 0; }
+    h1 {
+      margin: 0 0 16px;
+      font: 590 32px/1.125 var(--font-sans);
+      letter-spacing: -0.022em;
+    }
+    .framing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 0 0 16px;
+      padding: 14px 16px;
+      background: var(--color-card);
+      border: 1px solid var(--color-rule-solid);
+      border-radius: 6px;
+    }
+    .framing-label {
+      margin: 0 0 4px;
       color: var(--color-muted);
-      font: 500 12px/1.4 var(--font-mono);
-      letter-spacing: .18em;
+      font: 590 11px/1.35 var(--font-sans);
+      letter-spacing: 0.06em;
       text-transform: uppercase;
     }
-    h1 { margin: 0 0 24px; font: 400 32px/1.15 var(--font-serif); }
+    .framing-col p {
+      margin: 0;
+      color: var(--color-ink);
+      font: 400 14px/1.5 var(--font-sans);
+      letter-spacing: -0.013em;
+    }
     svg { display: block; width: 100%; min-width: 960px; }
-    /* The SVG holds its readable width (min-width == the viewBox width, so the
-       type ramp is never silently scaled down). This wrapper lets a narrow
-       screen scroll the diagram instead of the whole page. body is a centred
-       grid, so the root needs max-width/min-width to stop the grid item from
-       sizing itself to the SVG's max-content width. */
-    [data-motion-root] { max-width: 100%; min-width: 0; }
     .diagram-container { width: 100%; overflow-x: auto; }
 
-    /* Static source is complete. Only an initialized enhancement hides items. */
+    /* Static source is complete. Pending steps stay legible (>= 0.78 opacity, zero translate shift) so no card ever looks broken or disabled. */
     .motion-ready [data-motion-item] {
-      opacity: .12;
-      transform: translateY(8px);
-      transform-box: fill-box;
-      transform-origin: center;
-      transition: opacity var(--motion-step) var(--motion-ease),
-                  transform var(--motion-step) var(--motion-ease);
+      opacity: .78;
+      transform: none;
+      transition: opacity var(--motion-step) var(--motion-ease);
     }
     .motion-ready [data-motion-item].is-visible,
     .motion-ready[data-frame="end"] [data-motion-item],
@@ -66,18 +92,26 @@
       opacity: 1;
       transform: none;
     }
+    .motion-ready [data-motion-item].is-current rect {
+      stroke-width: 2;
+    }
     .draw-path {
       fill: none;
-      stroke: var(--color-accent);
+      stroke: var(--color-added-border);
       stroke-width: 3;
       stroke-dasharray: 1;
       stroke-dashoffset: 1;
+      opacity: 0;
       pointer-events: none;
     }
-    .motion-ready .draw-path.is-visible {
+    .motion-ready .draw-path.is-visible,
+    .motion-ready[data-frame="end"] .draw-path {
+      opacity: 1;
+      stroke-dashoffset: 0;
       animation: draw-path var(--motion-step) linear forwards;
     }
-    .flow-token { opacity: 0; pointer-events: none; }
+    .flow-token,
+    .motion-ready:not(.is-playing) .flow-token { opacity: 0; pointer-events: none; }
     .motion-ready.is-playing .flow-token.is-visible {
       opacity: 1;
       animation: token-flow 3.2s linear 1 forwards;
@@ -98,7 +132,7 @@
       gap: 8px;
       margin-top: 16px;
       padding-top: 16px;
-      border-top: 1px solid var(--color-rule);
+      border-top: 1px solid var(--color-rule-solid);
     }
     .motion-ready [data-motion-controls] { display: flex; }
     [data-motion-controls][hidden] { display: none !important; }
@@ -106,19 +140,24 @@
       min-width: 44px;
       min-height: 44px;
       padding: 8px 12px;
-      border: 1px solid var(--color-muted);
-      border-radius: 4px;
+      border: 1px solid var(--color-rule-solid);
+      border-radius: 6px;
       color: var(--color-ink);
-      background: var(--color-paper);
-      font: 600 12px/1 var(--font-sans);
+      background: var(--color-card);
+      font: 510 13px/1 var(--font-sans);
+      letter-spacing: -0.01em;
       cursor: pointer;
     }
     [data-motion-controls] button:hover { border-color: var(--color-accent); }
     [data-motion-controls] button:focus-visible {
-      outline: 3px solid var(--color-accent);
+      outline: 2px solid var(--color-accent);
       outline-offset: 2px;
     }
     [data-motion-controls] button:disabled { cursor: not-allowed; opacity: .45; }
+    .keyboard-help {
+      color: var(--color-soft);
+      font: 400 12px/1.4 var(--font-sans);
+    }
     [data-motion-status-visible] {
       margin-left: auto;
       color: var(--color-muted);
@@ -155,6 +194,9 @@
       animation: none !important;
       transition: none !important;
     }
+    @media (max-width: 44rem) {
+      .framing-grid { grid-template-columns: minmax(0, 1fr); }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: .001ms !important;
@@ -167,9 +209,6 @@
       [data-motion-controls] { display: none !important; }
     }
     @media print {
-      /* Paper has no scrollbar, so the local scroller would clip instead of
-         scroll. Let the diagram scale down to the sheet: smaller but whole
-         beats sharp but cut off. */
       .diagram-container { overflow-x: visible; }
       svg { min-width: 0; }
       [data-motion-controls], [data-motion-decorative] { display: none !important; }
@@ -185,8 +224,18 @@
 <body>
   <!-- Replace template-motion in IDs and prose when copying this file. -->
   <main data-motion-root data-motion-mode="step" data-step-count="5" data-step-current="5" data-frame="static" data-static-frame="complete">
-    <p class="eyebrow">Process · Optional motion</p>
     <h1>Request evaluation</h1>
+
+    <section class="framing-grid" data-framing aria-label="Diagram context">
+      <div class="framing-col" data-what>
+        <p class="framing-label">What</p>
+        <p>Ordered five-stage evaluation pipeline from incoming request validation through policy enforcement, queueing, and audit recording.</p>
+      </div>
+      <div class="framing-col" data-why>
+        <p class="framing-label">Why</p>
+        <p>Validating policy rules before queue admission guarantees that only verified requests consume worker capacity and append audit records.</p>
+      </div>
+    </section>
 
     <div class="diagram-container">
       <svg viewBox="0 0 960 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-motion-title template-motion-desc">
@@ -194,44 +243,44 @@
         <desc id="template-motion-desc">A request is validated, evaluated against a policy, queued, and appended to an audit log.</desc>
         <defs>
           <marker id="template-motion-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-            <polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/>
+            <polygon points="0 0, 8 3, 0 6" fill="var(--color-muted)"/>
           </marker>
         </defs>
-        <rect width="960" height="480" fill="#f5f5f5"/>
+        <rect width="960" height="480" fill="var(--color-paper)"/>
 
         <!-- Persistent connectors carry the static meaning. -->
-        <path d="M248 180 H356" fill="none" stroke="#4f5d75" marker-end="url(#template-motion-arrow)"/>
-        <path d="M556 180 H664" fill="none" stroke="#4f5d75" marker-end="url(#template-motion-arrow)"/>
-        <path d="M764 232 V328" fill="none" stroke="#4f5d75" marker-end="url(#template-motion-arrow)"/>
+        <path d="M248 180 H356" fill="none" stroke="var(--color-muted)" marker-end="url(#template-motion-arrow)"/>
+        <path d="M556 180 H664" fill="none" stroke="var(--color-muted)" marker-end="url(#template-motion-arrow)"/>
+        <path d="M764 232 V328" fill="none" stroke="var(--color-muted)" marker-end="url(#template-motion-arrow)"/>
 
         <g data-motion-item data-step="1" aria-label="Step 1: Request received">
-          <rect x="48" y="128" width="200" height="104" rx="8" fill="#f5f5f5" stroke="#2d3142"/>
-          <text x="148" y="172" text-anchor="middle" fill="#2d3142" font-family="Geist, sans-serif" font-size="16" font-weight="600">Request</text>
-          <text x="148" y="196" text-anchor="middle" fill="#4f5d75" font-family="Geist Mono, monospace" font-size="12">fields complete</text>
+          <rect x="48" y="128" width="200" height="104" rx="8" fill="var(--color-card)" stroke="var(--color-ink)"/>
+          <text x="148" y="172" text-anchor="middle" fill="var(--color-ink)" font-family="'Inter Variable', 'Inter', sans-serif" font-size="16" font-weight="600" letter-spacing="-0.01em">Request</text>
+          <text x="148" y="196" text-anchor="middle" fill="var(--color-muted)" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" letter-spacing="0">fields complete</text>
         </g>
         <g data-motion-item data-step="2" aria-label="Step 2: Policy passed">
-          <rect x="356" y="128" width="200" height="104" rx="8" fill="rgba(191,69,32,0.08)" stroke="#bf4520"/>
-          <text x="456" y="168" text-anchor="middle" fill="#2d3142" font-family="Geist, sans-serif" font-size="16" font-weight="600">Policy</text>
-          <text x="456" y="196" text-anchor="middle" fill="#4f5d75" font-family="Geist Mono, monospace" font-size="12">✓ PASS · rule 2</text>
+          <rect x="356" y="128" width="200" height="104" rx="8" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
+          <text x="456" y="168" text-anchor="middle" fill="var(--color-ink)" font-family="'Inter Variable', 'Inter', sans-serif" font-size="16" font-weight="600" letter-spacing="-0.01em">Policy</text>
+          <text x="456" y="196" text-anchor="middle" fill="var(--color-added)" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" letter-spacing="0">+ PASS · rule 2</text>
         </g>
         <g data-motion-item data-step="3" aria-label="Step 3: Three items queued">
-          <rect x="664" y="128" width="200" height="104" rx="8" fill="#f5f5f5" stroke="#2d3142"/>
-          <text x="764" y="164" text-anchor="middle" fill="#2d3142" font-family="Geist, sans-serif" font-size="16" font-weight="600">Queue</text>
-          <rect x="700" y="184" width="16" height="16" fill="#4f5d75"/><rect x="724" y="184" width="16" height="16" fill="#4f5d75"/><rect x="748" y="184" width="16" height="16" fill="#4f5d75"/>
-          <text x="796" y="196" fill="#4f5d75" font-family="Geist Mono, monospace" font-size="12">3 queued</text>
+          <rect x="664" y="128" width="200" height="104" rx="8" fill="var(--color-card)" stroke="var(--color-ink)"/>
+          <text x="764" y="164" text-anchor="middle" fill="var(--color-ink)" font-family="'Inter Variable', 'Inter', sans-serif" font-size="16" font-weight="600" letter-spacing="-0.01em">Queue</text>
+          <rect x="700" y="184" width="16" height="16" fill="var(--color-muted)"/><rect x="724" y="184" width="16" height="16" fill="var(--color-muted)"/><rect x="748" y="184" width="16" height="16" fill="var(--color-muted)"/>
+          <text x="772" y="196" fill="var(--color-muted)" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" letter-spacing="0">3 queued</text>
         </g>
         <g data-motion-item data-step="4" aria-label="Step 4: Audit entry appended">
-          <rect x="664" y="328" width="200" height="88" rx="8" fill="#f5f5f5" stroke="#2d3142"/>
-          <text x="764" y="364" text-anchor="middle" fill="#2d3142" font-family="Geist, sans-serif" font-size="16" font-weight="600">Audit log</text>
-          <text x="764" y="388" text-anchor="middle" fill="#4f5d75" font-family="Geist Mono, monospace" font-size="12">0042 · appended</text>
+          <rect x="664" y="328" width="200" height="88" rx="8" fill="var(--color-card)" stroke="var(--color-ink)"/>
+          <text x="764" y="364" text-anchor="middle" fill="var(--color-ink)" font-family="'Inter Variable', 'Inter', sans-serif" font-size="16" font-weight="600" letter-spacing="-0.01em">Audit log</text>
+          <text x="764" y="388" text-anchor="middle" fill="var(--color-muted)" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" letter-spacing="0">0042 · appended</text>
         </g>
         <g data-motion-item data-step="5" aria-label="Step 5: Evaluation complete">
-          <text x="48" y="376" fill="#2d3142" font-family="Geist, sans-serif" font-size="16" font-weight="600">Outcome: accepted and recorded</text>
+          <text x="48" y="376" fill="var(--color-ink)" font-family="'Inter Variable', 'Inter', sans-serif" font-size="16" font-weight="600" letter-spacing="-0.01em">Outcome: accepted and recorded</text>
         </g>
 
         <!-- Decorative duplicate path and token never carry unique meaning. -->
         <path data-motion-item data-step="2" data-motion-decorative aria-hidden="true" focusable="false" pathLength="1" class="draw-path" d="M248 180 H356"/>
-        <circle data-motion-item data-step="3" data-motion-decorative aria-hidden="true" focusable="false" class="flow-token" cx="556" cy="180" r="6" fill="#bf4520"/>
+        <circle data-motion-item data-step="3" data-motion-decorative aria-hidden="true" focusable="false" class="flow-token" cx="556" cy="180" r="6" fill="var(--color-added-border)"/>
       </svg>
     </div>
 
@@ -241,7 +290,7 @@
       <button type="button" data-motion-action="pause" aria-pressed="true">Pause</button>
       <button type="button" data-motion-action="next">Next</button>
       <button type="button" data-motion-action="replay">Replay</button>
-      <span class="keyboard-help">←/→ step · Space play/pause · R replay · Home/End jump</span>
+      <span class="keyboard-help">&larr;/&rarr; step &middot; Space play/pause &middot; R replay &middot; Home/End jump</span>
       <span data-motion-status-visible aria-hidden="true">Step <span data-motion-step-label>5</span> of 5</span>
     </div>
     <p class="sr-only" data-motion-status role="status" aria-live="polite" aria-atomic="true"></p>
@@ -272,7 +321,7 @@
         let step = count;
         let timer = 0;
         let playing = false;
-        let stepBeforeReduce = 0;
+        let stepBeforeReduce = count;
         let resumeAfterReduce = root.dataset.motionMode === 'reveal';
 
         const buttons = (action) => controls.querySelector(`[data-motion-action="${action}"]`);
@@ -437,8 +486,8 @@
         } else {
           pause(false);
           setControlsAvailable(true);
-          render(0, false);
-          status.textContent = `Ready · step 0 of ${count}`;
+          render(count, false);
+          status.textContent = `Ready · step ${count} of ${count}`;
         }
         root.classList.add('motion-ready');
       });

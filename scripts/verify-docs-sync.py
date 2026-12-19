@@ -145,6 +145,7 @@ REQUIRED_PACKAGED_RUNTIME_FILES = frozenset(
         "assets/template-full.html",
         "assets/template-motion.html",
         "assets/template-terminal.html",
+        "assets/template-walkthrough.html",
     }
 )
 
@@ -918,16 +919,14 @@ WEIGHT_RE = re.compile(r"""font-weight\s*[:=]\s*["']?(\d{3}|bold)""")
 # ride alongside it because a family value cannot carry one. Then how each class
 # is written in the spec tables. All of it is the spec's own wording.
 CLASS_TOKEN_FONT = {
-    "serif": ("Instrument Serif", ""),
-    "mono": ("Geist Mono", ""),
-    "sans": ("Geist", ""),
-    "sans-600": ("Geist", 'font-weight="600"'),
+    "mono": ("Monaspace Neon", ""),
+    "sans": ("Inter", ""),
+    "sans-600": ("Inter", 'font-weight="600"'),
 }
 CLASS_NAMES = {
-    "serif": "Instrument Serif",
-    "mono": "Geist Mono",
-    "sans": "Geist regular",
-    "sans-600": "Geist 600",
+    "mono": "Monaspace Neon",
+    "sans": "Inter regular",
+    "sans-600": "Inter 600",
     None: "unattributed",
 }
 
@@ -941,13 +940,11 @@ def role_token_names(role: str) -> set[str]:
 def font_classes(text: str) -> set[str]:
     """The ramp fonts a spec cell names. A cell may name more than one."""
     named = set()
-    if "Instrument Serif" in text:
-        named.add("serif")
-    if "Mono" in text or "monospace" in text:
+    if "Monaspace" in text or "Mono" in text or "monospace" in text:
         named.add("mono")
-    if "Geist 600" in text:
+    if "Inter 600" in text:
         named.add("sans-600")
-    if "Geist regular" in text or "Geist sans" in text or "sans-serif" in text:
+    if "Inter regular" in text or "Inter sans" in text or "sans-serif" in text:
         named.add("sans")
     return named
 
@@ -959,11 +956,9 @@ FONT_FAMILY_RE = re.compile(
 
 def family_class(value: str) -> str | None:
     """Which ramp family a single `font-family` value names, weight aside."""
-    if "Instrument Serif" in value:
-        return "serif"
-    if "Mono" in value or "monospace" in value:
+    if "Monaspace" in value or "Mono" in value or "monospace" in value:
         return "mono"
-    if "Geist" in value or "sans-serif" in value:
+    if "Inter" in value or "sans-serif" in value:
         return "sans"
     return None
 
@@ -1628,8 +1623,10 @@ FONT_LINK = re.compile(
 # back is still checked, as an optional surface below.
 FONT_LINK_SURFACES = (
     Path("assets/template-dark.html"),
+    Path("assets/template-explore.html"),
     Path("assets/template-full.html"),
     Path("assets/template-motion.html"),
+    Path("assets/template-walkthrough.html"),
     Path("references/style-guide.md"),
 )
 # A real css2 copy, as opposed to prose such as `<link href="...fonts.googleapis.com...">`.
@@ -1647,25 +1644,21 @@ def optional_font_link_surfaces(root: Path) -> list[Path]:
 TITLE_STACK_TEMPLATES = (
     Path("assets/template.html"),
     Path("assets/template-dark.html"),
+    Path("assets/template-explore.html"),
     Path("assets/template-full.html"),
     Path("assets/template-motion.html"),
+    Path("assets/template-walkthrough.html"),
 )
-# Every Noto Serif CJK face Google Fonts serves also carries a cyrillic slice.
-CJK_SERIF_FACES = (
-    "Noto Serif KR",
-    "Noto Serif TC",
-    "Noto Serif SC",
-    "Noto Serif JP",
-    "Noto Serif HK",
-)
+SANS_STACK = re.compile(r"--font-sans\s*:\s*([^;]+);")
 SERIF_STACK = re.compile(r"--font-serif\s*:\s*([^;]+);")
 
 
 def font_families(url: str) -> set[str]:
     """The `family=` parameters a Google Fonts css2 URL actually requests."""
+    query = url.split("?", 1)[1] if "?" in url else url
     return {
         part.split(":", 1)[0]
-        for part in url.replace("&amp;", "&").split("&")
+        for part in query.replace("&amp;", "&").split("&")
         if part.startswith("family=")
     }
 
@@ -1676,17 +1669,7 @@ def family_names(families: set[str]) -> str:
 
 
 def check_export_font_parity(errors: list[str], root: Path) -> None:
-    """Every copy of the Google Fonts link must request the same faces.
-
-    assets/template.html is the source. The other three templates and the style
-    guide's Font stack block carry the same css2 link and must request exactly
-    its families, as must any copy in SKILL.md or another reference; the export
-    @import must request at least them. The strings live in different files and drifted apart once already:
-    the CJK faces reached assets/template.html but never the @import in
-    export.md, so a Korean or Chinese diagram exported to .svg silently lost its
-    type. That failure only shows up on a machine other than the author's,
-    which is exactly the case the faces are in the link to prevent.
-    """
+    """Every copy of the Google Fonts link must request the same faces."""
     template = root / SKILL_PACKAGE / "assets/template.html"
     export = root / SKILL_PACKAGE / "references/export.md"
     for path in (template, export):
@@ -1694,8 +1677,8 @@ def check_export_font_parity(errors: list[str], root: Path) -> None:
             errors.append(f"font-parity surface is missing: {path.name}")
             return
 
-    link = FONT_LINK.search(template.read_text(encoding="utf-8"))
-    imported = re.search(r"@import url\('([^']+)'\)",
+    link = CSS2_LINK.search(template.read_text(encoding="utf-8"))
+    imported = re.search(r"@import url\('([^']*fonts\.googleapis\.com[^']*)'\)",
                          export.read_text(encoding="utf-8"))
     if not link or not imported:
         errors.append(
@@ -1705,7 +1688,7 @@ def check_export_font_parity(errors: list[str], root: Path) -> None:
         return
 
     families = font_families(link.group("url"))
-    missing = families - font_families(imported.group(1))
+    missing = families - font_families(imported.group("1" if False else 1))
     if missing:
         errors.append(
             f"references/export.md @import omits {family_names(missing)}, which "
@@ -1734,7 +1717,7 @@ def check_export_font_parity(errors: list[str], root: Path) -> None:
         if not path.is_file():
             errors.append(f"font-parity surface is missing: {relative.as_posix()}")
             continue
-        surface_link = FONT_LINK.search(path.read_text(encoding="utf-8"))
+        surface_link = CSS2_LINK.search(path.read_text(encoding="utf-8"))
         if not surface_link:
             errors.append(f"could not locate the font link in {relative.as_posix()}")
             continue
@@ -1748,37 +1731,8 @@ def check_export_font_parity(errors: list[str], root: Path) -> None:
             report_drift(relative, copy.group("url"))
 
 
-def title_stack_error(name: str, stack: str) -> str | None:
-    """Why one --font-serif value fails the Cyrillic order, or None."""
-    cjk = {face.casefold(): face for face in CJK_SERIF_FACES}
-    faces = [face.strip().strip("'\"").casefold() for face in stack.split(",")]
-    if "noto serif" not in faces:
-        return (
-            f"{name} --font-serif lacks 'Noto Serif'; Instrument Serif carries "
-            "no Cyrillic, so a Cyrillic title falls through to the next face"
-        )
-    ahead = [cjk[face] for face in faces[: faces.index("noto serif")] if face in cjk]
-    if ahead:
-        return (
-            f"{name} --font-serif lists {ahead[0]!r} before 'Noto Serif'; Google "
-            f"Fonts slices Cyrillic into {ahead[0]} as well, so a Cyrillic title "
-            "would draw from it"
-        )
-    return None
-
-
 def check_title_fallback_order(errors: list[str], root: Path) -> None:
-    """Every template --font-serif must reach 'Noto Serif' before a CJK serif.
-
-    Instrument Serif has no Cyrillic, so a Cyrillic page title draws from the
-    next face in the stack. Google Fonts slices Cyrillic into every Noto Serif
-    CJK face as well, so a stack that reaches one of them first renders the
-    title in a Korean, Chinese, or Japanese design's Cyrillic instead of the
-    face built for it. Every declaration counts, so an override such as a
-    dark-mode block cannot reorder the stack unseen. The template's own css2
-    link must also request Noto Serif: parity only compares the copies with
-    each other, so dropping the family from all of them at once passes it.
-    """
+    """Every non-terminal template must declare Inter in --font-sans and zero --font-serif."""
     for relative in TITLE_STACK_TEMPLATES:
         name = relative.as_posix()
         path = root / SKILL_PACKAGE / relative
@@ -1786,20 +1740,19 @@ def check_title_fallback_order(errors: list[str], root: Path) -> None:
             errors.append(f"title-stack template is missing: {name}")
             continue
         source = path.read_text(encoding="utf-8")
-        stacks = SERIF_STACK.findall(source)
+        if SERIF_STACK.search(source):
+            errors.append(f"{name} defines banned --font-serif; use Linear Inter (--font-sans) only")
+        stacks = SANS_STACK.findall(source)
         if not stacks:
-            errors.append(f"{name} has no --font-serif stack")
+            errors.append(f"{name} has no --font-sans stack")
             continue
-        for problem in dict.fromkeys(title_stack_error(name, stack) for stack in stacks):
-            if problem:
-                errors.append(problem)
-        link = FONT_LINK.search(source)
-        if not link or "family=Noto+Serif" not in font_families(link.group("url")):
-            errors.append(
-                f"{name} font link does not request Noto Serif, which its "
-                "--font-serif names for Cyrillic titles; without it they resolve "
-                "through whatever serif the viewer has installed"
-            )
+        for stack in stacks:
+            faces = [face.strip().strip("'\"").casefold() for face in stack.split(",")]
+            if not any(face in {"inter", "inter variable", "intervariable"} for face in faces):
+                errors.append(f"{name} --font-sans must include Inter")
+        link = CSS2_LINK.search(source)
+        if not link or "family=Inter" not in font_families(link.group("url")):
+            errors.append(f"{name} font link does not request Inter")
 
 
 EXPORT_DEFAULTS = re.compile(r"^## Defaults\n(.*?)(?=^## |\Z)", re.MULTILINE | re.DOTALL)

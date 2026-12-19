@@ -143,7 +143,30 @@ class ContractParser(TokenizerComments, HTMLParser):
             except ValueError:
                 remote = True
             if value and remote:
-                allowed_font = tag == "link" and attr == "href" and is_approved_google_fonts_stylesheet(value)
+                rels = set(data.get("rel", "").casefold().split())
+                allowed_font = (
+                    tag == "link"
+                    and attr == "href"
+                    and (
+                        ("stylesheet" in rels and (
+                            is_approved_google_fonts_stylesheet(value)
+                            or re.fullmatch(
+                                r"https://cdn\.jsdelivr\.net/npm/@fontsource/monaspace-neon@[0-9A-Za-z._-]+/(?:400|500|600|700|index)\.css",
+                                value,
+                            ) is not None
+                        ))
+                        or (
+                            rels <= {"preconnect", "dns-prefetch"}
+                            and bool(rels)
+                            and value.rstrip("/") in {
+                                "https://fonts.googleapis.com",
+                                "https://fonts.gstatic.com",
+                                "https://cdn.jsdelivr.net",
+                                "https://rsms.me",
+                            }
+                        )
+                    )
+                )
                 if not allowed_font:
                     self.remote_assets.append((tag, value))
 

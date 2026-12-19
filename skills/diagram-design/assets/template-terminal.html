@@ -4,10 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Diagram</title>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon@5.3.1/400.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon@5.3.1/500.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon@5.3.1/600.css" />
     <style>
       *,
       *::before,
@@ -26,7 +25,7 @@
         --color-soft: #5c5c5c;
         --color-accent: #ff5a36;
         --color-accent-tint: rgba(255, 90, 54, 0.12);
-        --font-mono: "Geist Mono", ui-monospace, monospace;
+        --font-mono: 'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace;
       }
 
       body {
@@ -36,7 +35,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 3rem 2rem;
+        padding: 2.5rem 2rem;
       }
 
       .terminal {
@@ -65,7 +64,7 @@
       }
       .dot.accent {
         background: var(--color-accent);
-      } /* exactly one of the three dots gets this */
+      }
 
       .titlebar-name {
         flex: 1;
@@ -74,7 +73,7 @@
         font-size: 0.7rem;
         font-weight: 500;
         letter-spacing: 0.04em;
-        margin-right: 46px; /* offsets the three dots so the name optically centers */
+        margin-right: 46px;
       }
 
       .frame {
@@ -96,7 +95,7 @@
       h1 {
         font-family: var(--font-mono);
         font-size: clamp(1.5rem, 2.2vw + 0.8rem, 2.05rem);
-        font-weight: 700;
+        font-weight: 600;
         letter-spacing: -0.01em;
         line-height: 1.2;
         color: var(--color-ink);
@@ -109,13 +108,10 @@
 
       svg {
         width: 100%;
-        min-width: 1000px;
+        min-width: 960px;
         display: block;
       }
 
-      /* .terminal is overflow:hidden for the window chrome, so without this
-         wrapper a narrow screen clips the diagram with no way to reach it:
-         no scrollbar, no page overflow, nothing for a linter to see. */
       .diagram-container {
         width: 100%;
         overflow-x: auto;
@@ -143,7 +139,7 @@
 
         <!-- Replace [diagram-slug] with a unique slug for this diagram before export. -->
         <div class="diagram-container">
-          <svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="[diagram-slug]-title [diagram-slug]-desc">
+          <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="[diagram-slug]-title [diagram-slug]-desc">
             <title id="[diagram-slug]-title">[Diagram title]</title>
             <desc id="[diagram-slug]-desc">[One sentence describing what the diagram shows]</desc>
             <defs>
@@ -167,19 +163,11 @@
               >
                 <polygon points="0 0, 8 3, 0 6" fill="#ff5a36" />
               </marker>
-
-              <!-- OPTIONAL: dot-pattern background. Uncomment and add <rect fill="url(#dots)"/> after the paper rect to enable. -->
-              <!--
-            <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
-              <circle cx="1" cy="1" r="0.9" fill="rgba(255,255,255,0.08)"/>
-            </pattern>
-            --></defs>
+            </defs>
 
             <rect width="100%" height="100%" fill="#141414" />
 
-            <!-- Draw arrows first, then nodes. Replace with your content.
-               Text sizes run ~1-2px above the default scale: node-name 14px,
-               sublabel/arrow-label 9-10px, hub label 18px. See primitive-terminal.md. -->
+            <!-- Draw arrows first, then nodes. -->
           </svg>
         </div>
       </main>

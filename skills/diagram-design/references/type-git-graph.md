@@ -86,7 +86,7 @@ Time reads left to right on the column grid. Every commit sits on its lane's `y`
 ### Lanes
 
 - Draw one muted horizontal rail per lane from the first commit on that lane to the last.
-- Put the branch name at the lane start (`lane_label_x`), vertically centred on the rail, in `{eyebrow}` / Geist Mono.
+- Put the branch name at the lane start (`lane_label_x`), vertically centred on the rail, in `{sublabel}` / `Monaspace Neon`.
 - Rails share one muted stroke. Do not colour each lane a different hue.
 
 ### Commits

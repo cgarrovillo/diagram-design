@@ -426,7 +426,7 @@ Every diagram template gives the inline SVG an accessible name and description: 
 
 ### Offline fonts
 
-By default a diagram loads Instrument Serif, Geist and Geist Mono from Google Fonts, the only network request it makes. Ask for **system fonts** (or set the font source to `system` in your style guide) and the file makes no network requests at all: the stacks fall back to the platform's own serif, sans and monospace faces. See [Font source](skills/diagram-design/references/style-guide.md#font-source).
+By default a diagram loads Linear's `Inter` (Google Fonts) and GitHub's `Monaspace Neon` (jsDelivr `@fontsource/monaspace-neon`). Ask for **system fonts** (or set the font source to `system` in your style guide) and the file makes no network requests at all: the stacks fall back to locally installed faces or the platform's own sans and monospace faces. See [Font source](skills/diagram-design/references/style-guide.md#font-source).
 
 ### Manual override
 
@@ -850,13 +850,13 @@ If any of these fail, that's a bug worth filing.
 
 ## The design system (in one paragraph)
 
-One accent color, 1 or 2 focal elements per diagram. Three font families: Instrument Serif (title + italic callouts), Geist sans (node names), Geist Mono (technical sublabels). 1px hairline borders, no shadows, max border-radius 10px. Every coordinate, width, and gap is divisible by 4. That rule is non-negotiable; it's what keeps the diagrams from feeling AI-generated. Mono is for technical content (ports, URLs, field types), not a blanket "dev" aesthetic. Accent-tinted focal nodes draw the eye to the 1 or 2 things that matter. Full spec in [`SKILL.md`](skills/diagram-design/SKILL.md#5-design-system).
+Linear neutral surfaces paired with accessible git-diff RED (`removed`) and GREEN (`added`) semantic tokens for Before/After comparisons. Two font families only: Linear `Inter` (`--font-sans`, with Linear's `letter-spacing` ramp and OpenType `"cv01" 1, "ss03" 1`) for titles, prose, callouts, and node names, and GitHub `Monaspace Neon` (`--font-mono`) for code and technical annotations (`Instrument Serif`, `Geist`, `Geist Mono`, and `JetBrains Mono` are strictly banned). Crisp 1px borders, zero shadows, zero category badges inside boxes, max border-radius 8px, and every structural coordinate divisible by 4. Progressive disclosure (`assets/template-walkthrough.html`) and multi-page HTML suites (`index.html` + `pages/*.html`) present plain-English **What** and **Why** framing first and disclose concrete implementation classes on click. Full spec in [`SKILL.md`](skills/diagram-design/SKILL.md#5-design-system).
 
 ---
 
 ## Primitives
 
-- **Annotation callout**: italic Instrument Serif + dashed Bézier leader, for editorial asides that sit in the margins. See [`skills/diagram-design/references/primitive-annotation.md`](skills/diagram-design/references/primitive-annotation.md).
+- **Annotation callout**: italic `Inter` + dashed Bézier leader, for concise marginalia outside the active diagram grid. See [`skills/diagram-design/references/primitive-annotation.md`](skills/diagram-design/references/primitive-annotation.md).
 - **Sketchy filter**: SVG turbulence + displacement map for a hand-drawn variant. Good for essays, not for technical docs. See [`skills/diagram-design/references/primitive-sketchy.md`](skills/diagram-design/references/primitive-sketchy.md).
 - **Icon set**: 87 monochrome IT/cloud icons (laptop, phone, user, server, database, Docker, Kubernetes, AWS, Azure, GitHub, Postgres…) for richer architecture and sequence diagrams. Stroked icons from [Tabler Icons](https://tabler.io/icons) (MIT); brand silhouettes from [Simple Icons](https://simpleicons.org) (CC0). Each icon uses `currentColor` so it inherits the editorial skin or your onboarded brand. See [`skills/diagram-design/references/primitive-icons.md`](skills/diagram-design/references/primitive-icons.md); browse the [gallery](skills/diagram-design/assets/icons.html). Regenerate with `python scripts/build-icons.py`.
 

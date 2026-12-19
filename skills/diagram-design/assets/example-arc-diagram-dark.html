@@ -4,7 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Checkout still imports Auth · Arc diagram · dark</title>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon@5.3.1/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon@5.3.1/500.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon@5.3.1/600.css">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -12,9 +15,9 @@
       --color-ink:    #f5f5f5;
       --color-muted:  #bfc0c0;
       --color-accent: #f08a59;
-      --font-sans:    'Geist', system-ui, sans-serif;
-      --font-serif:   'Instrument Serif', serif;
-      --font-mono:    'Geist Mono', ui-monospace, monospace;
+      --font-sans:    'Inter', system-ui, sans-serif;
+      --font-serif:   'Inter Variable', 'Inter', sans-serif;
+      --font-mono:    'Monaspace Neon', ui-monospace, monospace;
     }
     body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
     .frame { max-width: 1200px; width: 100%; }
@@ -42,7 +45,7 @@
       </defs>
       <rect width="100%" height="100%" fill="#2d3142"/>
       <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/>
-      <text x="500" y="456" fill="#bfc0c0" font-size="7" font-family="'Geist Mono', monospace" letter-spacing="0.14em" text-anchor="middle">PACKAGES, LEFT TO RIGHT · EACH ARC: LEFT PACKAGE IMPORTS RIGHT · HEIGHT IS HOW MANY SEATS IT SKIPS</text>
+      <text x="500" y="456" fill="#bfc0c0" font-size="7" font-family="'Monaspace Neon', monospace" letter-spacing="0.14em" text-anchor="middle">PACKAGES, LEFT TO RIGHT · EACH ARC: LEFT PACKAGE IMPORTS RIGHT · HEIGHT IS HOW MANY SEATS IT SKIPS</text>
       <line x1="80" y1="400" x2="920" y2="400" stroke="rgba(245,245,245,0.25)" stroke-width="1"/>
 
       <!-- Span 3, then span 2, then neighbours, then the focal skip on top. -->
@@ -78,33 +81,33 @@
 
       <circle cx="80" cy="400" r="6" fill="#2d3142"/>
       <circle data-name="Gateway" cx="80" cy="400" r="6" fill="rgba(245,245,245,0.55)" stroke="#bfc0c0" stroke-width="0.75"/>
-      <text data-name="Gateway" x="80" y="428" fill="#f5f5f5" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Gateway</text>
+      <text data-name="Gateway" x="80" y="428" fill="#f5f5f5" font-size="11" font-weight="600" font-family="'Inter', sans-serif" text-anchor="middle">Gateway</text>
       <circle cx="220" cy="400" r="6" fill="#2d3142"/>
       <circle data-name="Auth" cx="220" cy="400" r="6" fill="rgba(245,245,245,0.55)" stroke="#bfc0c0" stroke-width="0.75"/>
-      <text data-name="Auth" x="220" y="428" fill="#f5f5f5" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Auth</text>
+      <text data-name="Auth" x="220" y="428" fill="#f5f5f5" font-size="11" font-weight="600" font-family="'Inter', sans-serif" text-anchor="middle">Auth</text>
       <circle cx="360" cy="400" r="6" fill="#2d3142"/>
       <circle data-name="Catalog" cx="360" cy="400" r="6" fill="rgba(245,245,245,0.55)" stroke="#bfc0c0" stroke-width="0.75"/>
-      <text data-name="Catalog" x="360" y="428" fill="#f5f5f5" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Catalog</text>
+      <text data-name="Catalog" x="360" y="428" fill="#f5f5f5" font-size="11" font-weight="600" font-family="'Inter', sans-serif" text-anchor="middle">Catalog</text>
       <circle cx="500" cy="400" r="6" fill="#2d3142"/>
       <circle data-name="Search" cx="500" cy="400" r="6" fill="rgba(245,245,245,0.55)" stroke="#bfc0c0" stroke-width="0.75"/>
-      <text data-name="Search" x="500" y="428" fill="#f5f5f5" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Search</text>
+      <text data-name="Search" x="500" y="428" fill="#f5f5f5" font-size="11" font-weight="600" font-family="'Inter', sans-serif" text-anchor="middle">Search</text>
       <circle cx="640" cy="400" r="6" fill="#2d3142"/>
       <circle data-name="Billing" cx="640" cy="400" r="6" fill="rgba(245,245,245,0.55)" stroke="#bfc0c0" stroke-width="0.75"/>
-      <text data-name="Billing" x="640" y="428" fill="#f5f5f5" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Billing</text>
+      <text data-name="Billing" x="640" y="428" fill="#f5f5f5" font-size="11" font-weight="600" font-family="'Inter', sans-serif" text-anchor="middle">Billing</text>
       <circle cx="780" cy="400" r="6" fill="#2d3142"/>
       <circle data-name="Ledger" cx="780" cy="400" r="6" fill="rgba(245,245,245,0.55)" stroke="#bfc0c0" stroke-width="0.75"/>
-      <text data-name="Ledger" x="780" y="428" fill="#f5f5f5" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Ledger</text>
+      <text data-name="Ledger" x="780" y="428" fill="#f5f5f5" font-size="11" font-weight="600" font-family="'Inter', sans-serif" text-anchor="middle">Ledger</text>
       <circle cx="920" cy="400" r="6" fill="#2d3142"/>
       <circle data-name="Checkout" cx="920" cy="400" r="6" fill="rgba(245,245,245,0.55)" stroke="#bfc0c0" stroke-width="0.75"/>
-      <text data-name="Checkout" x="920" y="428" fill="#f5f5f5" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Checkout</text>
+      <text data-name="Checkout" x="920" y="428" fill="#f5f5f5" font-size="11" font-weight="600" font-family="'Inter', sans-serif" text-anchor="middle">Checkout</text>
 
       <line x1="40" y1="462" x2="960" y2="462" stroke="rgba(245,245,245,0.10)" stroke-width="0.8"/>
-      <text x="40" y="478" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
-      <text x="960" y="478" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em" text-anchor="end">HEIGHT = SEATS SKIPPED</text>
+      <text x="40" y="478" fill="#bfc0c0" font-size="8" font-family="'Monaspace Neon', monospace" letter-spacing="0.18em">LEGEND</text>
+      <text x="960" y="478" fill="#bfc0c0" font-size="8" font-family="'Monaspace Neon', monospace" letter-spacing="0.06em" text-anchor="end">HEIGHT = SEATS SKIPPED</text>
       <line x1="48" y1="489" x2="64" y2="489" stroke="#f08a59" stroke-width="1.6"/>
-      <text x="72" y="494" fill="#bfc0c0" font-size="8.5" font-family="'Geist', sans-serif">Checkout → Auth · five seats against the rail, the import that will hurt a split</text>
+      <text x="72" y="494" fill="#bfc0c0" font-size="8.5" font-family="'Inter', sans-serif">Checkout → Auth · five seats against the rail, the import that will hurt a split</text>
       <line x1="520" y1="489" x2="536" y2="489" stroke="rgba(245,245,245,0.45)" stroke-width="1.2"/>
-      <text x="544" y="494" fill="#bfc0c0" font-size="8.5" font-family="'Geist', sans-serif">neighbour · one seat</text>
+      <text x="544" y="494" fill="#bfc0c0" font-size="8.5" font-family="'Inter', sans-serif">neighbour · one seat</text>
     </svg>
   </div>
 </body>

@@ -32,15 +32,13 @@ from pathlib import Path
 from typing import Callable, Iterator
 
 GOOGLE_FONTS_IMPORT = (
-    "@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1"
-    "&amp;family=Geist:wght@400;500;600"
-    "&amp;family=Geist+Mono:wght@400;500;600"
-    "&amp;family=Noto+Serif:ital@0;1"
+    "@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900"
     "&amp;family=Noto+Sans+KR:wght@400;500;600"
-    "&amp;family=Noto+Serif+KR:wght@400"
     "&amp;family=Noto+Sans+TC:wght@400;500;600"
-    "&amp;family=Noto+Serif+TC:wght@400"
     "&amp;display=swap');"
+    "@import url('https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon@5.3.1/400.css');"
+    "@import url('https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon@5.3.1/500.css');"
+    "@import url('https://cdn.jsdelivr.net/npm/@fontsource/monaspace-neon@5.3.1/600.css');"
 )
 
 # Page chrome that must not follow a diagram fragment out of its host document.

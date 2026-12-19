@@ -68,7 +68,7 @@ The skill ships three complete profiles in `references/presets/` next to this fi
 
 | Slug | Register |
 |---|---|
-| `blueprint` | Cool white paper, one blueprint-blue accent and linework. Specs, deployment, IT current-state. Title and callout use Geist (sans); Geist is already in the font link and in `lint-skin.py`. |
+| `blueprint` | Cool white paper, one blueprint-blue accent and linework, plus accessible git-diff red/green tokens. Specs, deployment, IT current-state. Uses Linear `Inter` and `Monaspace Neon`. |
 | `mono-print` | Print off-white paper, black and grey ink, no tinted fills. The accent is a heavier ink weight (`#111111` light / `#f0f0f0` dark), not a second hue, so it survives grayscale. |
 | `graphite` | Bone paper in light, warm charcoal in dark, one copper accent. Slides and dark docs. |
 
