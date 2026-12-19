@@ -70,9 +70,9 @@ These six rules are **non-negotiable**. Run `python3 scripts/verify_geometry.py 
 5. **A connector must not pass behind a box that isn't its source or destination** — reroute around intervening boxes. Only when geometrically unavoidable: use `stroke-dasharray="4,3"`, place the label at the visible end, and land no marker on the intervening box.
 6. **A label mask must not overlap a node drawn after it.** Place the label on a segment running through open canvas clear of endpoint boxes. Verify with `python3 scripts/verify_geometry.py <file>`.
 
-## Node box — single-text scannable pattern (zero captions, sublabels, or category badges)
+## Node box — single-text scannable pattern (no captions in nodes)
 
-**Strictly one `<text>` element per node box (`height="48"` or `52`, `rx="6"`).** Never put captions, sublabels, or `'Inspect +'` lines inside a node box. If a node seems to need a caption, break the diagram into progressive sub-steps instead. Never add rectangular `rx=2` type-tag badges (`CLIENT STATE`, `GATEWAY BRANCH`, `STAGE 1 HAZARD`, `API`) inside node boxes.
+**Strictly one `<text>` element per node box (`height="48"` or `52`, `rx="6"`).** No captions in nodes. If a node seems to need a caption, break the diagram down into another progressive sub-step. Never put secondary text, `'Inspect +'` lines, or rectangular category badges (`CLIENT STATE`, `GATEWAY BRANCH`, `STAGE 1 HAZARD`, `API`) inside node boxes.
 
 ```svg
 <!-- Clean neutral single-label node (opaque var(--color-card) fill masks connectors behind it) -->

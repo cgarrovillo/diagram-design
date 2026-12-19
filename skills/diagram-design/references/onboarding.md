@@ -109,7 +109,7 @@ Read the rendered `font-family` stack of:
 
 - `<h1>` → `title` family
 - `<body>` → `node-name` family  
-- `<code>`, `<pre>`, or any mono-styled element → `sublabel` family
+- `<code>`, `<pre>`, or any mono-styled element → `code-slot` family
 
 If the site has only one family, keep the schematic defaults for the missing roles (Inter for title and prose, Monaspace Neon for mono). Don't force-pick a mono font that isn't on the site.
 
@@ -119,8 +119,8 @@ Do not replace a detected brand family with `serif`, `system-ui`, or `ui-monospa
 
 1. Record the computed family and weight used by the sampled heading, body, and technical-label elements.
 2. Trace each family to its source: an existing Google Fonts stylesheet, an installed/system stack, or a custom-hosted `@font-face`.
-3. If it is available through Google Fonts, carry the exact family name, weights, and approved stylesheet into the style guide and generated HTML. The single-file allowlist accepts only a parsed HTTPS URL whose hostname is exactly `fonts.googleapis.com` and whose path is exactly `/css2`; prefix/lookalike hosts and other paths fail. Preserve an intentional system stack in order and verify the resolved family on the target machine.
-4. A custom-hosted or paid font is not compatible with the default single-file allowlist. Label that role `fallback` unless the user separately approves and packages the font; never silently add a remote font URL or claim an exact match.
+3. If it is available through Google Fonts, carry the exact family name, weights, and approved stylesheet into the style guide and generated HTML. The self-contained HTML allowlist accepts only a parsed HTTPS URL whose hostname is exactly `fonts.googleapis.com` and whose path is exactly `/css2`; prefix/lookalike hosts and other paths fail. Preserve an intentional system stack in order and verify the resolved family on the target machine.
+4. A custom-hosted or paid font is not compatible with the default self-contained HTML allowlist. Label that role `fallback` unless the user separately approves and packages the font; never silently add a remote font URL or claim an exact match.
 5. Verify the rendered output with `getComputedStyle`; a declared family that failed to load does not pass.
 
 For a page containing bespoke diagrams or editorial figures, inspect their rendered font roles as well as the surrounding article. A figure-specific stylesheet may intentionally differ from the site's global heading/body stack.
@@ -291,11 +291,11 @@ Map variable names to semantic roles using name-heuristics:
 | `muted`, `subtle`, `secondary`, `caption` | `muted` |
 | `accent`, `brand`, `primary`, `cta`, `highlight` | `accent` |
 | `border`, `rule`, `divider`, `outline` | `rule` |
-| `mono`, `code`, `pre` | `sublabel` font |
+| `mono`, `code`, `pre` | `code-slot` font |
 
 **From JSON tokens:** follow the same heuristics on key names. If the JSON follows Style Dictionary format (`{ "color": { "brand": { "value": "#…" } } }`), flatten the path and apply heuristics to the leaf key.
 
-**From Markdown tables:** look for rows with hex values (`#rrggbb`) adjacent to role-like words. A row like `| accent | #eb6c36 |` maps directly.
+**From Markdown tables:** look for rows with hex values (`#rrggbb`) adjacent to role-like words. A row like `| accent | #4b4ec4 |` maps directly.
 
 **Fonts:** look for `font-family` rules, `@import` or `@font-face` declarations, and Markdown mentions of font names alongside size/weight.
 
@@ -349,7 +349,7 @@ Read every discovered file. Apply the same extraction logic as the Skill method 
 **Figma token JSON** (Figma Tokens Plugin format):
 
 ```json
-{ "colors": { "brand": { "primary": { "value": "#eb6c36", "type": "color" } } } }
+{ "colors": { "brand": { "primary": { "value": "#4b4ec4", "type": "color" } } } }
 ```
 
 Walk the tree; the leaf `value` fields are the colors, the path segments supply the role heuristic.

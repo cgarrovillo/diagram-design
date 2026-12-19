@@ -93,8 +93,8 @@ This yields a 224px stage for 3–5 steps, 184px for 6, and 160px for 7. Keep `s
 
 ### Copy block
 
-- Title: `{node-name}` role, 12px, weight 600, centered at `y=360`.
-- Description: `{sublabel}` role, 9px, centered, at most two lines at `y=388` and `y=408`.
+- Title: `{node-name}` role, 12px, weight 600, centered at `y=360` below the medallion (free text on paper, not enclosed inside a node box).
+- Description: `{code-slot}` role, 9px, centered on open paper at `y=388` and `y=408` (never inside a node box).
 - Titles use `ink`; descriptions use `muted`. The focal title may use `accent`; the description remains `muted`.
 
 ---
@@ -149,22 +149,22 @@ A minimal three-stage figure that passes, with the second stage focal:
 <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="steps-min-title steps-min-desc">
   <title id="steps-min-title">Plan, build, ship</title>
   <desc id="steps-min-desc">Three equal stages on one rail; build is the focal stage.</desc>
-  <rect width="100%" height="100%" fill="#f5f5f5"/>
+  <rect width="100%" height="100%" fill="#f7f8f8"/>
   <g aria-hidden="true">
-    <rect x="304" y="240" width="224" height="48" fill="rgba(45,49,66,0.05)" data-role="rail" data-step="plan" data-index="1"/>
-    <rect x="528" y="240" width="224" height="48" fill="rgba(191,69,32,0.08)" data-role="rail" data-step="build" data-index="2" data-focal="true"/>
-    <rect x="752" y="240" width="224" height="48" fill="rgba(45,49,66,0.05)" data-role="rail" data-step="ship" data-index="3"/>
+    <rect x="304" y="240" width="224" height="48" fill="rgba(31,35,40,0.05)" data-role="rail" data-step="plan" data-index="1"/>
+    <rect x="528" y="240" width="224" height="48" fill="rgba(75,78,196,0.08)" data-role="rail" data-step="build" data-index="2" data-focal="true"/>
+    <rect x="752" y="240" width="224" height="48" fill="rgba(31,35,40,0.05)" data-role="rail" data-step="ship" data-index="3"/>
   </g>
   <g font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8" font-weight="600" letter-spacing="0.14em" text-anchor="middle">
-    <text x="416" y="164" fill="#4f5d75" data-role="number" data-step="plan">01</text>
-    <text x="640" y="164" fill="#bf4520" data-role="number" data-step="build">02</text>
-    <text x="864" y="164" fill="#4f5d75" data-role="number" data-step="ship">03</text>
+    <text x="416" y="164" fill="#525866" data-role="number" data-step="plan">01</text>
+    <text x="640" y="164" fill="#4b4ec4" data-role="number" data-step="build">02</text>
+    <text x="864" y="164" fill="#525866" data-role="number" data-step="ship">03</text>
   </g>
-  <g aria-hidden="true" fill="#f5f5f5" stroke-width="1">
-    <circle cx="416" cy="264" r="36" stroke="#2d3142" data-role="medallion" data-step="plan"/>
+  <g aria-hidden="true" fill="#f7f8f8" stroke-width="1">
+    <circle cx="416" cy="264" r="36" stroke="#1f2328" data-role="medallion" data-step="plan"/>
     <circle cx="640" cy="264" r="36" stroke="none"/>
-    <circle cx="640" cy="264" r="36" fill="rgba(191,69,32,0.08)" stroke="#bf4520" data-role="medallion" data-step="build" data-focal="true"/>
-    <circle cx="864" cy="264" r="36" stroke="#2d3142" data-role="medallion" data-step="ship"/>
+    <circle cx="640" cy="264" r="36" fill="rgba(75,78,196,0.08)" stroke="#4b4ec4" data-role="medallion" data-step="build" data-focal="true"/>
+    <circle cx="864" cy="264" r="36" stroke="#1f2328" data-role="medallion" data-step="ship"/>
   </g>
 </svg>
 ```

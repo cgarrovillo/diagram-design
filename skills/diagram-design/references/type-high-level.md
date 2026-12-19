@@ -414,7 +414,7 @@ The chevron banner needs a **dark band with a light label in both modes**. `ink`
 
 | Token | Value | Use |
 |---|---|---|
-| `band-1` | `#2d3142` | Darkest step: odd chevrons, light mode |
+| `band-1` | `#1f2328` | Darkest step: odd chevrons, light mode (`var(--color-ink)`) |
 | `band-2` | `#3d4460` | Middle step: even chevrons light, odd chevrons dark |
 | `band-3` | `#4a5270` | Lightest step: even chevrons, dark mode |
 | `band-label` | `#f5f5f5` | Fixed label color: 11.82:1, 8.78:1, and 7.05:1 against the three bands |

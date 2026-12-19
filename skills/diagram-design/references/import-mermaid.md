@@ -74,7 +74,7 @@ Load the selected `type-*.md`. Override the grammar only when the content disagr
 4. Rewrite labels for the audience. Preserve proper nouns and meaning; strip source markup.
 5. Preserve meaningful edge labels, state guards, sequence order/fragments, ER cardinality/fields, and container membership.
 6. Treat direction (`TD`, `LR`, `RL`, `BT`) as a hint. A chosen type's layout conventions may override it.
-7. For `quadrantChart`, follow [type-quadrant.md](type-quadrant.md) and the mapping rules below. Do not pick a coral focal during extract; source point colors were discarded. Leave the focal choice to the drawing step, at most one item.
+7. For `quadrantChart`, follow [type-quadrant.md](type-quadrant.md) and the mapping rules below. Do not pick a focal `accent` during extract; source point colors were discarded. Leave the focal choice to the drawing step, at most one item.
 8. For `sankey-beta` and `sankey`, follow [type-sankey.md](type-sankey.md) and the mapping rules below. Print the extractor's quantities. Do not rebalance a node or invent a stage.
 9. For `classDiagram`, follow [type-uml-class.md](type-uml-class.md) and the mapping rules below. Keep members, stereotypes, generics, namespaces, relationship kind, and cardinality. Dashed inheritance is realization, dashed association is dependency, and an undirected link stays undirected.
 10. For `gitGraph`, follow [type-git-graph.md](type-git-graph.md) and the mapping rules below. Keep lanes, the shared column grid, two merge parents, tags, and cherry-picks. `HIGHLIGHT` commits are focal candidates; at most two may be focal.
@@ -84,7 +84,7 @@ Load the selected `type-*.md`. Override the grammar only when the content disagr
 - **Axis labels.** Keep the extractor's original `x_axis.low` / `x_axis.high` and `y_axis.low` / `y_axis.high` (x: left → right; y: bottom → top). For the drawing, reduce each to **one word** at the arrow tip: drop a leading Low/High/Not when another word remains, then take the last remaining word, set it in the `eyebrow` role, uppercase, with no arrow glyphs and no HIGH/LOW parentheticals. If both ends of an axis collapse to the same word, ask — the originals are in the IR so that question is cheap. One-sided Mermaid axes keep the missing tip unlabeled until the drawing step fills it from the story, not from invention.
 - **Quadrant names.** `quadrants["1"]` is top-right, `"2"` top-left, `"3"` bottom-left, `"4"` bottom-right. Use them as corner tags, not as four filled backgrounds.
 - **Points on the axis.** Plot from `points[].x` / `y` in `[0, 1]`. Never leave a point on an axis line. If x or y is exactly `0.5`, nudge that coordinate by **0.04** toward the high side (so `[0.5, 0.5]` lands in quadrant 1) and record the nudge in the fidelity ledger.
-- **Focal coral.** The import must not invent a focal point. Pick at most one in the drawing step from the story, never from discarded Mermaid colors.
+- **Focal accent.** The import must not invent a focal point. Pick at most one in the drawing step from the story, never from discarded Mermaid colors.
 - **Count.** The type recommends ≤ 12 items. The extractor does not truncate; if it notes `N points; the Quadrant type recommends <= 12, consider splitting`, cluster or split at the requested detail level and ledger the choice.
 
 **`sankey-beta` → Sankey mapping**

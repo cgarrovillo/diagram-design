@@ -4,7 +4,7 @@ Four dials decide what a generated or imported diagram becomes. Set them **befor
 
 | Dial | Question it answers | Default |
 |---|---|---|
-| **Format** | Single HTML file, multi-page HTML suite, or static export? | `html` |
+| **Format** | Multi-page HTML suite, standalone HTML file, or static export? | `html` |
 | **Size** | How big is the canvas, and what viewport renders it? | `doc-inline` |
 | **Detail level** | Keep every component on canvas, or progressively disclose details? | `balanced` |
 | **Audience** | Plain-English outcomes on canvas (`Why`) vs. concrete classes on click (`What`)? | `mixed` |
@@ -15,7 +15,7 @@ Four dials decide what a generated or imported diagram becomes. Set them **befor
 
 | Format | Deliverable | Keeps | Drops |
 |---|---|---|---|
-| `html` | Self-contained `.html` file **or multi-page HTML suite** (`index.html` + `pages/*.html` with relative links) | 2-column What/Why framing, diagram(s), click-to-disclose `[data-disclosure-panel]` drawers, Light/Dark theme, live `Inter` + `Monaspace Neon` fonts | nothing |
+| `html` | **Multi-page HTML suite** (`index.html` + `pages/*.html` with relative links) or self-contained `.html` file | `Purpose` block (`[data-purpose]`), vertical `[data-substep]` diagrams, 2-column What/Why framing, click-to-disclose `[data-disclosure-panel]` drawers, Light/Dark theme, live `Inter` + `Monaspace Neon` fonts | nothing |
 | `svg` | `.svg` next to the source (`export_svg.py`) | the `<svg>` node, vector text | HTML framing & drawers |
 | `png` | `.png` at `device_scale_factor` (`export_png.py`) | pixels exactly as rendered | vector editability, interactive drawers |
 | `pdf` | `.pdf` vector document (`export_pdf.py`) | crisp vector paths, selectable text | live animation controls |
@@ -70,7 +70,7 @@ Linear `Inter` (`Inter 600` / `Inter regular`) and GitHub `Monaspace Neon` gover
 |---|---|---|---|
 | Title (Inter 600) | 28 | 40 | 32 |
 | Node name (Inter 600) | 12 | 16 | 12 |
-| Sublabel (Monaspace Neon) | 9 | 12 | 9 |
+| Code slot (Monaspace Neon) | 9 | 12 | 9 |
 | Arrow label (Monaspace Neon) | 8 | 12 | 8 |
 | Eyebrow / tag (Monaspace Neon) | 8 | 8 | 8 |
 | Node box min height | 48 | 64 | 48 |
@@ -78,7 +78,7 @@ Linear `Inter` (`Inter 600` / `Inter regular`) and GitHub `Monaspace Neon` gover
 
 | Exception | Font | Sizes |
 |---|---|---|
-| Dense annotation: legend keys, axis ticks, chart data labels, source lines, plain sublabels | Monaspace Neon or Inter regular | 7 to 11, half steps allowed |
+| Dense annotation: legend keys, axis ticks, chart data labels, source lines, external metadata | Monaspace Neon or Inter regular | 7 to 11, half steps allowed |
 | Chart series, row, or prominent node name: bar category, line/bump series, gantt row, walkthrough node title | Inter 600 | 10 to 13 |
 | Group heading, entity heading, or italic callout | Inter 600 or Inter regular | 14 |
 | Decorative watermark numerals at or under 0.08 opacity | any | any |
@@ -113,7 +113,7 @@ Pre-existing shipped example sizes below 7px or above 16px remain frozen in this
 |---|---|---|---|
 | `faithful` | ≤24, zoned | ≤32 | Concrete ports/types on canvas or in `[data-disclosure-panel]` |
 | `balanced` (default) | ≤9 (`≤12` import) | ≤12 (`≤16` import) | Plain-English *Why* on canvas; concrete classes/gateways (*What*) in click-to-disclose drawer |
-| `simplified` | ≤7 | ≤9 | Capabilities and outcomes only; zero sublabels |
+| `simplified` | ≤7 | ≤9 | Single-label capabilities and outcomes only; zero extra annotations |
 
 Above 9 nodes or >1 failure scenario, split into a multi-page HTML suite (`index.html` + `pages/*.html`).
 
@@ -123,8 +123,8 @@ Above 9 nodes or >1 failure scenario, split into a multi-page HTML suite (`index
 
 | Layer | Labels | Allowed | Strictly banned |
 |---|---|---|---|
-| **Layer 0 (`Purpose` & What/Why)** | Plain English | `[data-purpose]` (1–2 sentences right under `<h1>`); 1-sentence **What** + 1-sentence **Why** per sub-step | `"Executive summary"`, `<code>` tags, class/method/flag soup |
-| **Layer 1 (Progressive sub-step canvases = `Why`)** | Single concise node names (`Client`, `Purchase Guardrail`, `StripePaymentGateway`) | Strictly ONE `<text>` per node box, concise plain arrow verbs (`verifies`, `locks`), git-diff RED vs GREEN across `[data-substep]` sections | Any node caption, sublabel, or `'Inspect +'` second line inside boxes, `rx=2` category badges (`CLIENT STATE`), `BASE FIX` meta-arrows |
+| **Layer 0 (`Purpose` & What/Why)** | Plain English | `[data-purpose]` (1–2 sentences right under `<h1>`); 1-sentence **What** + 1-sentence **Why** per sub-step | Corporate executive-overview headers, `<code>` tags, class/method/flag soup |
+| **Layer 1 (Progressive sub-step canvases = `Why`)** | Single concise node names (`Client`, `Purchase Guardrail`, `StripePaymentGateway`) | Strictly ONE `<text>` per node box (`No captions in nodes — break into another progressive sub-step instead`), concise plain arrow verbs (`verifies`, `locks`), git-diff RED vs GREEN across `[data-substep]` sections | Secondary captions or `'Inspect +'` lines inside boxes, rectangular category badges (`CLIENT STATE`), `BASE FIX` meta-arrows |
 | **Layer 2 (Click-to-disclose panel = `What`)** | Exact engineering identifiers in `Monaspace Neon` | Every concrete class/gateway (`StripePaymentGateway`, `AuthorizeNetPaymentGateway`, `BeanstreamPaymentGateway`, `ShowpassPaymentGateway`), methods, endpoints, source lines | Hand-wavy omissions (`"various gateways"`) |
 
 ### Non-Latin labels
@@ -138,7 +138,7 @@ Extend `'Inter Variable', 'Inter'` with CJK sans fallbacks when labels contain J
 <text font-family="'Inter Variable', 'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">認證服務</text>
 ```
 
-For mono sublabels with CJK fallbacks, lead with `'Monaspace Neon'` followed by `'Noto Sans Mono CJK KR'` / `'Noto Sans Mono CJK TC'` and `monospace`. Budget **1em per full-width CJK glyph** and hold a **12px floor**.
+For mono technical identifiers with CJK fallbacks, lead with `'Monaspace Neon'` followed by `'Noto Sans Mono CJK KR'` / `'Noto Sans Mono CJK TC'` and `monospace`. Budget **1em per full-width CJK glyph** and hold a **12px floor**.
 
 ---
 
@@ -150,8 +150,9 @@ When an import merges, collapses, or drops source nodes, report a concise fideli
 
 ## 6. Checklist
 
-- [ ] Format (`html` single file or multi-page suite), size preset, detail level, and progressive-disclosure layers set?
-- [ ] Zero `"Executive summary"`, ≤2-sentence `<code>`-free summaries, and 2-column **What** (1 sentence) + **Why** (1 sentence) before interactive views?
+- [ ] Format (`html` multi-page suite or standalone page), size preset, detail level, and progressive-disclosure sub-steps set?
+- [ ] Mandatory `Purpose` (`[data-purpose]`, 1–2 sentences, zero `<code>`) under `<h1>`, plus 2-column **What** (1 sentence) + **Why** (1 sentence) before each sub-step diagram?
+- [ ] Strictly ONE `<text>` element per SVG node box (zero captions in nodes, zero category badges)?
 - [ ] Linear `Inter` + GitHub `Monaspace Neon` only (zero banned fonts)?
 - [ ] Git-diff RED (`removed*`) for problem/previous states and GREEN (`added*`) for proposed/added fixes in both Light and Dark skins?
 - [ ] Zero horizontal clipping at `1280×800` and `1440×900`, and `@media print` releases `min-width` and expands `[data-disclosure-panel]`?

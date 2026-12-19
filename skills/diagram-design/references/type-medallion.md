@@ -110,9 +110,9 @@ tier_x(i),  tier_y       =  card top-left  (tier_y = 80, just below the arc band
 header_band_h            = 40            # band from y=tier_y to y=tier_y+40 (i.e., 80..120)
 header_band_extra        = 10            # 10-px extension below band, same tint
 
-# Inside the card (absolute y; tier_y = 80):
+# Inside the multi-compartment tier card (absolute y; tier_y = 80):
 title_text            at (tier_cx(i), 106)                # node-name role, 13px, weight 700, ink
-bucket_text           at (tier_cx(i), 144)                # sublabel role, muted (accent on focal tier)
+bucket_text           at (tier_cx(i), 144)                # code-slot role, muted (accent on focal tier)
 
 field_x               = tier_x(i) + 16                    # 16-px left inset for field text
 field_w               = 140                               # 172-px tier_w minus two 16-px insets
@@ -124,20 +124,20 @@ field rows (absolute y):
   example_label_text at 360,  example_line_0 at 374,  example_line_1 at 388
 ```
 
-**Field-value wrapping rule:** field values (tool / format / writer) render inside an SVG `<foreignObject>` with an HTML `<div>` so they auto-wrap when text exceeds 140 px. Each `foreignObject` is 140 wide × 24 tall (fits 2 lines in the `sublabel` role at 1.25 line-height). The 26-px gap to the next field's label absorbs the second line cleanly.
+**Field-value wrapping rule:** field values (tool / format / writer) render inside an SVG `<foreignObject>` with an HTML `<div>` so they auto-wrap when text exceeds 140 px. Each `foreignObject` is 140 wide × 24 tall (fits 2 lines in the `code-slot` role at 1.25 line-height). The 26-px gap to the next field's label absorbs the second line cleanly.
 
 ```svg
 <foreignObject x="{field_x}" y="{value_top}" width="140" height="24">
   <div xmlns="http://www.w3.org/1999/xhtml"
-       style="font-family: {sublabel}; color: {muted}; line-height: 1.25;">
+       style="font-family: {code-slot}; color: {muted}; line-height: 1.25;">
     {field_value}
   </div>
 </foreignObject>
 ```
 
-The HTML namespace declaration on the `<div>` is required for SVG to render the inline content. Browsers and Playwright/Chromium render this faithfully; if your export target doesn't support `<foreignObject>` (some older Inkscape builds), hand-split long values into two `<tspan>` lines instead.
+The HTML namespace declaration on the `<div>` is required for SVG to render the inline content. Browsers and Playwright/Chromium render this faithfully.
 
-Field labels use the `node-name` role at 11px in ink. Field values use the `sublabel` role in muted. Bucket and field values can be retinted by `color` override (§4).
+Field labels use the `node-name` role at 11px in `ink`. Field values use the `code-slot` role in `muted`. Bucket and field values can be retinted by `color` override (§4).
 
 ### 2.3 Tier styles
 
@@ -152,7 +152,7 @@ Four canonical styles, picked per tier via `tiers[i].style`. Default mapping if 
 
 `rx = 6` on all card rects.
 
-**Focal styling note:** the focal tier's accent treatment cascades — its bucket text and its example-value lines render in accent. Other field values (tool/format/writer) stay muted; only the bucket name and the example payload carry the focal signal so the tier card doesn't fully drown in coral.
+**Focal styling note:** the focal tier's accent treatment cascades — its bucket text and its example-value lines render in `accent`. Other field values (tool/format/writer) stay `muted`; only the bucket name and the example payload carry the focal signal so the tier card stays crisp and readable.
 
 ### 2.4 Promotion arcs (over the top of the tiers)
 
@@ -209,10 +209,8 @@ path_w[1]   = 460
 (Both paths land 460-wide despite the viewBox being 1040 — the right pad is taken from the card's tier strip, not the path strip. Keep `path_w=460` for the canonical 5-tier shape. For other tier counts, derive `path_w = (viewBox_w - 2*left_pad - path_gap) / 2`.)
 
 Per-card content:
-- Container rect: white fill, `ink @ 0.20` stroke width 1, `rx=6`.
-- Tag chip: rect at `(path_x + 8, path_y + 6)`, `h=12 rx=2`, fill transparent, stroke `ink @ 0.30` width 0.8. Tag text centered inside in the `eyebrow` role with letter-spacing 0.08em, ink.
-- Title at `(path_x + 80, path_y + 30)`: `node-name` role at 11px, ink.
-- Sub at `(path_x + 80, path_y + 46)`: `sublabel` role, muted.
+- Container rect: `card` fill, `ink @ 0.20` stroke width 1, `rx=6`.
+- Single `<text>` label at `(path_x + 20, path_y + 32)`: `node-name` role at 12px, `ink` (place mechanism details in `[data-disclosure-panel]` drawers; no multi-line captions or category chips inside path cards).
 
 ---
 
@@ -327,7 +325,7 @@ Before emitting SVG, verify **every** item:
 7. Custom component colors ≤ 2 in addition to the focal tier. Never on arrows.
 8. All promotion arrows + label masks emitted **before** any tier rect (z-order rule — cards mask the line ends inside the cards).
 9. The focal tier's bucket text and example values render in accent; the rest stay muted.
-10. `rx=6` on every tier and path card; `rx=2` on tag chips.
+10. `rx=6` on every tier and path card.
 
 ---
 
@@ -347,7 +345,7 @@ Before emitting SVG, verify **every** item:
 
 - `assets/example-medallion.html` — minimal light (NatStat quarterly survey: 5 tiers, 2 path cards, Aggregated focal). Gallery default.
 - `assets/example-medallion-dark.html` — same, dark skin.
-- `assets/example-medallion-full.html` — same, editorial-card frame with subtitle + summary cards.
+- `assets/example-medallion-full.html` — same, editorial frame with What/Why framing.
 
 ---
 

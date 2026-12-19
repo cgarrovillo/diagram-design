@@ -7,8 +7,8 @@
 ## Layout conventions
 - Horizontal lanes (or vertical columns) — one per actor/team. Label each lane in the left margin (or top) with an `eyebrow`-role label.
 - Lane dividers: 1px hairlines.
-- Process steps are rectangles placed inside the lane of the actor performing them; arrows show flow.
-- Handoffs (arrows crossing lane boundaries) are the most important edges — consider coral on the handoff that introduces the most coupling or latency.
+- Process steps are `rx=6` rectangles placed inside the lane of the actor performing them, each holding **strictly ONE `<text>` element** (no captions in nodes); arrows show flow.
+- Handoffs (arrows crossing lane boundaries) are the most important edges — use git-diff `removed*` (red) on a broken handoff, `added*` (green) on a guarded handoff, or neutral `accent` on the single boundary crossing that introduces the most coupling or latency.
 - Don't force equal step count per lane; a lane with one step is fine.
 
 ## Anti-patterns

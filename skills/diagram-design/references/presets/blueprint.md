@@ -168,4 +168,4 @@ Extend `--font-sans` with `'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 
 ### Constraints (don't break these)
 
 - **Contrast**: every text token clears 4.5:1 on `paper` in both skins (`scripts/verify-contrast.py --all-presets`).
-- **Sans + mono only, single-text nodes**: Linear `Inter` + GitHub `Monaspace Neon`; zero serif display faces and zero category badges inside boxes. Never put captions, sublabels, or `'Inspect +'` lines inside a node box — if a node seems to need a caption, break the diagram into progressive sub-steps instead.
+- **Sans + mono only, single-text nodes**: Linear `Inter` + GitHub `Monaspace Neon`; zero serif display faces and zero category badges inside boxes. No captions in nodes — if a node seems to need a caption, break the diagram down into another progressive sub-step.

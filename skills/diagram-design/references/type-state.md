@@ -9,12 +9,12 @@
 - Use the **Lifecycle phase map** semantic pattern for one subject moving through 4–5 primary phases with separate wait/recovery and terminal-outcome bands.
 
 ## Layout conventions
-- States are rounded rectangles (`rx=8`), labeled in the `node-name` role.
+- States are rounded rectangles (`rx=6` or `8`), holding **strictly ONE `<text>` element** in the `node-name` role (no captions in nodes — break complex state details into progressive sub-steps or `[data-disclosure-panel]`).
 - **Start**: filled ink dot (`r=6`). **End**: ringed dot (outer `r=8` outline, inner filled `r=5`).
-- Transitions: curved arrows labeled in the `arrow-label` role as `event [guard] / action` (omit sections you don't need).
+- Transitions: curved or orthogonal arrows labeled in the `arrow-label` role as `event [guard] / action` (omit sections you don't need).
 - Self-loops curve above the state.
 - Orient along the dominant flow direction (left→right or top→down); rearrange before crossing transitions.
-- Coral on the state the reader should notice — typically the error state, or "happy completion".
+- Use git-diff `removed*` (red) on failure/rejected terminal states, git-diff `added*` (green) on verified guardrail/completed states, or neutral `accent` on the single focal state in non-diff diagrams.
 
 ## Anti-patterns
 - More transitions than states × 2 → likely two state machines.

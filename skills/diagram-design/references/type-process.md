@@ -26,15 +26,11 @@ steps:                              # 1..12 vertical step columns (left to right
   - { number: "4",  label: "Train"    }
   # ... up to 12
 
-nodes:                              # explicit per-cell entries; empty cells render nothing
-  - { lane: "RDE", step: 0,  title: "Survey design",      sub: "questionnaire · sampling", tool: "Excel · CSPro",
-      chips: {in: null,  out: "FL"} }              # first step has no input chip
-  - { lane: "IT",  step: 1,  title: "Build app",          sub: "form + validation",        tool: "CSPro · scripts",
-      chips: {in: "FL", out: "TB"}, color: "#5a7d9a" }    # slate-blue — data quality concern
-  - { lane: "RDE", step: 2,  title: "Pilot test",         sub: "field debug",              tool: "tablet · script",
-      chips: {in: "TB", out: "TB"}, focal: true }   # focal node — accent border
-  - { lane: "FLD", step: 3,  title: "Train enumerators",  sub: "protocols · safety",       tool: "manual",
-      chips: {in: "TB", out: "LS"}, color: "#b85450" }    # rust-red — governance / training
+nodes:                              # explicit per-cell single-label entries; empty cells render nothing
+  - { lane: "RDE", step: 0,  title: "Survey design",     chips: {in: null, out: "FL"} }
+  - { lane: "IT",  step: 1,  title: "Build app",         chips: {in: "FL", out: "TB"}, color: "#5a7d9a" }
+  - { lane: "RDE", step: 2,  title: "Pilot test",        chips: {in: "TB", out: "TB"}, focal: true }
+  - { lane: "FLD", step: 3,  title: "Train enumerators", chips: {in: "TB", out: "LS"}, color: "#b85450" }
   # ... etc
 
 arrows:                             # explicit edges; styles bind to topology (see §3)
@@ -141,24 +137,15 @@ One or two-line mono label, all uppercase, letter-spacing 0.08em, font-size 8, f
 
 Per-lane `color` override (§4): replaces the label fill with `C` and the lane stripe tint with `rgba(C, 0.04)`.
 
-### 2.4 Node content layout (inside the 100×64 rect)
+### 2.4 Node content layout (inside the 100×48 single-text rect)
+
+Every step node holds **strictly ONE `<text>` element** (`title`, centered in the `rx=6` rect; no captions or category chips inside nodes — disclose tooling and input/output payload details in `[data-disclosure-panel]` drawers or progressive sub-steps):
 
 ```
-role_chip          rect 14×10 at (node_x+4, node_y+4),  rx=2
-role_chip_text     centered at (node_x+11, node_y+12), font-size=6, weight=600
-                                                                # text = lanes[k].key (3-letter lane code)
-title              centered at (step_cx(j), node_y+26),  font-size=9 sans semibold
-in→out             centered at (step_cx(j), node_y+40),  font-size=6.5 mono muted
-tool               centered at (step_cx(j), node_y+52),  font-size=6.5 mono soft
-data chip IN       rect 16×8 at (node_x+4,   node_y+54), rx=2      # payload entering
-data chip OUT      rect 16×8 at (node_x+80,  node_y+54), rx=2      # payload leaving
+title              centered at (step_cx(j), node_y+28), font-size=10 sans semibold
 ```
 
-**Role chip text rule:** the badge inside each node renders `lanes[k].key` where `k` is the node's lane index — **not** the step number (the step number already lives in the column header chip at the top, §2.2). Showing the lane key as the node badge gives each node a self-contained "who" identifier that survives when a single node is excerpted out of context. Mirrors the same rule in `type-data-flow.md` §2.4.
-
-Empty cells (no node entry) render **nothing**. No placeholder rect, no role chip, no label.
-
-**Chip-vs-tool-text collision rule:** chips sit at `node_y + 54..62`; tool text baseline is at `node_y + 52`. If a node has a two-line title (rare), increase node_h to 72 OR omit the chips for that node. Default behaviour: omit chips on collision.
+Empty cells (no node entry) render **nothing**. No placeholder rect, no label.
 
 ---
 
@@ -236,9 +223,6 @@ Applied to:
 | Role chip fill | `rgba(C, 0.18)` | `rgba(C_light, 0.22)` |
 | Role chip text | `C` | `C_light` |
 | Title text | `C` | `C_light` |
-| Sub-label (in → out) | **unchanged** (muted) | **unchanged** (muted) |
-| Tool label | **unchanged** (soft) | **unchanged** (soft) |
-| Data-type chips | **unchanged** | **unchanged** |
 | Arrows touching this node | **unchanged** — topology-driven | **unchanged** |
 
 `C_light` = the same hex lightened ~15% for dark-mode contrast (e.g., `#b85450` → `#d97a78`).

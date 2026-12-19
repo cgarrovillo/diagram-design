@@ -86,7 +86,7 @@ Time reads left to right on the column grid. Every commit sits on its lane's `y`
 ### Lanes
 
 - Draw one muted horizontal rail per lane from the first commit on that lane to the last.
-- Put the branch name at the lane start (`lane_label_x`), vertically centred on the rail, in `{sublabel}` / `Monaspace Neon`.
+- Put the branch name at the lane start (`lane_label_x`), vertically centred on the rail, in `{code-slot}` / `Monaspace Neon`.
 - Rails share one muted stroke. Do not colour each lane a different hue.
 
 ### Commits
@@ -116,7 +116,7 @@ Time reads left to right on the column grid. Every commit sits on its lane's `y`
 
 ## 3. Focal and color rules
 
-Coral goes on at most one or two commits, typically the release or the hotfix. Rails, ordinary commits, and connectors stay ink / muted.
+Focal `accent` (or git-diff `added-border` / `removed-border` when comparing release vs. rollback commits) goes on at most one or two commits, typically the release or the hotfix. Rails, ordinary commits, and connectors stay `ink` / `muted`.
 
 Do not assign a rainbow of lane colours. Branch identity is the name at the rail start, not a hue.
 
@@ -127,10 +127,10 @@ Do not assign a rainbow of lane colours. Branch identity is the name at the rail
 Use a bottom strip when the focal dots need a key. The canonical examples show:
 
 - muted dot — `Commit`
-- coral dot — `Hotfix / release`
+- accent dot — `Hotfix / release`
 - outlined chip — `Tag`
 
-If the title already names the tagged release and the coral dots are obvious, drop the legend.
+If the title already names the tagged release and the accent dots are obvious, drop the legend.
 
 ---
 
@@ -140,7 +140,7 @@ If the title already names the tagged release and the coral dots are obvious, dr
 2. Commit count is 4–16. Every dot sits on its lane `y` and on the shared column grid. Two commits do not share a lane and a column. Unused column indices keep the same pitch.
 3. Every merge commit has exactly two incoming connectors from earlier columns on different lanes.
 4. A branch is the whole parent-column-then-child-lane elbow. A merge is the whole source-lane-then-merge-column elbow. No second `M`, no later diagonal, no extra corners. No segment runs along a lane it is not drawing. Two connectors do not share a run. No connector runs right-to-left. Elbows are orthogonal, never a marked diagonal.
-5. Tags attach to an existing commit. At most two commits wear coral, including fills set by `style` or inherited from an ancestor.
+5. Tags attach to an existing commit. At most two commits wear `accent`, including fills set by `style` or inherited from an ancestor.
 6. Most commits are unlabelled. Lanes are not rainbow-coloured.
 7. The SVG uses the accessible SVG contract and the wrapper owns horizontal scrolling.
 
@@ -160,18 +160,18 @@ A minimal four-commit figure that passes:
 ```html
 <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="git-graph-min-title git-graph-min-desc">
   <title id="git-graph-min-title">Feature merge on main</title>
-  <desc id="git-graph-min-desc">Main on top; a feature branch merges back at the coral commit.</desc>
-  <rect width="100%" height="100%" fill="#f5f5f5"/>
-  <line data-lane="main" data-y="240" x1="280" y1="240" x2="640" y2="240" stroke="#4f5d75"/>
-  <line data-lane="feat" data-y="380" x1="400" y1="380" x2="520" y2="380" stroke="#4f5d75"/>
-  <path data-from="c0" data-to="m1" d="M 280,240 H 640" fill="none" stroke="#4f5d75"/>
-  <path data-from="c0" data-to="c1" d="M 280,240 V 380 H 400" fill="none" stroke="#4f5d75"/>
-  <path data-from="c1" data-to="c2" d="M 400,380 H 520" fill="none" stroke="#4f5d75"/>
-  <path data-from="c2" data-to="m1" d="M 520,380 H 640 V 240" fill="none" stroke="#4f5d75"/>
-  <circle data-commit="c0" data-lane="main" data-column="0" cx="280" cy="240" r="8" fill="#2d3142"/>
-  <circle data-commit="c1" data-lane="feat" data-column="1" cx="400" cy="380" r="8" fill="#2d3142"/>
-  <circle data-commit="c2" data-lane="feat" data-column="2" cx="520" cy="380" r="8" fill="#2d3142"/>
-  <circle data-commit="m1" data-lane="main" data-column="3" data-kind="merge" cx="640" cy="240" r="8" fill="#bf4520"/>
+  <desc id="git-graph-min-desc">Main on top; a feature branch merges back at the focal commit.</desc>
+  <rect width="100%" height="100%" fill="var(--color-paper)"/>
+  <line data-lane="main" data-y="240" x1="280" y1="240" x2="640" y2="240" stroke="var(--color-muted)"/>
+  <line data-lane="feat" data-y="380" x1="400" y1="380" x2="520" y2="380" stroke="var(--color-muted)"/>
+  <path data-from="c0" data-to="m1" d="M 280,240 H 640" fill="none" stroke="var(--color-muted)"/>
+  <path data-from="c0" data-to="c1" d="M 280,240 V 380 H 400" fill="none" stroke="var(--color-muted)"/>
+  <path data-from="c1" data-to="c2" d="M 400,380 H 520" fill="none" stroke="var(--color-muted)"/>
+  <path data-from="c2" data-to="m1" d="M 520,380 H 640 V 240" fill="none" stroke="var(--color-muted)"/>
+  <circle data-commit="c0" data-lane="main" data-column="0" cx="280" cy="240" r="8" fill="var(--color-ink)"/>
+  <circle data-commit="c1" data-lane="feat" data-column="1" cx="400" cy="380" r="8" fill="var(--color-ink)"/>
+  <circle data-commit="c2" data-lane="feat" data-column="2" cx="520" cy="380" r="8" fill="var(--color-ink)"/>
+  <circle data-commit="m1" data-lane="main" data-column="3" data-kind="merge" cx="640" cy="240" r="8" fill="var(--color-accent)"/>
   <text data-lane="main" x="88" y="244">main</text>
   <text data-lane="feat" x="88" y="384">feat</text>
   <text data-tag="v1" data-commit="m1" x="640" y="212">v1</text>
@@ -187,7 +187,7 @@ A minimal four-commit figure that passes:
 - Crossing connectors, a connector that runs right-to-left, a connector that runs along a lane it is not drawing, or a feature merge and a release cut that share a vertical.
 - Drawing a merge as a plain line with no merge commit (two parents must meet at a dot).
 - Using Timeline or Swimlane for a branching model, a release cut, a hotfix backport, or rebase-versus-merge.
-- More than two coral commits, or coral on a whole lane.
+- More than two focal `accent` commits, or `accent` on a whole lane.
 
 ## From Mermaid
 

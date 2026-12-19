@@ -34,7 +34,7 @@ Every element is a rounded prism standing on the plate: `r = 0` for walls, furni
 
 ### Tags
 
-- Rooms and buildings are named by a horizontal tag: the name in the `node-name` role, 600, 12px, above a sublabel in the `sublabel` role at 8px, on an opaque `paper` backing with a `rule` hairline, 32px tall, width rounded up to a multiple of 4.
+- Rooms and buildings are named by a horizontal tag: a single `<text>` name in the `node-name` role (`Inter` 600, 12px) centered on an opaque `paper` backing with a `rule` hairline, 28–32px tall, width rounded up to a multiple of 4 (no secondary captions inside tags).
 - A room's tag sits on open floor inside the room. A building's tag sits on its roof. Tags paint after every box so walls never cut them.
 - Tags never overlap each other. Move a tag to open floor before you shorten its name.
 - One or two words per name. No leader lines and no numbered key.

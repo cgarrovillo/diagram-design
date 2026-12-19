@@ -71,7 +71,7 @@ TYPE_RAMP_SPEC = """\
 |---|---|---|---|
 | Title (Instrument Serif) | 28 | 40 | 32 |
 | Node name (Geist 600) | 12 | 16 | 12 |
-| Sublabel (Geist Mono) | 9 | 12 | 9 |
+| Code slot (Geist Mono) | 9 | 12 | 9 |
 | Arrow label (Geist Mono) | 8 | 12 | 8 |
 | Eyebrow / tag (Geist Mono) | 8 | 8 | 8 |
 | Node box min height | 48 | 64 | 48 |
@@ -550,7 +550,7 @@ SPLIT_ROUTE_LINKS = (
     ("## 6. Core SVG Primitives", "references/primitives-core.md#mandatory-connector-rules"),
     ("## 7. Layout & Spacing", "references/layout-budget.md"),
     ("## 7. Layout & Spacing", "references/layout-budget.md#complexity-budget-per-diagram"),
-    ("## 8. Summary Card Pattern", "references/layout-budget.md#summary-card-pattern"),
+    ("## 8. Purpose & Progressive Sub-Step Layout", "references/layout-budget.md#purpose-and-progressive-sub-steps"),
     ("## 12. Output", "references/primitives-core.md#accessible-svg-contract"),
 )
 
@@ -728,11 +728,11 @@ def check_split_routes(verify) -> None:
 
     errors = []
     verify.check_split_routes(
-        errors, skill.replace("## 8. Summary Card Pattern", "## Summary cards", 1)
+        errors, skill.replace("## 8. Purpose & Progressive Sub-Step Layout", "## Framing", 1)
     )
     expected = [
         "SKILL.md has no '## 8.' section; it must route to "
-        "references/layout-budget.md#summary-card-pattern"
+        "references/layout-budget.md#purpose-and-progressive-sub-steps"
     ]
     if errors != expected:
         raise AssertionError(f"a renumbered split section was not reported: {errors}")
@@ -1320,9 +1320,9 @@ def main() -> int:
     verify.check_type_ramp(
         errors,
         GRID_SKILL,
-        TYPE_RAMP_SPEC.replace("| Sublabel (Geist Mono) | 9 | 12 | 9 |\n", ""),
+        TYPE_RAMP_SPEC.replace("| Code slot (Geist Mono) | 9 | 12 | 9 |\n", ""),
     )
-    if not any("'Sublabel'" in error for error in errors):
+    if not any("'Code slot'" in error for error in errors):
         raise AssertionError(f"missing ramp role was not reported: {errors}")
 
     heading_skill = GRID_SKILL.replace('font-size="12"', 'font-size="14"')

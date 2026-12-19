@@ -24,22 +24,15 @@ steps:                              # 1..6 columns (left to right)
   - { number: "04", label: "ANALYZE",  focal: true }   # focal step header chip — accent fill
   - { number: "05", label: "PUBLISH" }
 
-nodes:                              # explicit per-cell entries; empty cells render nothing
-  - { lane: "ADM", step: 0, title: "Project Setup",   sub: "create · assign roles",     tool: "Platform console" }
-  - { lane: "ADM", step: 1, title: "Access Control",  sub: "bucket policies · LDAP",    tool: "MinIO · LDAP console",
-      color: "#b85450" }            # tinted rust-red to flag governance/identity concern
-  - { lane: "ENG", step: 0, title: "Source Ingest",   sub: "ext. sources → raw",        tool: "NiFi · API · SFTP",
-      chips: {in: "WB", out: "DB"} }                    # web payload in, dataset out
-  - { lane: "ENG", step: 1, title: "Raw Store",       sub: "raw landing zones",         tool: "MinIO raw",
-      chips: {in: "DB", out: "DB"} }                    # raw stays raw inside the landing zone
-  - { lane: "ENG", step: 2, title: "Clean & Stage",   sub: "raw → staging → anon",      tool: "NiFi · Trino",
-      chips: {in: "DB", out: "TB"} }                    # raw dataset → analysis-ready table
-  - { lane: "SCI", step: 3, title: "Explore & Model", sub: "anon data → insights",      tool: "JupyterHub · Trino",
-      chips: {in: "TB", out: "FL"}, focal: true }       # focal — table in, file/report out
-  - { lane: "SCI", step: 4, title: "Publish Findings", sub: "models → dashboards",      tool: "Superset · Reports",
-      chips: {in: "FL", out: "FL"} }                    # report in, report out (pass-through to publish)
-  - { lane: "CON", step: 4, title: "Query Insights",   sub: "aggregated views",         tool: "Trino (read-only)",
-      chips: {in: "TB", out: "TB"} }                    # consumers read tables, hand off tables
+nodes:                              # explicit per-cell single-label entries; empty cells render nothing
+  - { lane: "ADM", step: 0, title: "Project Setup" }
+  - { lane: "ADM", step: 1, title: "Access Control", color: "#b85450" }
+  - { lane: "ENG", step: 0, title: "Source Ingest",  chips: {in: "WB", out: "DB"} }
+  - { lane: "ENG", step: 1, title: "Raw Store",      chips: {in: "DB", out: "DB"} }
+  - { lane: "ENG", step: 2, title: "Clean & Stage",  chips: {in: "DB", out: "TB"} }
+  - { lane: "SCI", step: 3, title: "Explore & Model", chips: {in: "TB", out: "FL"}, focal: true }
+  - { lane: "SCI", step: 4, title: "Publish Findings", chips: {in: "FL", out: "FL"} }
+  - { lane: "CON", step: 4, title: "Query Insights", chips: {in: "TB", out: "TB"} }
 
 arrows:                             # explicit edges; styles bind to topology (see §3)
   - { from: {lane: "ADM", step: 0}, to: {lane: "ADM", step: 1}, style: "muted" }
@@ -144,16 +137,12 @@ Two-line `eyebrow` role label, both lines uppercase, fill muted:
 
 Per-lane `color` override (§4): replaces the label fill with `C` and the lane tint with `rgba(C, 0.04)` (instead of the default `ink @ 0.018`).
 
-### 2.4 Node content layout (inside the 100×64 rect)
+### 2.4 Node content layout (inside the 100×48 single-text rect)
+
+Every node box holds **strictly ONE `<text>` element** (`title`, centered cleanly in the `rx=6` cell; no captions in nodes — disclose tooling and payload notes in `[data-disclosure-panel]` drawers or progressive sub-steps):
 
 ```
-role_chip          rect 18×10 at (node_x+4, node_y+4),  rx=3
-role_chip_text     centered at (node_x+13, node_y+9), eyebrow role, font-size=6, weight=600
-title              centered at (step_cx(j), node_y+23), node-name role, font-size=9
-sub                centered at (step_cx(j), node_y+35), sublabel role, font-size=6.5, muted
-tool               centered at (step_cx(j), node_y+47), sublabel role, font-size=6.5, soft
-data chip IN       rect 16×8 at (node_x+4,   node_y+54), rx=3      # payload type entering the node
-data chip OUT      rect 16×8 at (node_x+80,  node_y+54), rx=3      # payload type leaving the node
+title              centered at (step_cx(j), node_y+28), node-name role, font-size=10
 ```
 
 Empty cells (no node entry) render **nothing**. No placeholder rect, no role chip, no label — the cell is invisible.
@@ -210,9 +199,6 @@ Applied to:
 | Role chip fill | `rgba(C, 0.18)` | `rgba(C_light, 0.22)` |
 | Role chip text | `C` | `C_light` |
 | Title text | `C` | `C_light` |
-| Sub-label | **unchanged** (muted) | **unchanged** (muted) |
-| Tool label | **unchanged** (soft) | **unchanged** (soft) |
-| Data-type chips | **unchanged** | **unchanged** |
 | Arrows touching this node | **unchanged** — topology-driven | **unchanged** |
 
 `C_light` = the same hex lightened ~15% for dark-mode contrast (e.g., `#b85450` → `#d97a78`).
@@ -327,7 +313,7 @@ Data-type chip colors are a **separate semantic axis** from the per-node color o
 Each row introduced by a category label at `x=144`. The default legend has **3 rows** (`STEPS` / `DATA TYPE` / `FLOW`); when one or more nodes carry a `color` override (§4), add a 4th `CONCERN` row and grow `legend_h` to 100 (so `viewBox_h = header_h + n_lanes·80 + 100`).
 
 - **Row 1 — `STEPS`** at `y = legend_y_top + 16`: repeat the header chips with their labels. Focal step keeps accent fill.
-- **Row 2 — `DATA TYPE`** at `y = legend_y_top + 37`: one swatch per chip type actually used in the diagram. **Append a small sub-hint** in the muted `sublabel` role after the chips: `left chip = input · right chip = output`. This makes the position-based input/output convention explicit for first-time readers.
+- **Row 2 — `DATA TYPE`** at `y = legend_y_top + 37`: one swatch per payload type actually used in the diagram, followed by a muted `code-slot` hint: `left = input · right = output`. This makes the position-based input/output convention explicit for first-time readers.
 - **Row 3 — `CONCERN`** (only when color overrides are present) at `y = legend_y_top + 58`: one mini-rect per custom color used, with its semantic label (e.g., `Identity · Governance`, `Data Quality · Observability`). The focal accent swatch is also shown here so the reader sees all three colored axes side-by-side.
 - **Row 4 — `FLOW`** (last row, position depends on whether `CONCERN` row exists): short line segments with their marker + text label, one per arrow style actually used.
 

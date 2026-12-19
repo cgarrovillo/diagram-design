@@ -3,13 +3,13 @@
 **Best for:** request/response flows, protocol exchanges, multi-actor interactions over time, API call traces, incident reconstructions, auth/token refresh paths with branching.
 
 ## Layout conventions
-- Actors as boxes in a horizontal row at the top.
+- Actors as single-label boxes (`rx=6`, strictly ONE `<text>` element per actor box; no captions in nodes) in a horizontal row at the top.
 - **Lifelines**: dashed vertical lines descending from each actor to the bottom.
 - Messages: horizontal arrows between lifelines; time flows top→down.
 - **Activation bar**: narrow rectangle (`w=8`, muted fill, 0.8 hairline stroke) on a lifeline spanning the interval that actor holds control. Stack for nested calls.
 - Self-messages: short U-shaped loop returning to the same lifeline; label right of the loop.
-- Return messages: **dashed** stroke + **filled** marker (never open). Prefer muted; optionally match the originating call color when pairing multi-hop stacks. Headline success may use solid coral (see Message kinds).
-- Coral on the primary success response or headline message — one, maybe two. Actor focal strokes do not count toward the coral message budget.
+- Return messages: **dashed** stroke + **filled** marker (never open). Prefer muted; optionally match the originating call color when pairing multi-hop stacks. Headline verified responses may use solid `added-border` green or `accent` (see Message kinds).
+- Use git-diff `added*` (green) for a verified guardrail/success exchange, git-diff `removed*` (red) for a broken/rejected path, or neutral `accent` on one or two headline messages. Actor focal strokes do not count toward the message highlight budget.
 - When the flow **branches** (valid vs invalid token, retry, optional step), draw a **combined fragment** frame — do not invent free-floating if/else arrow clusters.
 
 ## Message kinds
@@ -80,7 +80,7 @@ Dark mode: the roles invert with the skin, so only the frame fill changes, to `i
 - Divider y on the 4px grid; ≥16px clear of messages above and below.
 - Nested fragments: **max 1 level**. Prefer two separate diagrams over deep nesting.
 - Default: **one** fragment per diagram. A second only if both stay under the complexity budget.
-- Coral stays on **one** headline success message across the whole diagram (usually the happy-path return inside the first `alt` region, or the final success outside a loop). Do not coral both `alt` branches.
+- Highlight stays on **one** headline message across the whole diagram (`added*` green for happy/guarded path or `removed*` red for rejected path, or neutral `accent` on the primary return). Do not highlight both `alt` branches with the same neutral accent.
 
 ### Out of scope (do not invent)
 - `par`, `critical`, `break`, `ref`, and other UML operators — second PR if needed.
@@ -92,7 +92,7 @@ Dark mode: the roles invert with the skin, so only the frame fill changes, to `i
 - Max combined fragments: 1 (hard default); 2 only if each is a single-region `opt`/`loop`.
 - Max `alt` regions: 2.
 - Max fragment nesting depth: 1.
-- Max coral elements: 2 (prefer 1 for fragment diagrams).
+- Max focal `accent` elements: 2 (prefer 1 for fragment diagrams; git-diff `removed` / `added` follow actual failure vs. guardrail scope).
 
 If you exceed, split: overview (happy path) + detail (failure / refresh path).
 
@@ -116,7 +116,7 @@ If you exceed, split: overview (happy path) + detail (failure / refresh path).
 - Drawing `if/else` as two free-floating arrow clusters with **no** fragment frame.
 - Nested `alt` inside `alt` (split into two diagrams).
 - Fragment operator label in the `node-name` sans family — must be mono (`eyebrow`): `ALT` / `OPT` / `LOOP`.
-- Coral on both `alt` branches.
+- Neutral `accent` on both `alt` branches.
 - Frame that covers actors with no messages inside the fragment.
 - Filled arrowhead on async fire-and-forget (use open marker).
 - Open arrowhead on return messages (returns stay filled + dashed).

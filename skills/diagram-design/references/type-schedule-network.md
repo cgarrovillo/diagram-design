@@ -77,7 +77,7 @@ scanner does not claim these open-head groups.
   <g data-task-id="A" data-task-name="Scope" data-duration="2"
      data-critical="true" data-rank="0" data-diagram-role="task">
     <!-- One paper rectangle, then eight individually bound text nodes. -->
-    <text data-schedule-field="es" x="64" y="316" fill="#2d3142"
+    <text data-schedule-field="es" x="64" y="316" fill="var(--color-ink)"
           font-size="12" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace">ES 0</text>
   </g>
 </svg>

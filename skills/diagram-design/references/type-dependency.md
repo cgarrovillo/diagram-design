@@ -9,8 +9,8 @@ For an agreed but unresolved problem that must become connected investigation qu
 ## Layout conventions
 
 - **Ranked layers.** Nodes sit in horizontal rank rows by dependency depth: rank 0 (entry points nothing depends on) at the top, deeper ranks below. Forward edges point downward across ranks, or run horizontal within a single rank row when a dependency compresses to the same depth as its dependent (e.g. a shallow sibling dependency) — never upward outside the one marked cycle. Rank rows are 120px apart.
-- Nodes are the standard node-box pattern (§6, [primitives-core.md](primitives-core.md#node-box--full-pattern)): `rx=6`, 160px wide, 56px tall.
-- **Fan-in badge.** Every node carries an `eyebrow`-role 8px badge in its top-right corner, inside a small `rx=2` box, showing how many nodes depend on it (`4 in`). A mask fully inside a node is a badge chip, not a label — legitimate under §6 rule 6. The node with the highest fan-in is the diagram's structural story; size nothing else to compete with it.
+- Nodes are the standard single-text node-box pattern (§6, [primitives-core.md](primitives-core.md)): `rx=6`, 160px wide, 48–52px tall, holding **strictly ONE `<text>` element** (the package/service name). **No captions in nodes. If a node seems to need a caption, break the diagram down into another progressive sub-step** or place fan-in and version metadata in `[data-disclosure-panel]`.
+- **Fan-in count.** Annotate the highest-fan-in node externally in the margin/legend or inside a click-to-disclose `[data-disclosure-panel]` drawer — never place rectangular chips or second-line captions inside node boxes. The node with the highest fan-in is the diagram's structural story; size nothing else to compete with it.
 - **Node treatments** ([style-guide.md § Node type → treatment](style-guide.md#node-type--treatment)):
   - Internal package/service → white fill + `ink` stroke.
   - External / third-party → `ink @ 0.03` fill + `ink @ 0.30` stroke (the External/Cloud treatment).
@@ -37,9 +37,8 @@ Over budget: collapse a leaf cluster into one aggregate node labelled with its c
 - Forward edges that point upward without being the one marked cycle.
 - A hairball layout with no rank ordering — rank first, always; ranking is what makes the graph readable, not an optional polish pass.
 - One node per file instead of per package/module/service — the graph is about dependency structure, not the filesystem.
-- Unlabelled external dependencies — version or registry belongs in the `sublabel` (`v3.23 · npm`), not left implicit.
+- Unclear external dependency provenance — place version or registry details in `[data-disclosure-panel]` or `<details>` source anchors rather than stuffing captions inside nodes.
 - Highlighting more than one cycle in a single diagram — pick the one that matters editorially; a second cycle competes with the first and neither reads.
-- Omitting the fan-in badges — without them the reader can't see at a glance where dependencies concentrate, which is the entire reason this type exists over a plain tree.
 
 ### Arc diagram
 
@@ -96,7 +95,7 @@ What each binding buys, and what it costs to omit:
 
 **Nothing may position a mark except its own attributes.** The checker reads raw `cx`/`d`/`x`, so anything applied afterwards invalidates the check that passed. Every carrier is refused — the `transform` attribute, an inline `style="…"`, and a rule in a `<style>` block — on a node, on an arc, on a bound label, or on an ancestor `<g>`/`<svg>`. Bake the offset into the coordinates.
 
-**Nothing may paint or hide a mark except its own attributes.** A `<style>` rule outranks every presentation attribute, so the checker refuses one that sets `stroke` or `fill`, and one that hides or resets (display, visibility, zero opacity, zero stroke width or `all`) the diagram's `<svg>`, anything inside it, or an element around it. A rule for page-only chrome, such as `.footer{display:none}` or a logo, is fine. The accent arc is read as the shipped orange or the active `--color-accent` set by a rule that reaches the diagram. Give each import its own literal `stroke`.
+**Nothing may paint or hide a mark except its own attributes.** A `<style>` rule outranks every presentation attribute, so the checker refuses one that sets `stroke` or `fill`, and one that hides or resets (display, visibility, zero opacity, zero stroke width or `all`) the diagram's `<svg>`, anything inside it, or an element around it. A rule for page-only chrome, such as `.footer{display:none}` or a logo, is fine. The accent arc is read as the active `--color-accent` set by a rule that reaches the diagram. Give each import its own literal `stroke`.
 
 #### Anti-patterns
 

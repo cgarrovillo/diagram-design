@@ -18,7 +18,7 @@ Only `loop` repeats. `reveal` is the sole sanctioned autoplay mode and finishes 
 ## Static-first enhancement and legibility contract
 
 1. **Source is complete.** Every semantic node, label, connector, status, and outcome is visible in the HTML/SVG before enhancement.
-2. **Never ghost cards to `opacity: .12`.** Unselected or later `[data-motion-item]` steps must remain readable (`opacity: 0.78`, `transform: none` — never `< 0.55` opacity and never `translateY(...)` that detaches boxes from connector endpoints). Highlight the active step (`is-current`) via crisp stroke/outline emphasis while keeping full diagram context legible. Only decorative overlays (`[data-motion-decorative]`) hide at `opacity: 0` when inactive.
+2. **Never ghost cards below `0.55` opacity.** Unselected or later `[data-motion-item]` steps must remain readable (`opacity: 0.78`, `transform: none` — never low disabled-looking opacity and never `translateY(...)` that detaches boxes from connector endpoints). Highlight the active step (`is-current`) via crisp stroke/outline emphasis while keeping full diagram context legible. Only decorative overlays (`[data-motion-decorative]`) hide at `opacity: 0` when inactive.
 3. **Stable capture.** Initial load in `step` mode (`data-frame="end"`), `?motion=static`, print, no-JS, and standalone SVG export expose every node at `opacity: 1` and hide playback chrome in static/print modes.
 4. **One clock.** Use `--motion-fast: 160ms`, `--motion-step: 480ms`, `--motion-hold: 720ms`, and `--motion-total` ≤ `8000ms`.
 5. **Explicit order.** Mark items `data-motion-item data-step="N"` for integer steps 1–8. At most two semantic items share a step.
@@ -71,12 +71,12 @@ Every interactive `step` figure provides native buttons for **Play, Pause, Repla
 
 ## Progressive disclosure vs. motion
 
-- Use **motion** (`assets/template-motion.html`) only for time-ordered steps within a **single** diagram.
-- Use **progressive disclosure** (`assets/template-walkthrough.html` with `<script data-progressive-disclosure>`) when readers inspect concrete classes, gateways, and invariants on click (`Why` on canvas → `What` in `[data-disclosure-panel]`) or switch between Current Problem (git-diff RED) and Proposed Guardrail (git-diff GREEN) views. In print and no-JS, disclosure panels remain visible so exported PDFs stay complete.
+- Use **motion** (`assets/template-motion.html`) only for time-ordered steps within a **single** diagram, with strictly one `<text>` element per node box.
+- Use **progressive disclosure** (`assets/template-walkthrough.html` with `<script data-progressive-disclosure>`) for architectural walkthroughs: open with `<h1>` + `Purpose` (`[data-purpose]`), unfold understanding vertically across scrollable `[data-substep]` sections (`Step 1` baseline → `Step 2` git-diff RED failure → `Step 3` git-diff GREEN guardrail → `Step 4` unpacked concrete single-label `[data-disclose]` nodes), and reveal concrete classes, gateways, and `<details>` source anchors in `[data-disclosure-panel]`. In print and no-JS, disclosure panels remain visible so exported PDFs stay complete.
 
 ## Anti-patterns
 
-- Setting `opacity: .12` / `.2` / `.22` on `[data-motion-item]` or branch groups so unselected diagram cards look broken or disabled.
+- Dimming `[data-motion-item]` or branch groups below `0.55` opacity so unselected diagram cards look broken or disabled.
 - Wrapping multiple separate diagrams in one page-wide `data-motion-root` so stepping one diagram dims cards in another diagram.
 - Shifting `[data-motion-item]` boxes with `translateY(8px)` so arrows detach from box borders.
 - Unrequested autoplay outside `reveal`, or endless semantic loops.

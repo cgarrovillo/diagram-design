@@ -28,9 +28,9 @@
   7. Line of internal interaction (hairline)
   8. Support processes (optional) — 48px
 - **Hairlines:** 8px band including stroke. Interaction and internal-interaction are 1px `rule` (`data-role="interaction"` / `data-role="internal-interaction"`). Visibility is 2px `ink` at 0.55 opacity (`data-role="visibility"`), which must clear 3:1 on paper — 0.45 fails that bar on light paper, so do not go thinner.
-- **Cells:** one action per stage per layer. `Inter` 12px, one line, centered on the column. A second muted mono line is allowed for a system or wait (`dunning-job · 4h`). Empty required cells are allowed only with an explicit `—` or `Not applicable` as `data-name` and as the printed text.
-- **Fills:** customer and frontstage are paper/white with `ink` stroke. Backstage and support take a light `ink` tint so the below-the-line band reads as hidden work, not another onstage row.
-- **Focal cell (≤1, optional):** the failure, wait, or handoff the figure exists to show — usually on or below the visibility line. Accent fill `rgba(191,69,32,0.12)` (dark: `rgba(240,138,89,0.18)`), accent stroke, `data-focal="true"`.
+- **Cells:** one action per stage per layer (`Inter` 12px, single `<text>` line centered on the column; no secondary captions inside cells — disclose wait times or job names in `[data-disclosure-panel]` drawers when interactive). Empty required cells are allowed only with an explicit `—` or `Not applicable` as `data-name` and as the printed text.
+- **Fills:** customer and frontstage are `card` with `ink` stroke. Backstage and support take `paper-2` so the below-the-line band reads as hidden work, not another onstage row.
+- **Focal cell (≤1, optional):** the failure, wait, or handoff the figure exists to show — usually on or below the visibility line. Use git-diff `removed-surface` + `removed-border` (for a failure) or `accent-tint` + `accent` stroke, with `data-focal="true"`.
 - **Legend:** horizontal strip after a hairline rule, three keys in this order — visibility line, backstage layer, focal cell.
 
 ### Machine-readable data contract
@@ -52,28 +52,26 @@ No `transform`, geometry `style`, or `<style>` rules that move marks.
 ```svg
 <!-- Stage header at column origin x=96; cells in this column reuse that x -->
 <rect x="96" y="24" width="208" height="48" fill="none" data-stage="sign-up"/>
-<text x="200" y="60" fill="#2d3142" font-size="12" font-weight="600"
+<text x="200" y="60" fill="var(--color-ink)" font-size="12" font-weight="600"
       font-family="'Inter Variable', 'Inter', sans-serif" text-anchor="middle">Sign up</text>
 
 <g data-layer="customer">
-  <rect x="544" y="128" width="208" height="64" rx="4" fill="#ffffff" stroke="#1f2328"
+  <rect x="544" y="128" width="208" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)"
         stroke-width="1" data-stage="hit-limit" data-name="Retry payment"/>
-  <text x="648" y="164" fill="#1f2328" font-size="12" font-family="'Inter Variable', 'Inter', sans-serif"
+  <text x="648" y="156" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif"
         text-anchor="middle">Retry payment</text>
 </g>
 
 <!-- Visibility line: 2px ink @ 0.55, between frontstage bottom and backstage top -->
-<line x1="96" y1="268" x2="1200" y2="268" stroke="rgba(45,49,66,0.55)" stroke-width="2"
+<line x1="96" y1="268" x2="1200" y2="268" stroke="var(--color-muted)" stroke-width="2"
       data-role="visibility"/>
 
 <g data-layer="backstage">
-  <rect x="544" y="272" width="208" height="64" rx="4" fill="rgba(191,69,32,0.12)"
-        stroke="#bf4520" stroke-width="1" data-stage="hit-limit"
+  <rect x="544" y="272" width="208" height="48" rx="6" fill="var(--color-removed-surface)"
+        stroke="var(--color-removed-border)" stroke-width="1.2" data-stage="hit-limit"
         data-name="dunning-job timeout" data-focal="true"/>
-  <text x="648" y="300" fill="#b42318" font-size="12" font-weight="600"
+  <text x="648" y="300" fill="var(--color-removed)" font-size="12" font-weight="600"
         font-family="'Inter Variable', 'Inter', sans-serif" text-anchor="middle">dunning-job timeout</text>
-  <text x="648" y="318" fill="#525866" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace"
-        text-anchor="middle">dunning-job · 4h</text>
 </g>
 ```
 
@@ -100,4 +98,4 @@ These rules are executable: `scripts/verify-service-blueprint.py` reads the decl
 
 - `assets/example-service-blueprint.html` — minimal light. *Trial to paid — what the customer never sees*, 5 stages, focal backstage `dunning-job timeout` under "Hit the limit".
 - `assets/example-service-blueprint-dark.html` — minimal dark, same data.
-- `assets/example-service-blueprint-full.html` — full editorial: container framing + 3 varied-width summary cards + footer.
+- `assets/example-service-blueprint-full.html` — full editorial: container framing + What/Why framing + footer.

@@ -888,7 +888,7 @@ def check_high_level_reference(errors: list[str], markdown: str) -> None:
         )
 
 
-TYPE_RAMP_ROLES = ("Title", "Node name", "Sublabel", "Arrow label", "Eyebrow / tag")
+TYPE_RAMP_ROLES = ("Title", "Node name", "Code slot", "Arrow label", "Eyebrow / tag")
 # Both syntaxes the type-ramp contract claims: an SVG/HTML attribute in either
 # quote style, and a CSS declaration in px. Relative CSS units are page chrome,
 # not diagram type, so rem/em deliberately do not match.
@@ -1414,7 +1414,7 @@ SPLIT_ROUTES = (
     ("## 6.", "references/primitives-core.md#mandatory-connector-rules"),
     ("## 7.", "references/layout-budget.md"),
     ("## 7.", "references/layout-budget.md#complexity-budget-per-diagram"),
-    ("## 8.", "references/layout-budget.md#summary-card-pattern"),
+    ("## 8.", "references/layout-budget.md#purpose-and-progressive-sub-steps"),
     ("## 12.", "references/primitives-core.md#accessible-svg-contract"),
 )
 LINK_TARGET = re.compile(r"\]\(([^)\s]+)")

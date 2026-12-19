@@ -14,22 +14,21 @@ This type is **parametric**. The inputs in §1 determine station count, angles, 
 title: "The self-improving loop"
 subtitle: "Every pass improves the shared operating record"
 
-hub:                                  # exactly one
+hub:                                  # exactly one (single <text> label; no captions in nodes)
   name: "Shared memory"
-  sublabel: "one record, every loop"
 
-stations:                             # 5..8, clockwise from top
-  - { name: "Capture",  sublabel: "signals in",       spoke_label: "SIGNALS" }
-  - { name: "Research", sublabel: "evidence pulled" }
-  - { name: "Decide",   sublabel: "human approves",   focal: true }
-  - { name: "Act",      sublabel: "work ships",        spoke_label: "OUTCOMES" }
-  - { name: "Measure",  sublabel: "outcomes logged" }
-  - { name: "Learn",    sublabel: "playbook updated" }
+stations:                             # 5..8, clockwise from top (single <text> label per station)
+  - { name: "Capture",  spoke_label: "SIGNALS" }
+  - { name: "Research" }
+  - { name: "Decide",   focal: true }
+  - { name: "Act",      spoke_label: "OUTCOMES" }
+  - { name: "Measure" }
+  - { name: "Learn" }
 
 station_w: 160
-station_h: 64
+station_h: 48
 hub_w: 200
-hub_h: 104
+hub_h: 64
 radius: 240
 margin: 64
 dark: false
@@ -119,7 +118,7 @@ spoke_end(k)   = C   + (d_hub + marker_gap) * u_k
 
 Because the arrow travels from the station toward `C`, adding `marker_gap` leaves the endpoint just outside the hub boundary. The lighter arrowhead stops before the hub stroke instead of colliding with it. Radial spokes are the type-specific exception to the general ban on slanted straight connectors; they must remain true radii, must not cross one another, and may touch only their source station and the hub.
 
-Labels are optional when the station sublabel already names the write-back. When used, they follow the `arrow-label` role, stay to one side of the spoke, and receive an opaque `paper` mask with a visible 6–10px gap from the stroke. Label a curated subset rather than forcing six labels into the hub halo.
+Spoke labels are optional. When used, they follow the `arrow-label` role, stay to one side of the spoke, and receive an opaque `paper` mask with a visible 6–10px gap from the stroke. Label a curated subset rather than forcing six labels into the hub halo.
 
 ### 2.4 ViewBox sizing
 
@@ -143,8 +142,8 @@ Include the full circle extrema `cx +/- R`, `cy +/- R` plus station bounds and m
 
 | Element | Treatment |
 |---|---|
-| Station | Standard node: `paper` fill, `ink` stroke, `radius-md`; name in `node-name`, sublabel in `sublabel` |
-| Hub | The one dark element: `ink` fill, `paper` text; slightly larger than a station |
+| Station | Standard single-text node: `card` fill, `ink` stroke, `radius-md`; strictly ONE `<text>` name in `node-name` (no captions in nodes) |
+| Hub | The one dark element: `ink` fill, `paper` text; slightly larger than a station, holding ONE `<text>` name |
 | Focal station | At most one: `accent-tint` fill, `accent` stroke; station name may use `accent` |
 | Ring flow | Circular `A R R 0 0 1` arcs on the station circle, solid `muted` stroke, default arrowhead at the destination; clockwise only |
 | Write-back spoke | Dashed `soft` stroke at reduced emphasis, `stroke-dasharray="5,4"`, with a `soft` arrowhead |
@@ -152,7 +151,7 @@ Include the full circle extrema `cx +/- R`, `cy +/- R` plus station bounds and m
 
 Draw in this order: paper or optional dot grid → ring arrows → dashed spokes → spoke-label masks and labels → station boxes → hub → text. The nodes mask microscopic connector overshoot, while every intended endpoint still lands on an edge.
 
-The hub is not a seventh process step. It is accumulated state: memory, standards, evidence, policy, or a shared operating record. Keep its copy to one name plus one short sublabel.
+The hub is not a seventh process step. It is accumulated state: memory, standards, evidence, policy, or a shared operating record. Keep its copy to one concise `<text>` name (no secondary captions inside the hub or station boxes).
 
 ---
 
@@ -220,4 +219,4 @@ The semantic relationship stays unchanged in dark mode: one `ink`-filled hub, on
 
 - `assets/example-loop.html` — minimal light: six-station self-improving operating loop.
 - `assets/example-loop-dark.html` — the same geometry under the dark token inversion.
-- `assets/example-loop-full.html` — editorial page with the flagship loop, three summary cards, and colophon.
+- `assets/example-loop-full.html` — editorial page with the flagship loop, What/Why framing, and colophon.

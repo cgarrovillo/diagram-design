@@ -98,12 +98,12 @@ Linear's brand typography (`Inter Variable` / `Inter` v4.1, zero serif display f
 |---|---|---|---|---|
 | `title` | Inter Variable, Inter | 2.0rem (`32px`) | 590 (`600` SVG), tracked `-0.022em` | Page H1 and diagram title |
 | `node-name` | Inter Variable, Inter | 12–13px | 600, tracked `-0.01em` | Single human-readable node label (strictly ONE `<text>` per node box) |
-| `code-slot` | Monaspace Neon | 9–10px | 400, tracked `0` | Schema columns, axis ticks, external metadata (never a caption/sublabel inside a node box) |
+| `code-slot` | Monaspace Neon | 9–10px | 400, tracked `0` | Schema columns, axis ticks, external metadata (never inside a node box) |
 | `eyebrow` | Inter Variable, Inter | 11px (`8px` SVG zone) | 600, tracked `0.06em`, uppercase | `WHAT` / `WHY` framing labels, zone captions (`Purpose` label uses `Monaspace Neon`) |
 | `arrow-label` | Monaspace Neon | 8–10px | 500, tracked `0` (`0.02em` Inter) | Concise connector verbs or protocol names |
 | `callout` | Inter Variable, Inter *italic* | 14px | 400, tracked `-0.011em` | Marginalia / editorial asides only |
 
-> **Single-text node rule:** Never put captions, sublabels, or `'Inspect +'` lines inside a node box. A node box (`rx="6"`, `height="48"` or `52`) holds **ONLY ONE `<text>` element** (`node-name`). If a node seems to need a caption, break the diagram into progressive sub-steps instead.
+> **Single-text node rule:** No captions in nodes. If a node seems to need a caption, break the diagram down into another progressive sub-step. A node box (`rx="6"`, `height="48"` or `52`) holds **ONLY ONE `<text>` element** (`node-name`) — never secondary captions or `'Inspect +'` lines.
 
 ### Linear type scale and letter-spacing ramp
 
@@ -217,7 +217,7 @@ Three rules follow from Hangul metrics:
 
 ## Node type → treatment
 
-Semantic role combinations — reference these by name in type specs and bind to `var(--color-...)` in SVG. Never add rectangular `rx=2` type-tag badges (`CLIENT STATE`, `API`, `GATEWAY BRANCH`) inside boxes.
+Semantic role combinations — reference these by name in type specs and bind to `var(--color-...)` in SVG. Never add rectangular category badges (`CLIENT STATE`, `API`, `GATEWAY BRANCH`) inside boxes.
 
 | Type | Fill | Stroke |
 |---|---|---|
@@ -247,5 +247,5 @@ Four options:
 - **Contrast**: every text token (`ink`, `muted`, `soft`, `link`, `accent`, `removed`, and `added`) must clear 4.5:1 on `paper` in both skins, and `removed-border` / `added-border` must clear 3:1. `scripts/verify-contrast.py` checks all of them.
 - **Git-diff semantics for comparisons**: problem/removed states always use git-diff RED (`removed*`) and proposed/added fixes always use git-diff GREEN (`added*`), paired with `−` / `+` or explicit text labels. Reserve neutral `accent` for ≤2 focal nodes in non-diff diagrams.
 - **Sans + mono only (zero serif)**: Linear `Inter` (`--font-sans`) + GitHub `Monaspace Neon` (`--font-mono`). Never introduce serif display fonts or any family from the permanent font ban list.
-- **No shadows, no category badges, no node captions/sublabels**: borders carry hierarchy; never add `box-shadow`, `rx=2` type-tag chips, or secondary `<text>` captions/sublabels/`'Inspect +'` lines inside node boxes. If a node seems to need a caption, break the diagram into progressive sub-steps instead.
+- **No shadows, no category badges, no captions in nodes**: borders carry hierarchy; never add `box-shadow`, rectangular category chips, or secondary `<text>` captions/`'Inspect +'` lines inside node boxes. If a node seems to need a caption, break the diagram down into another progressive sub-step.
 - **CSS variables inside SVG**: bind SVG fills and strokes to `var(--color-...)` so Dark theme switches natively without hardcoded light hex overrides.

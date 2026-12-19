@@ -6,7 +6,8 @@
 - Group components by tier or trust boundary (frontend → backend → data; public → private).
 - Primary flow runs left→right or top→down. Pick one and hold it.
 - Draw arrows before boxes so z-order puts connections behind components.
-- 1–2 coral focal nodes: the primary integration point, the primary data store, or the key decision node.
+- Every component box (`rx=6`, `height="48"` or `52`) holds **strictly ONE `<text>` element** (`node-name`, `Inter` 600). **No captions in nodes. If a node seems to need a caption, break the diagram down into another progressive sub-step.**
+- Use git-diff semantic tokens (`removed*` red for broken/legacy paths, `added*` green for proposed/fixed guardrails) when depicting change or risk, or ≤2 neutral `accent` focal nodes in pure baseline snapshots.
 - Dashed boundary rectangles mark regions (VPC, security group, trust zone); labels sit on a paper-colored mask over the boundary line.
 
 ## Connector style
@@ -101,7 +102,8 @@ Provider-neutral metadata (no vendor prefix):
 `scripts/verify-architecture-containment.py` checks unique IDs, resolving innermost parents, geometric containment, `<rect>` bounds, the admin-band vs traffic-box shapes (with `stroke-dasharray` resolved as rendered, so `none` or all-zero dashes count as solid), PaaS placement, endpoint targets, sibling axes, declared peerings, and the moved-geometry rule above. Files without `data-grammar="architecture-containment"` are skipped.
 
 ## Anti-patterns
-- Every box in coral ("this is important too") — hierarchy collapses.
+- Highlighting every box with `accent` or diff fills ("this is important too") — hierarchy collapses.
+- Adding secondary captions, port sub-lines, or rectangular category badges inside component boxes — keep one `<text>` per box and unfold details across progressive sub-steps or `[data-disclosure-panel]`.
 - Bidirectional arrow when one direction is obvious from context.
 - Legend floating inside the diagram area.
 - Flattening two containment levels into one zone eyebrow (`VNET · SNET-APP`) — the hierarchy is the claim.

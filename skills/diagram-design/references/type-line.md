@@ -103,8 +103,8 @@ Not for: three or more states (that is the **line chart** above, or a bump chart
 <circle cx="320" cy="303.5" r="4" fill="{accent}"/>
 <circle cx="680" cy="140.5" r="4" fill="{accent}"/>
 <text data-series="Recommender" data-end="from" data-role="name" x="272" y="307" fill="{ink}" font-size="11" font-weight="600" font-family="{node-name}" text-anchor="end">Recommender</text>
-<text data-series="Recommender" data-end="from" x="304" y="307" fill="{muted}" font-size="9" font-family="{sublabel}" text-anchor="end">238</text>
-<text data-series="Recommender" data-end="to" x="696" y="144" fill="{muted}" font-size="9" font-family="{sublabel}">431</text>
+<text data-series="Recommender" data-end="from" x="304" y="307" fill="{muted}" font-size="9" font-family="{code-slot}" text-anchor="end">238</text>
+<text data-series="Recommender" data-end="to" x="696" y="144" fill="{muted}" font-size="9" font-family="{code-slot}">431</text>
 <text data-series="Recommender" data-end="to" data-role="name" x="728" y="144" fill="{ink}" font-size="11" font-weight="600" font-family="{node-name}">Recommender</text>
 ```
 
@@ -184,7 +184,7 @@ The binding contract is the slopegraph's, applied to areas: the outline declares
 <line data-ridge="checkout-api" data-role="baseline" x1="320" y1="320" x2="680" y2="320" stroke="{ink @ 0.25}" stroke-width="1"/>
 <path data-ridge="checkout-api" data-baseline="320" data-bins="0,1,6,17,21,14,8,6,7,9,7,4,0" d="M320,320 L350,317.6 L380,305.6 L410,279.2 L440,269.6 L470,286.4 L500,300.8 L530,305.6 L560,303.2 L590,298.4 L620,303.2 L650,310.4 L680,320 Z" fill="{accent @ 0.16}" stroke="{accent}" stroke-width="2.4" stroke-linejoin="round"/>
 <text data-ridge="checkout-api" data-role="name" x="304" y="323.5" fill="{ink}" font-size="11" font-weight="600" font-family="{node-name}" text-anchor="end">checkout-api</text>
-<text data-ridge="checkout-api" data-role="range" x="696" y="323.5" fill="{muted}" font-size="9" font-family="{sublabel}">40–440 ms</text>
+<text data-ridge="checkout-api" data-role="range" x="696" y="323.5" fill="{muted}" font-size="9" font-family="{code-slot}">40–440 ms</text>
 <text data-tick="2" data-bin="240" x="500" y="400" fill="{muted}" font-size="9" font-family="{eyebrow}" letter-spacing="0.14em" text-anchor="middle">240</text>
 ```
 
@@ -312,7 +312,7 @@ The binding contract is the slopegraph's, one level up: the path declares its ra
 ```svg
 <path data-series="legacy-http" data-ranks="1,2,4,6" d="M320,88 L440,144 L560,256 L680,368" fill="none" stroke="{accent}" stroke-width="2.4"/>
 <text data-series="legacy-http" data-end="first" data-role="name" x="272" y="91.5" fill="{ink}" font-size="11" font-weight="600" font-family="{node-name}" text-anchor="end">legacy-http</text>
-<text data-series="legacy-http" data-end="first" data-role="rank" x="304" y="91.5" fill="{muted}" font-size="9" font-family="{sublabel}" text-anchor="end">#1</text>
+<text data-series="legacy-http" data-end="first" data-role="rank" x="304" y="91.5" fill="{muted}" font-size="9" font-family="{code-slot}" text-anchor="end">#1</text>
 <text data-axis="0" data-state="Q1" x="320" y="416" fill="{muted}" font-size="9" font-family="{eyebrow}" letter-spacing="0.14em" text-anchor="middle">Q1</text>
 ```
 

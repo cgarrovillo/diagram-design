@@ -61,12 +61,11 @@ dark: false
 
 **Reserved field semantics:**
 - `roles[j].name` — primary role label (`node-name` role at 11px, white text on the ink banner)
-- `roles[j].code` — secondary AD-group identifier (`sublabel` role, white text at 0.85 opacity)
-- `components[i].hint` — optional right-aligned `sublabel` text in the label cell (e.g., `"SSO"`, `"S3 API"`)
+- `roles[j].code` — AD-group identifier (`code-slot` role, white text at 0.85 opacity in the column banner)
+- `components[i].hint` — optional right-aligned `code-slot` text in the row header cell (e.g., `"SSO"`, `"S3 API"`)
 - `cells[k].level` — closed vocabulary `full | rw | read | none`. Drives fill/stroke/text-color per §2.4.
-- `cells[k].value` — free-form display text. Domain-specific labels (`"R/W"`, `"SELECT"`, `"Login"`) work without inventing new levels.
+- `cells[k].value` — concise single-line display text (`"R/W"`, `"SELECT"`, `"Login"`).
 - `cells[k].focal: true` — exactly **one** cell may declare this. Overrides `level` to focal styling.
-- `cells[k].sub` — optional 2nd-line text (used with focal). Renders in the `sublabel` role at 8px below the primary value.
 - `cells[k].color: "#hex"` — optional per-cell color override (§4).
 
 ---
@@ -117,28 +116,22 @@ Solid paper fill across the full viewBox. No dot pattern.
 
 **Component-column header cell:**
 - Rect: `(comp_col_x, header_y, comp_col_w, header_h)`, fill white, stroke `ink @ 0.12` 0.8, `rx=6`
-- Two-line label centered at `(comp_col_x + comp_col_w/2, header_y+24)` and `(…, header_y+40)`:
-  - Line 1: `"Component"` — `node-name` role at 11px, ink
-  - Line 2: `"vs. AD group"` — `sublabel` role, muted
+- Label centered at `(comp_col_x + comp_col_w/2, header_y+30)`: `"Component"` — `node-name` role at 11px, `ink` (place `"vs. AD group"` in What/Why framing rather than stacking captions inside header cells)
 
 **Role banners (one per role):**
 - Rect: `(role_col_x(j), header_y, role_col_w, header_h)`, fill `ink`, `rx=6`
-- Two-line label centered:
-  - Line 1 at `y=92`: `roles[j].name` — `node-name` role at 11px, white
-  - Line 2 at `y=108`: `roles[j].code` — `sublabel` role, white at opacity 0.85
+- Role label centered at `y=102`: `roles[j].name` — `node-name` role at 11px, white (disclose `roles[j].code` in `[data-disclosure-panel]` or legend)
 
 ### 2.3 Data row (`y = row_y(k), h = 36`)
 
 **Component label cell:**
 - Rect: `(comp_col_x, row_y(k), comp_col_w, row_h)`, fill white, stroke `ink @ 0.12` 0.8, `rx=4`
-- Name at `(comp_col_x + 12, row_y(k) + 22)`: `node-name` role at 11px, ink, left-aligned
-- Hint (if present) at `(comp_col_x + comp_col_w − 12, row_y(k) + 22)`: `sublabel` role, muted, right-aligned
+- Name at `(comp_col_x + 12, row_y(k) + 22)`: `node-name` role at 11px, ink, left-aligned (optional right-aligned `code-slot` protocol tag when needed)
 
 **Value cells (one per role × component):**
 - Rect: `(role_col_x(j), row_y(k), role_col_w, row_h)`, `rx=4`, stroke `ink @ 0.12` 0.6
 - Fill and text-color depend on `level` (or focal flag) — see §2.4
-- Value text centered at `(role_col_cx(j), row_y(k) + 22)`: `node-name` role at 10px
-- Focal cell uses a slightly raised primary text at `y=18` and a sub-line at `y=30` (`sublabel` role at 8px)
+- Single value `<text>` centered at `(role_col_cx(j), row_y(k) + 22)`: `node-name` role at 10px
 
 ### 2.4 Cell style table
 
@@ -150,14 +143,12 @@ Solid paper fill across the full viewBox. No dot pattern.
 | `none` | `paper` | `ink @ 0.12` | `soft` | 400 |
 | **focal** | `accent @ 0.07` | `accent` (1.4) | `accent` | 600 |
 
-The focal cell can carry a 2nd line (`sub:`) rendered in `accent` with the `sublabel` role at 8px and 0.85 opacity.
-
 ### 2.5 Legend (`y_top = legend_y_top, h ≈ 30`)
 
 Hairline separator at `legend_y_top`. Below the separator, one row of style swatches with their labels — only the styles actually used in the diagram appear in the legend.
 
 - "LEGEND" eyebrow at `(left_pad, legend_y_top + 20)`: `eyebrow` role, muted, letter-spacing 0.14em
-- Each style: swatch rect (14×12 `rx=2`) followed by a `sublabel` role label
+- Each style: swatch rect (14×12 `rx=4`) followed by a `code-slot` role label
 - Item x-positions are tabulated left-to-right with ~120-px stride; legend wraps onto a second visual row only if `n_roles ≥ 6` (otherwise fits in one line)
 
 ---
@@ -293,7 +284,7 @@ Before emitting SVG, verify **every** item:
 
 - `assets/example-dp-security-matrix.html` — minimal light (NatStat canonical: 4 roles × 8 components, focal at Data Consumers × Trino aggregated). Gallery default.
 - `assets/example-dp-security-matrix-dark.html` — same, dark skin.
-- `assets/example-dp-security-matrix-full.html` — same, editorial-card frame with subtitle + summary cards.
+- `assets/example-dp-security-matrix-full.html` — same, editorial frame with What/Why framing.
 
 ---
 

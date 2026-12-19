@@ -66,9 +66,8 @@ dark: false
 - `orientation` — `horizontal` (zones run L→R, components stack vertically inside each zone) or `vertical` (zones stack T→B, components run L→R inside each zone).
 - `zones[i].name` — uppercase short label (≤ 14 chars). Rendered at the top-left of the zone box in the `eyebrow` role with letter-spacing 0.14em, on a paper-masked break in the zone border.
 - `components[i][k].id` — globally unique slug; referenced by `connectors[].from/to`.
-- `components[i][k].name` — `node-name` role (the human-readable label).
-- `components[i][k].sub` — `sublabel` role at 10px in muted (the technical sub-label; up to 2 lines via auto-wrap when component height grows to 72).
-- `components[i][k].icon` — any id from `references/primitive-icons.md`. If missing → no icon, the name shifts left. (Catalog has 41 icons; `mail` is currently missing — use `icon: file` as fallback for email hand-offs.)
+- `components[i][k].name` — single `<text>` human-readable label in the `node-name` role (no captions in nodes; disclose legacy tech stacks or pain-point notes in `[data-disclosure-panel]` drawers or progressive sub-steps).
+- `components[i][k].icon` — any id from `references/primitive-icons.md`. If missing → no icon, the name centers cleanly. (Catalog has 41 icons; `mail` is currently missing — use `icon: file` as fallback for email hand-offs.)
 - `components[i][k].kind` — `standard | focal | external`. `focal` triggers the accent palette (§5); `external` switches to a 4-2 dashed stroke and muted ink to signal "this is outside our scope."
 - `components[i][k].color` — optional per-component color override (§4). Ignored on `kind: focal` (accent wins).
 - `connectors[k].from` / `connectors[k].to` — refer to a component `id`. Cross-zone, cross-row, same-zone vertical, and same-zone horizontal all legal; routing chosen by §3.
@@ -154,14 +153,11 @@ Three visual kinds:
 </g>
 ```
 
-Icon takes 24 × 24 → 36-px total horizontal footprint with the 12-px left pad. Name and sub-label baseline shifts right by 40 px.
-
-**Name + sub baselines** (left-aligned, with icon to the left):
+Icon takes 24 × 24 → 36-px total horizontal footprint with the 12-px left pad. Single-text name baseline shifts right by 40 px:
 
 ```
 name_x = comp_x + 44
-name_y = comp_y + (comp_h/2) - 2
-sub_y  = comp_y + (comp_h/2) + 14
+name_y = comp_y + (comp_h/2) + 4
 ```
 
 ### 2.3 Connector geometry (§3 holds the routing rules)
@@ -187,13 +183,12 @@ corridor_x = dst_cx                            # land arrow on dst horizontal ce
 ### 2.4 Footer bar
 
 ```svg
-<rect x="left_pad" y="footer_y(k)" width="viewBox_w - 2*left_pad" height="footer_bar_h"
+<rect x="left_pad" y="footer_y(k)" width="viewBox_w - 2*left_pad" height="48"
       fill="{ink @ 0.03}" stroke="{ink @ 0.18}" stroke-width="0.8" rx="8"/>
-<g transform="translate(left_pad + 20, footer_y(k) + (footer_bar_h - 24)/2)" color="{ink}">
+<g transform="translate(left_pad + 20, footer_y(k) + 12)" color="{ink}">
   <use href="#icon-{name}"/>
 </g>
-<text x="left_pad + 56" y="footer_y(k) + 24" font-family="{node-name}" font-size="14" fill="{ink}">{name}</text>
-<text x="left_pad + 56" y="footer_y(k) + 40" font-family="{sublabel}" font-size="12" fill="{muted}">{sub}</text>
+<text x="left_pad + 56" y="footer_y(k) + 28" font-family="{node-name}" font-size="14" font-weight="600" fill="{ink}">{name}</text>
 ```
 
 Footer bars are layer-wide services. **No connectors emerge from them.** They sit visually below the zones and let the reader see the cross-cutting concerns at a glance.
@@ -303,7 +298,6 @@ Per-component, same shape as every other parametric type in this skill.
 | Container stroke | `rgba(C, 0.45)` (width 1) | `rgba(C_light, 0.55)` |
 | Component name text | `C` | `C_light` |
 | Icon glyph | inherits ink via `currentColor` (unchanged) | inherits ink (unchanged) |
-| Sub-label | muted (unchanged) | muted (unchanged) |
 | Connectors touching this component | **unchanged** — topology-driven | **unchanged** |
 
 `C_light` = the same hex lightened ~15 % for dark-mode contrast (e.g., `#7a8c47` → `#9aac67`, `#b85450` → `#d97a78`).
@@ -326,7 +320,7 @@ Per-component, same shape as every other parametric type in this skill.
 ## 5. Focal rule
 
 - `kind: focal` components: **≤ 2 per diagram** (zero is also valid for diagrams without a single dominant pain-point).
-- Auto-styling: accent stroke 1.4, accent-tinted fill 7 %, ink-bold `node-name`, accent line-1 `sublabel`.
+- Auto-styling: git-diff `removed-border` stroke 1.2 + `removed-surface` fill (for legacy pain-points) or `accent` stroke 1.4 + `accent-tint` fill, with single `ink`-bold `node-name` `<text>`.
 - Any connector with a focal endpoint automatically renders in `style: accent`; the YAML `style:` is ignored.
 - Custom `color: "#hex"` on a focal component is silently ignored — accent always wins.
 
@@ -370,7 +364,7 @@ Before emitting SVG, verify **every** item:
 7. ≤ 3 custom-colored components; none on focal.
 8. ≤ 3 footer bars; each spans `viewBox_w − 2*left_pad`; no connectors emerge from any footer.
 9. Legend at bottom: hairline separator + one swatch per style actually used.
-10. `arrow-label` for connector labels, `eyebrow` for the page eyebrow and zone labels, `title` for the page title, `node-name` for the subtitle and component names, and `sublabel` for technical sub-labels.
+10. `arrow-label` for connector labels, `eyebrow` for the page eyebrow and zone labels, `title` for the page title, and `node-name` for component names (strictly one `<text>` per component box; `code-slot` is reserved for external/drawer technical identifiers).
 11. Markers `#arrow` / `#arrow-link` / `#arrow-accent` defined once in `<defs>`; no inline marker definitions.
 12. Dark variant: resolve every semantic token through its dark-mode value; custom colors are lightened ~15 %.
 
@@ -395,7 +389,7 @@ Before emitting SVG, verify **every** item:
 
 - `assets/example-it-state.html` — minimal light (NatStat canonical: 3 zones, 9 components, 8 connectors, 0 footer bars, SQL Server tinted olive). Gallery default.
 - `assets/example-it-state-dark.html` — same, dark skin.
-- `assets/example-it-state-full.html` — same, editorial-card frame with summary cards.
+- `assets/example-it-state-full.html` — same, editorial frame with What/Why framing.
 
 ---
 

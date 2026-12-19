@@ -17,7 +17,7 @@ Authoring-only: the model arrives as text in the prompt. This type does not impo
 - **Compartment first.** Draw the enclosing compartment (cytosol, chloroplast, nucleus) as a zone rect before arrows and nodes. One compartment in the canonical budget. Label it on a paper mask on the top edge.
 - **Primary flow left → right:** substrates, then processes, then products. Fan-in to a shared product uses a dedicated vertical trunk; do not stack two productions on one y.
 - **Orthogonal connectors** with `r=8` elbows (SKILL.md §6). Consumption and production take the filled arrow marker. A reversible pair is two-headed. Modulation takes the open-circle marker.
-- **1 coral focal:** the species or process the figure exists to show, at most two accent elements in all. In the worked fixture that is beta-carotene and its cleavage process v1; every arc stays in ink.
+- **1 `accent` focal:** the species or process the figure exists to show, at most two accent elements in all. In the worked fixture that is beta-carotene and its cleavage process v1; every arc stays in `ink`.
 - **House style, SBGN shapes.** Monochrome ink/muted, one accent. Keep SBGN's shape semantics (square process, rounded macromolecule, empty-set source/sink, circle-headed modulation) rather than colour-coding roles.
 
 ### Glyphs (PD subset)
@@ -36,24 +36,24 @@ Authoring-only: the model arrives as text in the prompt. This type does not impo
 ```svg
 <!-- Macromolecule -->
 <g data-kind="macromolecule" data-entity-id="bcar" data-compartment="cyt">
-  <rect data-role="bounds" x="80" y="80" width="144" height="64" rx="16" fill="#f5f5f5"/>
+  <rect data-role="bounds" x="80" y="80" width="144" height="64" rx="16" fill="var(--color-paper)"/>
   <rect x="80" y="80" width="144" height="64" rx="16"
-        fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
-  <text x="152" y="108" …>B-carotene</text>
+        fill="var(--color-accent-tint)" stroke="var(--color-accent)" stroke-width="1"/>
+  <text x="152" y="116" …>B-carotene</text>
 </g>
 
 <!-- Process -->
 <g data-kind="process" data-process-id="v1" data-compartment="cyt">
-  <rect data-role="bounds" x="280" y="96" width="32" height="32" rx="2"
-        fill="#f5f5f5" stroke="#2d3142" stroke-width="1"/>
+  <rect data-role="bounds" x="280" y="96" width="32" height="32" rx="4"
+        fill="var(--color-paper)" stroke="var(--color-ink)" stroke-width="1"/>
 </g>
 
 <!-- Consumption / production -->
 <path data-kind="consumption" data-from="bcar" data-to="v1"
-      d="M 224,112 H 280" fill="none" stroke="#4f5d75" stroke-width="1.2"
+      d="M 224,112 H 280" fill="none" stroke="var(--color-muted)" stroke-width="1.2"
       marker-end="url(#arrow)"/>
 <path data-kind="production" data-from="v1" data-to="b10"
-      d="M 312,112 H 480" fill="none" stroke="#4f5d75" stroke-width="1.2"
+      d="M 312,112 H 480" fill="none" stroke="var(--color-muted)" stroke-width="1.2"
       marker-end="url(#arrow)"/>
 ```
 

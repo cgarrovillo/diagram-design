@@ -20,7 +20,7 @@ Authoring-only: the procedure arrives as text. Write the step narrative first (w
 - **Handoffs are labelled.** When a document changes column it does so at a **move** symbol. An arrowed, orthogonal handoff then runs to the next column, labelled `<ID> <from column> → <to column>` 8px above the stroke. A column change without a handoff, or a handoff without a corresponding personnel move on the sending row, is a defect. On a row with paperwork, the printed personnel role must match its declared role and at least one holding column.
 - **Time and distance are optional.** Processing time goes after a document symbol (§11.3.4.5); distance goes with a move. The header prints the procedure ID, the charting date and the analyst. When any step time or a total is declared, print a separate `charted time <duration>` field whose duration is the sum of the declared step times, including `0 min` for an explicit zero. Separate it from adjacent header fields with `·`.
 - **Artifact key below the rows.** Each document gets one line: ID, title, number of copies, source and final disposition (§11.3.3.1, §11.3.3.5).
-- **1 coral focal:** the step the figure exists to show, usually the longest delay. At most two accent elements: the symbol and its time label.
+- **1 `accent` focal:** the step the figure exists to show, usually the longest delay. At most two accent elements: the symbol and its time label.
 
 ### Symbols (Figure 11.4)
 
@@ -49,7 +49,7 @@ The personnel track uses **operation, inspection and move only**. Figure 11.4 de
    data-proc-step="4" data-proc-at="564 334" data-proc-column="approver"
    data-proc-artifact="EXP-001-A1" data-proc-elapsed-min="10">
   <polygon data-role="mark" points="564,324 574,334 564,344 554,334"
-           fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+           fill="var(--color-card)" stroke="var(--color-muted)" stroke-width="1.2"/>
   <text data-proc-label="comment" x="584" y="335" …>Claim verified</text>
   <text x="584" y="347" …><tspan data-proc-label="meta">EXP-001-07 · 10 min</tspan></text>
 </g>
@@ -58,7 +58,7 @@ The personnel track uses **operation, inspection and move only**. Figure 11.4 de
 <path data-proc-connector="handoff" data-proc-connector-id="EXP-H1"
       data-from="EXP-001-04" data-to="EXP-001-05" data-proc-artifact="EXP-001-A1"
       d="M 324,208 V 224 Q 324,232 332,232 H 556 Q 564,232 564,240 V 256"
-      fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      fill="none" stroke="var(--color-muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
 ```
 
 ## Machine-readable contract

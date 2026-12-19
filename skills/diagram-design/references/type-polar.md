@@ -93,7 +93,7 @@ All three examples use `viewBox="0 0 1000 520"`, center `(500, 230)`, and `R = 1
 - Label anchor: `middle` within 15 degrees of vertical, `start` on the right half, and `end` on the left half.
 - Drawing order: background, rings, spokes, scale labels, non-focal rays, focal ray, endpoint markers, category labels, numeric labels, legend/source note.
 
-The minimal examples use the full 1000×520 canvas. The full-editorial example places the same chart in the existing editorial frame and adds summary cards without changing chart geometry.
+The minimal examples use the full 1000×520 canvas. The full-editorial example places the same chart in the editorial frame with What/Why framing without changing chart geometry.
 
 ## Visual treatment
 
@@ -133,4 +133,4 @@ The minimal examples use the full 1000×520 canvas. The full-editorial example p
 
 - `assets/example-polar.html` — minimal light.
 - `assets/example-polar-dark.html` — minimal dark with the same dataset and geometry.
-- `assets/example-polar-full.html` — full editorial with three unequal summary cards and unchanged chart geometry.
+- `assets/example-polar-full.html` — full editorial with What/Why framing and unchanged chart geometry.
