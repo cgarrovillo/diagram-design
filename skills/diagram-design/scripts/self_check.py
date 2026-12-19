@@ -219,6 +219,10 @@ class DiagramParser(HTMLParser):
         self.css_attributes: list[str] = []
         self.font_attributes: list[str] = []
         self.visible_text: list[str] = []
+        self.walkthrough_roots = 0
+        self.purpose_blocks: list[dict[str, object]] = []
+        self.substeps: list[str] = []
+        self._purpose_captures: list[tuple[int, dict[str, object]]] = []
         self.disclose_triggers: list[str] = []
         self.disclosure_panels: list[str] = []
         self.svgs: list[dict[str, object]] = []
@@ -258,6 +262,19 @@ class DiagramParser(HTMLParser):
                 self.font_attributes.append(value)
             if key.startswith("data-problem-"):
                 self.problem_contract = True
+        if "data-walkthrough-root" in data or (
+            "data-progressive-disclosure" in data and tag != "script"
+        ):
+            self.walkthrough_roots += 1
+        if "data-purpose" in data:
+            purpose_block: dict[str, object] = {"text": [], "code_tags": 0}
+            self.purpose_blocks.append(purpose_block)
+            self._purpose_captures.append((len(self._element_stack), purpose_block))
+        elif self._purpose_captures and tag == "code":
+            for _depth, block in self._purpose_captures:
+                block["code_tags"] = int(block["code_tags"]) + 1
+        if "data-substep" in data:
+            self.substeps.append(data["data-substep"])
         if "data-disclose" in data:
             self.disclose_triggers.append(data["data-disclose"])
         if "data-disclosure-panel" in data:
@@ -355,6 +372,10 @@ class DiagramParser(HTMLParser):
 
     def _truncate_stack(self, index: int) -> None:
         del self._element_stack[index:]
+        self._purpose_captures = [
+            (depth, block) for depth, block in self._purpose_captures
+            if depth < len(self._element_stack)
+        ]
         self._detail_captures = [
             (depth, detail) for depth, detail in self._detail_captures
             if depth < len(self._element_stack)
@@ -379,6 +400,10 @@ class DiagramParser(HTMLParser):
         if not self._unreadable_depths:
             for _depth, detail in self._detail_captures:
                 detail["text"] += data
+        for _depth, block in self._purpose_captures:
+            texts = block["text"]
+            assert isinstance(texts, list)
+            texts.append(data)
         if self._current_script is not None:
             body = self._current_script["body"]
             assert isinstance(body, list)
@@ -1277,11 +1302,201 @@ def check_scripts(parser: DiagramParser, errors: list[str]) -> None:
             errors.append(str(exc))
 
 
-def check_progressive_disclosure(parser: DiagramParser, errors: list[str]) -> None:
+class SingleNodeTextParser(HTMLParser):
+    """Collects node <rect> boxes and <text> elements per SVG to enforce 1 <text> per node."""
+
+    def __init__(self, source: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.svgs: list[dict[str, object]] = []
+        self._css_subjects = unstatic_css_subjects(source)
+        self._frames: list[tuple[str, tuple[float, float] | None]] = []
+        self._current_text: dict[str, object] | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        tag = tag.casefold()
+        data = {key.casefold(): value or "" for key, value in attrs}
+        if not self._frames:
+            if tag == "svg":
+                self.svgs.append({
+                    "attrs": data,
+                    "rects": [],
+                    "texts": [],
+                    "banned_classes": [],
+                })
+                self._frames.append((tag, (0.0, 0.0)))
+            return
+        parent_offset = self._frames[-1][1]
+        offset = child_offset(tag, data, parent_offset, self._css_subjects)
+        self._frames.append((tag, offset))
+        if offset is None:
+            return
+        svg = self.svgs[-1]
+        classes = {cls.casefold() for cls in data.get("class", "").split()}
+        for banned_cls in ("sublabel", "node-caption", "purpose"):
+            if banned_cls in classes:
+                banned_list = svg["banned_classes"]
+                assert isinstance(banned_list, list)
+                banned_list.append(banned_cls)
+        if tag == "rect" and self._current_text is None:
+            x = svg_length(data, "x", 0.0)
+            y = svg_length(data, "y", 0.0)
+            width = svg_length(data, "width")
+            height = svg_length(data, "height")
+            if x is None or y is None or width is None or height is None:
+                return
+            if width <= 0 or height <= 0:
+                return
+            inline_stroke = data.get("stroke", "").strip().casefold()
+            for decl in data.get("style", "").split(";"):
+                prop, _, val = decl.partition(":")
+                if prop.strip().casefold() == "stroke":
+                    inline_stroke = val.strip().casefold()
+            rects = svg["rects"]
+            assert isinstance(rects, list)
+            rects.append((x + offset[0], y + offset[1], width, height, inline_stroke))
+        elif tag == "text" and self._current_text is None:
+            x = svg_length(data, "x")
+            y = svg_length(data, "y")
+            self._current_text = {
+                "x": (x + offset[0]) if x is not None else None,
+                "y": (y + offset[1]) if y is not None else None,
+                "offset": offset,
+                "parts": [],
+                "tspans_with_break": 0,
+            }
+        elif tag == "tspan" and self._current_text is not None:
+            tx = svg_length(data, "x")
+            ty = svg_length(data, "y")
+            tdy = svg_length(data, "dy")
+            base_offset = self._current_text["offset"]
+            assert isinstance(base_offset, tuple)
+            if self._current_text["x"] is None and tx is not None:
+                self._current_text["x"] = tx + base_offset[0]
+            if self._current_text["y"] is None and ty is not None:
+                self._current_text["y"] = ty + base_offset[1]
+            if (tdy is not None and abs(tdy) > 0) or ty is not None:
+                has_prior_text = bool("".join(self._current_text["parts"]).strip())  # type: ignore[arg-type]
+                if has_prior_text:
+                    self._current_text["tspans_with_break"] = int(self._current_text["tspans_with_break"]) + 1
+
+    def handle_data(self, data: str) -> None:
+        if self._current_text is not None:
+            parts = self._current_text["parts"]
+            assert isinstance(parts, list)
+            parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        tag = tag.casefold()
+        for index in range(len(self._frames) - 1, -1, -1):
+            if self._frames[index][0] == tag:
+                del self._frames[index:]
+                break
+        if tag == "text" and self._current_text is not None:
+            label = " ".join("".join(self._current_text["parts"]).split())  # type: ignore[arg-type]
+            if (
+                label
+                and self._current_text["x"] is not None
+                and self._current_text["y"] is not None
+                and self.svgs
+            ):
+                texts = self.svgs[-1]["texts"]
+                assert isinstance(texts, list)
+                texts.append({
+                    "x": float(self._current_text["x"]),
+                    "y": float(self._current_text["y"]),
+                    "text": label,
+                    "multiline": int(self._current_text["tspans_with_break"]) > 0,
+                })
+            self._current_text = None
+
+
+def check_single_text_per_node(source: str, errors: list[str]) -> None:
+    parser = SingleNodeTextParser(source)
+    parser.feed(source)
+    parser.close()
+    checkable = [
+        svg for svg in parser.svgs
+        if isinstance(svg["attrs"], dict) and svg["attrs"].get("aria-hidden", "").casefold() != "true"
+    ]
+    for number, svg in enumerate(checkable, 1):
+        attrs = svg["attrs"]
+        rects = svg["rects"]
+        texts = svg["texts"]
+        banned_classes = svg["banned_classes"]
+        assert (
+            isinstance(attrs, dict)
+            and isinstance(rects, list)
+            and isinstance(texts, list)
+            and isinstance(banned_classes, list)
+        )
+        for cls_name in sorted(set(banned_classes)):
+            errors.append(
+                f"svg {number}: class {cls_name!r} is banned inside walkthrough SVGs; "
+                "never put captions or sublabels inside nodes"
+            )
+        box = [float(v) for v in SVG_NUMBER_RE.findall(attrs.get("viewbox", ""))]
+        has_vb = len(box) == 4 and box[2] > 0 and box[3] > 0
+        for rx0, ry0, rw, rh, stroke in rects:
+            # Exclude full-SVG background rects
+            if has_vb and (
+                rx0 <= box[0] + 2.0
+                and ry0 <= box[1] + 2.0
+                and rw >= box[2] - 4.0
+                and rh >= box[3] - 4.0
+            ):
+                continue
+            # Exclude large container frames
+            if rw >= 360.0 and rh >= 160.0:
+                continue
+            # Exclude arrow-label masks and unstroked backing plates
+            if rh <= 22.0 or stroke == "none":
+                continue
+            inside = [
+                t for t in texts
+                if rx0 <= float(t["x"]) <= rx0 + rw and ry0 <= float(t["y"]) <= ry0 + rh
+            ]
+            if len(inside) > 1:
+                labels = ", ".join(repr(t["text"]) for t in inside)
+                errors.append(
+                    f'svg {number}: node <rect x="{rx0:g}" y="{ry0:g}" width="{rw:g}" height="{rh:g}"> '
+                    f"contains {len(inside)} <text> elements ({labels}); "
+                    "strictly one <text> per node box is allowed — never put captions, sublabels, or 'Inspect +' lines inside a node"
+                )
+            elif len(inside) == 1 and inside[0]["multiline"]:
+                errors.append(
+                    f'svg {number}: node <rect x="{rx0:g}" y="{ry0:g}" width="{rw:g}" height="{rh:g}"> '
+                    f"contains multi-line <tspan> text ({inside[0]['text']!r}); "
+                    "strictly one concise label per node box is allowed"
+                )
+
+
+def check_progressive_disclosure(parser: DiagramParser, source: str, errors: list[str]) -> None:
     if parser.roots or parser.explore_roots:
         errors.append(
             "progressive disclosure cannot share a document with data-motion-root or data-explore-root"
         )
+    if not parser.purpose_blocks:
+        errors.append(
+            "walkthrough file is missing a required [data-purpose] section right under <h1>"
+        )
+    else:
+        for index, block in enumerate(parser.purpose_blocks, 1):
+            raw_text = " ".join("".join(block["text"]).split())  # type: ignore[arg-type]
+            if not raw_text:
+                errors.append(f"walkthrough [data-purpose] section {index} must not be empty")
+            elif "purpose" not in raw_text.casefold():
+                errors.append(
+                    f"walkthrough [data-purpose] section {index} must contain the visible 'Purpose' label"
+                )
+            if int(block["code_tags"]) > 0:
+                errors.append(
+                    f"walkthrough [data-purpose] section {index} must use plain English with 0 <code> tags"
+                )
+    if len(parser.substeps) < 3:
+        errors.append(
+            f"walkthrough file requires at least 3 [data-substep] sections; found {len(parser.substeps)}"
+        )
+    check_single_text_per_node(source, errors)
     panel_ids = {panel_id for panel_id in parser.disclosure_panels if panel_id.strip()}
     for panel_id in parser.disclosure_panels:
         if not panel_id.strip():
@@ -1456,8 +1671,13 @@ def verify(path: Path, offline: bool = False) -> list[str]:
         isinstance(script["attrs"], dict) and "data-progressive-disclosure" in script["attrs"]
         for script in parser.scripts
     )
-    if has_pd_script or parser.disclose_triggers or parser.disclosure_panels:
-        check_progressive_disclosure(parser, errors)
+    if (
+        has_pd_script
+        or parser.walkthrough_roots
+        or parser.disclose_triggers
+        or parser.disclosure_panels
+    ):
+        check_progressive_disclosure(parser, source, errors)
     elif parser.explore_roots or any("data-diagram-explore" in script["attrs"] for script in parser.scripts):
         check_exploration(parser, errors)
     else:

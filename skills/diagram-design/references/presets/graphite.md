@@ -30,7 +30,7 @@ Every token is referred to by **semantic role**, not by its hex value. Inline SV
 | `ink` | Primary text, primary node stroke | `#1c1b19` | `#f3f1ec` |
 | `ink-strong` | High-contrast text on warm accent fills | `#111111` | `#111111` |
 | `muted` | Secondary text, default connector stroke | `#4f4b44` | `#c8c3b8` |
-| `soft` | Optional plain sublabels, boundary captions | `#6b665c` | `#a39e92` |
+| `soft` | Boundary captions, axis ticks, subtle metadata | `#6b665c` | `#a39e92` |
 | `rule` | Hairline borders | `rgba(28,27,25,0.12)` | `rgba(243,241,236,0.12)` |
 | `rule-solid` | Card borders, frame outlines | `#c4bfb4` | `rgba(196,191,180,0.25)` |
 | `accent` | Neutral focal / 1–2 max per diagram | `#a2572c` (copper) | `#e89a5c` |
@@ -79,7 +79,7 @@ Any `rgba(28,27,25, X)` in light becomes `rgba(243,241,236, X)` in dark. Bind SV
 | `terminal-bar` | `#1b1b1b` | Titlebar strip |
 | `terminal-border` | `#2b2b2b` | Window border, hairlines |
 | `terminal-ink` | `#f5f5f5` | Primary text, primary stroke |
-| `terminal-muted` | `#9a9a9a` | Secondary text, sublabels, ring stroke |
+| `terminal-muted` | `#9a9a9a` | Secondary text, axis labels, ring stroke |
 | `terminal-soft` | `#5c5c5c` | Tertiary — inactive dots, spokes |
 | `terminal-accent` | `#ff5a36` | Focal station, prompt sign, active dot |
 | `terminal-accent-tint` | `rgba(255,90,54,0.12)` | Fill for accent-bordered boxes |
@@ -91,8 +91,8 @@ Any `rgba(28,27,25, X)` in light becomes `rgba(243,241,236, X)` in dark. Bind SV
 | Role | Family | Size | Weight | Usage |
 |---|---|---|---|---|
 | `title` | Inter Variable, Inter | 2.0rem (`32px`) | 590 (`600` SVG), tracked `-0.022em` | Page H1 |
-| `node-name` | Inter Variable, Inter | 12–13px | 600, tracked `-0.01em` | Human-readable labels |
-| `sublabel` | Monaspace Neon | 9–10px | 400, tracked `0` | Optional port, protocol, URL, field type |
+| `node-name` | Inter Variable, Inter | 12–13px | 600, tracked `-0.01em` | Single human-readable node label (strictly ONE `<text>` per node box) |
+| `code-slot` | Monaspace Neon | 9–10px | 400, tracked `0` | Schema columns, axis ticks, external metadata (never inside a node box) |
 | `eyebrow` | Inter Variable, Inter | 11px (`8px` SVG zone) | 600, tracked `0.06em`, uppercase | `WHAT` / `WHY` framing labels, zone captions |
 | `arrow-label` | Monaspace Neon | 8–10px | 500, tracked `0` | Arrow annotations |
 | `callout` | Inter Variable, Inter *italic* | 14px | 400, tracked `-0.011em` | Editorial asides only |
@@ -166,4 +166,4 @@ Extend `--font-sans` with `'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 
 ### Constraints (don't break these)
 
 - **Contrast**: every text token clears 4.5:1 on `paper` in both skins (`scripts/verify-contrast.py --all-presets`).
-- **Sans + mono only**: Linear `Inter` + GitHub `Monaspace Neon`; zero serif display faces and zero category badges inside boxes.
+- **Sans + mono only, single-text nodes**: Linear `Inter` + GitHub `Monaspace Neon`; zero serif display faces and zero category badges inside boxes. Never put captions, sublabels, or `'Inspect +'` lines inside a node box — if a node seems to need a caption, break the diagram into progressive sub-steps instead.

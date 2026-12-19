@@ -241,34 +241,28 @@
 
         <line x1="768" y1="244" x2="808" y2="244" stroke="var(--color-muted)" stroke-width="1.2" marker-end="url(#arrow)"/>
 
-        <path d="M 92 132 L 92 172 Q 92 180 100 180 L 692 180 Q 700 180 700 188 L 700 216" fill="none" stroke="var(--color-accent)" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+        <path d="M 92 128 L 92 172 Q 92 180 100 180 L 692 180 Q 700 180 700 188 L 700 220" fill="none" stroke="var(--color-accent)" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
         <rect x="364" y="160" width="64" height="12" rx="2" fill="var(--color-paper)"/>
         <text x="396" y="169" fill="var(--color-accent)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="middle" letter-spacing="0.06em">JWT</text>
 
-        <!-- Clean Node Boxes (zero rx=2 category badges) -->
-        <rect x="32" y="76" width="120" height="56" rx="6" fill="var(--color-accent-tint)" stroke="var(--color-accent)" stroke-width="1"/>
-        <text x="92" y="101" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Auth Provider</text>
-        <text x="92" y="118" fill="var(--color-muted)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">OAuth 2.0</text>
+        <!-- Clean Single-Label Node Boxes (strictly ONE <text> per node; zero captions, sublabels, or rx=2 badges) -->
+        <rect x="32" y="80" width="120" height="48" rx="6" fill="var(--color-accent-tint)" stroke="var(--color-accent)" stroke-width="1"/>
+        <text x="92" y="108" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Auth Provider</text>
 
-        <rect x="32" y="216" width="120" height="56" rx="6" fill="var(--color-paper-2)" stroke="var(--color-soft)" stroke-width="1"/>
-        <text x="92" y="241" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Users</text>
-        <text x="92" y="258" fill="var(--color-muted)" font-size="9" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="0" text-anchor="middle">Web &amp; Mobile</text>
+        <rect x="32" y="220" width="120" height="48" rx="6" fill="var(--color-paper-2)" stroke="var(--color-soft)" stroke-width="1"/>
+        <text x="92" y="248" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Users</text>
 
-        <rect x="232" y="216" width="136" height="56" rx="6" fill="var(--color-card)" stroke="var(--color-rule-solid)" stroke-width="1"/>
-        <text x="300" y="241" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Edge CDN</text>
-        <text x="300" y="258" fill="var(--color-muted)" font-size="9" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="0" text-anchor="middle">Static &amp; TLS edge</text>
+        <rect x="232" y="220" width="136" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-rule-solid)" stroke-width="1"/>
+        <text x="300" y="248" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Edge CDN</text>
 
-        <rect x="432" y="216" width="136" height="56" rx="6" fill="var(--color-card)" stroke="var(--color-rule-solid)" stroke-width="1"/>
-        <text x="500" y="241" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Load Balancer</text>
-        <text x="500" y="258" fill="var(--color-muted)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">HTTPS :443</text>
+        <rect x="432" y="220" width="136" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-rule-solid)" stroke-width="1"/>
+        <text x="500" y="248" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Load Balancer</text>
 
-        <rect x="632" y="216" width="136" height="56" rx="6" fill="var(--color-accent-tint)" stroke="var(--color-accent)" stroke-width="1.2"/>
-        <text x="700" y="241" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">API Server</text>
-        <text x="700" y="258" fill="var(--color-muted)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">FastAPI :8000</text>
+        <rect x="632" y="220" width="136" height="48" rx="6" fill="var(--color-accent-tint)" stroke="var(--color-accent)" stroke-width="1.2"/>
+        <text x="700" y="248" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">API Server</text>
 
-        <rect x="808" y="216" width="96" height="56" rx="6" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1"/>
-        <text x="856" y="241" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Database</text>
-        <text x="856" y="258" fill="var(--color-muted)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">PostgreSQL</text>
+        <rect x="808" y="220" width="96" height="48" rx="6" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1"/>
+        <text x="856" y="248" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Database</text>
 
         <!-- Horizontal Legend Strip -->
         <line x1="32" y1="464" x2="928" y2="464" stroke="var(--color-rule-solid)" stroke-width="0.8"/>

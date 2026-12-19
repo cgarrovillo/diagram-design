@@ -76,29 +76,37 @@ These are the per-type limits. The universal rows in SKILL.md §7 (9 nodes, 12 a
 
 If you exceed a budget or cover more than one distinct problem/scenario, **split into a multi-page HTML suite** (`index.html` overview hub + dedicated `pages/*.html` files — one concept per page). Never mash multiple failures (`"Overcharge, Double Pay, Seat Leak"`) into one diagram box.
 
-### Page layout and multi-page decomposition
+### Page layout, `Purpose`, and "Steps Within Steps" decomposition
 
 1. **Multi-page navigation (when >1 scenario or subsystem)** — `<nav aria-label="Walkthrough pages">` with relative `.html` links and `aria-current="page"`.
-2. **Minimal header** — `h1` (`Inter` `2.0rem`, weight `590`, `-0.022em` tracking) and optional `[data-summary]` capped at **2 sentences maximum** with **zero `<code>` identifiers**. Strictly ban `"Executive summary"` captions and decorative top meta-eyebrows everywhere.
-3. **Mandatory 2-column What / Why framing (`[data-framing]`)** — placed immediately before every interactive diagram or comparison figure:
-   - Left column (`[data-what]`): **1 sentence max** stating what the reader is looking at (plain English, zero `<code>`).
-   - Right column (`[data-why]`): **1 sentence max** stating why it matters (plain English, zero `<code>`).
-4. **Diagram container** — clean `overflow-x: auto` wrapper sized so `1280×800` and `1440×900` viewports render with zero horizontal clipping (`viewBox` width `≤ 1080` single figure, `≤ 560` per side-by-side comparison pane).
-5. **Progressive disclosure drawer (`[data-disclosure-panel]`)** — concrete class names, every affected gateway/service, methods, and source anchors open on node click/Enter (`<script data-progressive-disclosure>`) and stay visible in `@media print` and no-JS.
-6. **Footer** — concise prev/next page navigation or source revision line, hairline top border.
+2. **Minimal header + mandatory `Purpose` block (`[data-purpose]`)** — `h1` (`Inter` `2.0rem`, weight `590`, `-0.022em` tracking) followed immediately below `<h1>` by `<section class="purpose-block" data-purpose>` containing an uppercase `Monaspace Neon` label `Purpose` and a `<p>` of **1–2 plain-English sentences max** with **zero `<code>` identifiers**. Strictly ban `"Executive summary"` captions and decorative top meta-eyebrows everywhere.
+3. **Scrollable "Steps Within Steps" progression (`[data-substep]`)** — instead of compressing baseline topology, failure modes, guardrails, and concrete classes into one crowded diagram at the top, build each walkthrough page vertically through **at least 3 (canonical 4) numbered `<section class="walkthrough-step" data-substep="1..4">` sections** connected by a Linear-style vertical step indicator:
+   - **Step 1 · Baseline Flow (`data-substep="1"`):** `[data-what]` (1 sentence) + `[data-why]` (1 sentence) + minimal 3-node SVG (`Client` → `API` → `Store`), strictly **ONE `<text>` label per node**.
+   - **Step 2 · Where It Breaks (`data-substep="2"`):** `[data-what]` + `[data-why]` + SVG adding **only** the broken path in git-diff RED (`−`), strictly **ONE `<text>` label per node**.
+   - **Step 3 · Shared Guardrail (`data-substep="3"`):** `[data-what]` + `[data-why]` + SVG adding the guardrail in git-diff GREEN (`+`), strictly **ONE `<text>` label per node**.
+   - **Step 4 · Concrete Components & Interactive Inspection (`data-substep="4"`):** `[data-what]` + `[data-why]` + SVG unpacking high-level targets into concrete constituent single-label nodes (`[data-disclose="<panel-id>"]` styled via border/pill affordance and an external hint bar — never a second `<text>` inside the node) wired to `[data-disclosure-panel]` drawers (`Monaspace Neon` `<code>` specifics) and collapsible `<details>` source anchors.
+4. **Strictly one `<text>` per node box** — never put captions, sublabels, or `'Inspect +'` lines inside a node box (`height="48"` or `52`, `rx="6"`). If a node seems to need a caption, break the diagram into progressive sub-steps instead.
+5. **Diagram container** — clean `overflow-x: auto` wrapper sized so `1280×800` and `1440×900` viewports render with zero horizontal clipping (`viewBox` width `≤ 1080` single figure, pinned `min-width` matching `viewBox` width).
+6. **Progressive disclosure drawer (`[data-disclosure-panel]`) & `<details>` source anchors** — concrete class names, every affected gateway/service, methods, and source anchors open on node click/Enter (`<script data-progressive-disclosure>`) and stay visible in `@media print` and no-JS.
+7. **Footer** — concise prev/next page navigation or source revision line, hairline top border.
 
 ## Summary Card Pattern
 
-Replaced bloated multi-bullet `.cards` grids and `"Executive summary"` banners with the **2-column What / Why framing pattern** (`[data-what]` + `[data-why]`) before the diagram and **click-to-disclose detail panels** (`[data-disclosure-panel]`) for engineering specifics:
+Replaced bloated multi-bullet `.cards` grids and `"Executive summary"` banners with a **`Purpose` block (`[data-purpose]`)** immediately below `<h1>`, the **2-column What / Why framing pattern** (`[data-what]` + `[data-why]`) before each progressive sub-step diagram, and **click-to-disclose detail panels** (`[data-disclosure-panel]`) + `<details>` source anchors for engineering specifics:
 
 ```html
+<section class="purpose-block" data-purpose aria-labelledby="purpose-heading">
+  <h2 id="purpose-heading" class="purpose-label">Purpose</h2>
+  <p>Prevent concurrent checkout tabs from charging an outdated cart total or locking buyers out on retry. Centralizing total verification in one shared boundary protects every payment gateway uniformly.</p>
+</section>
+
 <section class="framing-grid" data-framing aria-label="Diagram context">
   <div class="framing-col" data-what>
-    <h2 class="framing-label">What</h2>
+    <h3 class="framing-label">What</h3>
     <p>Two browser tabs share one active checkout cart while a buyer edits ticket quantities during payment.</p>
   </div>
   <div class="framing-col" data-why>
-    <h2 class="framing-label">Why</h2>
+    <h3 class="framing-label">Why</h3>
     <p>Without cross-tab synchronization and base-level total checks, one tab can block retries or charge an updated higher total silently.</p>
   </div>
 </section>
@@ -106,7 +114,8 @@ Replaced bloated multi-bullet `.cards` grids and `"Executive summary"` banners w
 
 Rules:
 
+- **Always start walkthroughs with `Purpose` (`[data-purpose]`)** right under `<h1>`: visible uppercase `Monaspace Neon` label `Purpose`, **1–2 plain-English sentences max**, and **zero `<code>` tags**.
 - **Never write `"Executive summary"`** anywhere in titles, headings, eyebrows, or card tags.
-- **2-sentence hard cap** on any page or section summary (`[data-summary]`), and **1-sentence hard cap** in `[data-what]` and `[data-why]`.
-- **Zero `<code>` symbol soup** in summaries or What/Why columns — keep concrete class names, method signatures, status codes, and gateway lists inside Layer 2 `[data-disclosure-panel]` drawers.
+- **1-sentence hard cap** in `[data-what]` and `[data-why]` with **zero `<code>` symbol soup** — keep concrete class names, method signatures, status codes, and gateway lists inside Layer 2 `[data-disclosure-panel]` drawers and `<details>` source anchors.
+- **Strictly one `<text>` element per SVG node box** — never put captions, sublabels, or `'Inspect +'` lines inside a node box. If a node seems to need a caption, break the diagram into progressive sub-steps instead.
 - `background: var(--color-card)`, `border: 1px solid var(--color-rule-solid)`, `border-radius: 6px`, **no `box-shadow`**.

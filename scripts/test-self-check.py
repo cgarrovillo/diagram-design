@@ -599,6 +599,63 @@ def main() -> int:
         "does not match any data-disclosure-panel",
     )
     check_fail(
+        "missing walkthrough purpose block",
+        walkthrough.replace(" data-purpose", "", 1),
+        "missing a required [data-purpose] section",
+    )
+    check_fail(
+        "code tag inside walkthrough purpose block",
+        walkthrough.replace(
+            "Centralizing amount verification",
+            "Centralizing <code>BaseTicketBasketPurchaseService</code> verification",
+            1,
+        ),
+        "[data-purpose] section 1 must use plain English with 0 <code> tags",
+    )
+    check_fail(
+        "fewer than 3 walkthrough substeps",
+        walkthrough.replace('data-substep="3"', "data-step-dropped", 1).replace(
+            'data-substep="4"', "data-step-dropped", 1
+        ),
+        "requires at least 3 [data-substep] sections; found 2",
+    )
+    check_fail(
+        "second caption text inside walkthrough node box",
+        walkthrough.replace(
+            ">Client</text>",
+            '>Client</text><text x="184" y="108" font-size="9" font-family="\'Inter\', sans-serif" text-anchor="middle">Browser tab</text>',
+            1,
+        ),
+        "strictly one <text> per node box is allowed",
+    )
+    check_fail(
+        "banned sublabel class inside walkthrough SVG",
+        walkthrough.replace(
+            ">Client</text>",
+            ' class="sublabel">Client</text>',
+            1,
+        ),
+        "class 'sublabel' is banned inside walkthrough SVGs",
+    )
+    check_source_pass(
+        "large container frame >=360x160 around multiple walkthrough nodes is exempted",
+        walkthrough.replace(
+            '<!-- Connectors drawn before single-label node boxes -->',
+            '<rect x="64" y="16" width="832" height="160" rx="8" fill="none" stroke="var(--color-rule-solid)" stroke-dasharray="6,4"/>\n'
+            '                  <!-- Connectors drawn before single-label node boxes -->',
+            1,
+        ),
+    )
+    check_source_pass(
+        "arrow-label mask <=22px height or stroke=none is exempted",
+        walkthrough.replace(
+            '<rect x="296" y="72" width="72" height="12" rx="2" fill="var(--color-paper)"/>',
+            '<rect x="296" y="64" width="72" height="20" rx="2" fill="var(--color-paper)" stroke="none"/>'
+            '<text x="332" y="73" font-size="8" font-family="\'Monaspace Neon\', monospace" text-anchor="middle">HTTPS</text>',
+            1,
+        ),
+    )
+    check_fail(
         "banned Instrument Serif font",
         static.replace("'Inter'", "'Instrument Serif'", 1),
         "banned font family 'Instrument Serif'",

@@ -123,8 +123,8 @@ Above 9 nodes or >1 failure scenario, split into a multi-page HTML suite (`index
 
 | Layer | Labels | Allowed | Strictly banned |
 |---|---|---|---|
-| **Layer 0 (Page summary & What/Why)** | Plain English | ≤2-sentence summary; 1-sentence **What** + 1-sentence **Why** | `"Executive summary"`, `<code>` tags, class/method/flag soup |
-| **Layer 1 (Diagram canvas = `Why`)** | Plain human names (`Shared Checkout Guardrails`, `All Payment Gateways Protected`) | Concise plain verbs (`verifies total`, `locks cart`), git-diff RED vs GREEN | Cryptic slop (`modifyBasket drop · no tab sync`, `400 loop`, `force=False leak`), `rx=2` category badges (`CLIENT STATE`, `GATEWAY BRANCH`), `BASE FIX` meta-arrows |
+| **Layer 0 (`Purpose` & What/Why)** | Plain English | `[data-purpose]` (1–2 sentences right under `<h1>`); 1-sentence **What** + 1-sentence **Why** per sub-step | `"Executive summary"`, `<code>` tags, class/method/flag soup |
+| **Layer 1 (Progressive sub-step canvases = `Why`)** | Single concise node names (`Client`, `Purchase Guardrail`, `StripePaymentGateway`) | Strictly ONE `<text>` per node box, concise plain arrow verbs (`verifies`, `locks`), git-diff RED vs GREEN across `[data-substep]` sections | Any node caption, sublabel, or `'Inspect +'` second line inside boxes, `rx=2` category badges (`CLIENT STATE`), `BASE FIX` meta-arrows |
 | **Layer 2 (Click-to-disclose panel = `What`)** | Exact engineering identifiers in `Monaspace Neon` | Every concrete class/gateway (`StripePaymentGateway`, `AuthorizeNetPaymentGateway`, `BeanstreamPaymentGateway`, `ShowpassPaymentGateway`), methods, endpoints, source lines | Hand-wavy omissions (`"various gateways"`) |
 
 ### Non-Latin labels

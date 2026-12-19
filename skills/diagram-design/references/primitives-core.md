@@ -4,7 +4,7 @@ Routed from SKILL.md §6. SKILL.md keeps the six connector rules as one line eac
 
 Type-specialized primitives (lifeline, activation bar, region) live in the relevant type reference linked in SKILL.md §3.
 
-Bind SVG fills and strokes to CSS custom properties (`var(--color-paper)`, `var(--color-card)`, `var(--color-ink)`, `var(--color-muted)`, `var(--color-removed-surface)`, `var(--color-removed-border)`, `var(--color-added-surface)`, `var(--color-added-border)`) so Light and Dark themes switch natively without hardcoded light-mode hex overrides. Resolve `{node-name}`, `{sublabel}`, `{eyebrow}`, `{arrow-label}`, `{title}`, and `{callout}` against [`style-guide.md`](style-guide.md) (`Inter Variable` / `Inter` for prose and node names; `Monaspace Neon` with `monospace` fallback for technical tokens).
+Bind SVG fills and strokes to CSS custom properties (`var(--color-paper)`, `var(--color-card)`, `var(--color-ink)`, `var(--color-muted)`, `var(--color-removed-surface)`, `var(--color-removed-border)`, `var(--color-added-surface)`, `var(--color-added-border)`) so Light and Dark themes switch natively without hardcoded light-mode hex overrides. Resolve `{node-name}`, `{eyebrow}`, `{arrow-label}`, `{title}`, and `{callout}` against [`style-guide.md`](style-guide.md) (`Inter Variable` / `Inter` for prose and node names; `Monaspace Neon` with `monospace` fallback for arrow labels and non-node technical tokens).
 
 ## Background
 
@@ -70,33 +70,28 @@ These six rules are **non-negotiable**. Run `python3 scripts/verify_geometry.py 
 5. **A connector must not pass behind a box that isn't its source or destination** — reroute around intervening boxes. Only when geometrically unavoidable: use `stroke-dasharray="4,3"`, place the label at the visible end, and land no marker on the intervening box.
 6. **A label mask must not overlap a node drawn after it.** Place the label on a segment running through open canvas clear of endpoint boxes. Verify with `python3 scripts/verify_geometry.py <file>`.
 
-## Node box — clean scannable pattern (zero category badges)
+## Node box — single-text scannable pattern (zero captions, sublabels, or category badges)
 
-Never add rectangular `rx=2` type-tag badges (`CLIENT STATE`, `GATEWAY BRANCH`, `STAGE 1 HAZARD`, `API`) inside node boxes, and never stuff cryptic shorthand (`modifyBasket drop · no tab sync`, `400 loop`) into sublabels. Sublabels are **optional** and allowed only when plain, self-explanatory, and load-bearing.
+**Strictly one `<text>` element per node box (`height="48"` or `52`, `rx="6"`).** Never put captions, sublabels, or `'Inspect +'` lines inside a node box. If a node seems to need a caption, break the diagram into progressive sub-steps instead. Never add rectangular `rx=2` type-tag badges (`CLIENT STATE`, `GATEWAY BRANCH`, `STAGE 1 HAZARD`, `API`) inside node boxes.
 
 ```svg
-<!-- Clean neutral node (opaque var(--color-card) fill masks connectors behind it) -->
-<rect x="X" y="Y" width="W" height="H" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
-<text x="CX" y="CY" fill="var(--color-ink)" font-size="13" font-weight="600"
+<!-- Clean neutral single-label node (opaque var(--color-card) fill masks connectors behind it) -->
+<rect x="X" y="Y" width="W" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
+<text x="CX" y="Y+28" fill="var(--color-ink)" font-size="13" font-weight="600"
       font-family="{node-name}" letter-spacing="-0.01em" text-anchor="middle">Plain Human Label</text>
-<!-- Optional sublabel: include ONLY when concrete and self-explanatory -->
-<text x="CX" y="CY+17" fill="var(--color-muted)" font-size="10"
-      font-family="{sublabel}" letter-spacing="0" text-anchor="middle">POST /checkout</text>
 ```
 
 ### Interactive progressive-disclosure node (`Why` on canvas → `What` on click)
 
-When a high-level node abstracts over concrete implementations (such as `All Payment Gateways Protected` covering four concrete gateway classes), keep the canvas label plain and wire `data-disclose` to a `[data-disclosure-panel]` drawer (`assets/template-walkthrough.html`):
+When a concrete or high-level node wires `data-disclose` to a `[data-disclosure-panel]` drawer (`assets/template-walkthrough.html`), keep **strictly ONE `<text>` element** inside the node box. Indicate clickability via CSS border/pill hover affordance and an external `.inspect-hint` bar outside the `<svg>` — **never** a second `<text>` (`"Inspect ... +"`) inside the node:
 
 ```svg
-<g class="node-interactive" data-disclose="panel-protected-gateways"
-   role="button" tabindex="0" aria-expanded="false" aria-controls="panel-protected-gateways">
-  <rect x="X" y="Y" width="W" height="H" rx="6"
+<g class="node-interactive" data-disclose="panel-stripe-gateway"
+   role="button" tabindex="0" aria-expanded="false" aria-controls="panel-stripe-gateway">
+  <rect x="X" y="Y" width="W" height="48" rx="6"
         fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-  <text x="CX" y="CY-4" fill="var(--color-ink)" font-size="13" font-weight="600"
-        font-family="{node-name}" letter-spacing="-0.01em" text-anchor="middle">All Payment Gateways Protected</text>
-  <text x="CX" y="CY+14" fill="var(--color-added)" font-size="11" font-weight="500"
-        font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="0" text-anchor="middle">Inspect all 4 gateways +</text>
+  <text x="CX" y="Y+28" fill="var(--color-ink)" font-size="12" font-weight="600"
+        font-family="{node-name}" letter-spacing="-0.01em" text-anchor="middle">StripePaymentGateway</text>
 </g>
 ```
 

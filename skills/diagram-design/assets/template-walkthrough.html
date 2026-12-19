@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Checkout Resilience Walkthrough · Multi-Tab Price Guardrail</title>
+  <title>Shared Checkout Guardrail · Progressive Walkthrough</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
@@ -28,7 +28,7 @@
       --color-accent-tint: rgba(75, 78, 196, 0.08);
       --color-link: #2457c5;
 
-      /* Git-diff semantic tokens (WCAG AA >= 4.5:1 text, >= 4.0:1 strokes) */
+      /* Git-diff semantic tokens (WCAG AA >= 4.5:1 text, >= 3.0:1 strokes) */
       --color-removed: #b42318;
       --color-removed-border: #d92d20;
       --color-removed-tint: rgba(217, 45, 32, 0.08);
@@ -107,7 +107,7 @@
     }
 
     .page-shell {
-      max-width: 82rem;
+      max-width: 78rem;
       margin: 0 auto;
       padding: clamp(1.25rem, 2.5vw, 2.25rem) clamp(1rem, 2.5vw, 2rem) 3rem;
     }
@@ -178,13 +178,9 @@
       letter-spacing: -0.01em;
     }
 
-    /* Layer 0: Minimal page header (max 2 sentences, zero <code>) */
-    .page-header {
-      margin-bottom: 1.25rem;
-    }
-
+    /* Layer 0: Page title + mandatory Purpose block immediately below <h1> */
     h1 {
-      margin: 0 0 0.5rem;
+      margin: 0 0 0.875rem;
       font-size: 2rem;
       font-weight: var(--font-weight-semibold);
       line-height: 1.125;
@@ -192,22 +188,148 @@
       color: var(--color-ink);
     }
 
-    .page-summary {
-      margin: 0;
-      max-width: 68ch;
-      color: var(--color-muted);
-      font-size: 1.0625rem;
-      line-height: 1.6;
-      letter-spacing: 0em;
+    .purpose-block {
+      margin: 0 0 2rem;
+      padding: 0.95rem 1.15rem;
+      background: var(--color-card);
+      border: 1px solid var(--color-rule-solid);
+      border-radius: 6px;
     }
 
-    /* Mandatory 2-column What / Why framing before interactive diagram */
+    .purpose-label {
+      margin: 0 0 0.35rem;
+      color: var(--color-muted);
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .purpose-block p {
+      margin: 0;
+      max-width: 72ch;
+      color: var(--color-ink);
+      font-size: 1rem;
+      line-height: 1.6;
+      letter-spacing: -0.011em;
+    }
+
+    /* Linear-style vertical scrollytelling progression ("steps within steps") */
+    .walkthrough-steps {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .walkthrough-step {
+      display: grid;
+      grid-template-columns: 2.25rem minmax(0, 1fr);
+      gap: 1.15rem;
+    }
+
+    .step-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 0.1rem;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.85rem;
+      height: 1.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--color-rule-solid);
+      background: var(--color-card);
+      color: var(--color-muted);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .walkthrough-step[data-active="true"] .step-badge {
+      border-color: var(--color-ink);
+      color: var(--color-ink);
+    }
+
+    .step-badge-removed {
+      background: var(--color-removed-surface);
+      border-color: var(--color-removed-border);
+      color: var(--color-removed);
+    }
+
+    .step-badge-added {
+      background: var(--color-added-surface);
+      border-color: var(--color-added-border);
+      color: var(--color-added);
+    }
+
+    .step-line {
+      width: 1px;
+      flex: 1;
+      min-height: 1.75rem;
+      margin: 0.45rem 0;
+      background: var(--color-rule-solid);
+    }
+
+    .walkthrough-step:last-child .step-line {
+      display: none;
+    }
+
+    .step-body {
+      min-width: 0;
+      padding-bottom: 2.5rem;
+    }
+
+    .walkthrough-step:last-child .step-body {
+      padding-bottom: 0.5rem;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.45rem 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .step-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--color-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .step-kicker-removed {
+      color: var(--color-removed);
+    }
+
+    .step-kicker-added {
+      color: var(--color-added);
+    }
+
+    .step-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: var(--font-weight-semibold);
+      line-height: 1.33;
+      letter-spacing: -0.012em;
+      color: var(--color-ink);
+    }
+
+    /* Mandatory 2-column What / Why framing before each sub-step diagram */
     .framing-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1rem;
-      margin: 0 0 1.25rem;
-      padding: 0.9rem 1.1rem;
+      margin: 0 0 0.875rem;
+      padding: 0.85rem 1.05rem;
       background: var(--color-card);
       border: 1px solid var(--color-rule-solid);
       border-radius: 6px;
@@ -231,116 +353,63 @@
       letter-spacing: -0.013em;
     }
 
-    /* Interactive comparison figure */
-    .walkthrough-figure {
-      margin: 0;
-    }
-
-    .comparison-toolbar {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      margin-bottom: 0.875rem;
-    }
-
-    .comparison-toolbar button {
-      padding: 0.35rem 0.75rem;
-      border-radius: 6px;
-      border: 1px solid var(--color-rule-solid);
-      background: var(--color-card);
-      color: var(--color-muted);
-      cursor: pointer;
-      font-family: var(--font-sans);
-      font-size: 0.8125rem;
-      font-weight: var(--font-weight-medium);
-      line-height: 1.5;
-      letter-spacing: -0.01em;
-    }
-
-    .comparison-toolbar button[aria-pressed="true"] {
-      background: var(--color-ink);
-      border-color: var(--color-ink);
-      color: var(--color-paper);
-    }
-
-    .toolbar-hint {
-      margin-left: auto;
-      color: var(--color-soft);
-      font-size: 0.75rem;
-      line-height: 1.4;
-    }
-
-    .comparison-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1.25rem;
-    }
-
-    .comparison-grid[data-comparison-view="problem"],
-    .comparison-grid[data-comparison-view="solution"] {
-      grid-template-columns: minmax(0, 46rem);
-    }
-
-    .diff-frame {
-      min-width: 0;
+    .diagram-card {
       background: var(--color-card);
       border: 1px solid var(--color-rule-solid);
       border-radius: 8px;
     }
 
-    .diff-frame-problem {
+    .diagram-card-removed {
       border-color: var(--color-removed-border);
     }
 
-    .diff-frame-solution {
+    .diagram-card-added {
       border-color: var(--color-added-border);
     }
 
-    .diff-frame-header {
+    /* External hint bar for clickable nodes (never put "Inspect +" inside SVG node boxes) */
+    .inspect-bar {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.65rem 0.9rem;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      padding: 0.55rem 0.9rem;
       border-bottom: 1px solid var(--color-rule-solid);
       border-radius: 7px 7px 0 0;
+      background: var(--color-paper-2);
+      color: var(--color-muted);
+      font-size: 0.75rem;
+      line-height: 1.4;
     }
 
-    .diff-frame-problem .diff-frame-header {
-      background: var(--color-removed-tint);
-      color: var(--color-removed);
-    }
-
-    .diff-frame-solution .diff-frame-header {
-      background: var(--color-added-tint);
+    .inspect-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--color-added-border);
+      background: var(--color-added-surface);
       color: var(--color-added);
-    }
-
-    .diff-sign {
       font-family: var(--font-mono);
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-
-    .diff-frame-header h3 {
-      margin: 0;
-      font-size: 0.9375rem;
-      font-weight: var(--font-weight-semibold);
-      line-height: 1.33;
-      letter-spacing: -0.012em;
-      color: inherit;
+      font-size: 0.6875rem;
+      font-weight: 500;
     }
 
     .diagram-container {
       width: 100%;
       overflow-x: auto;
+      border-radius: 7px;
+    }
+
+    .inspect-bar + .diagram-container {
       border-radius: 0 0 7px 7px;
     }
 
     svg {
       display: block;
       width: 100%;
-      min-width: 540px;
+      min-width: 960px;
       height: auto;
     }
 
@@ -348,25 +417,31 @@
       .node-interactive {
         cursor: pointer;
       }
+      .node-interactive rect {
+        stroke-width: 1.5;
+      }
       .node-interactive:hover rect {
+        stroke: var(--color-accent);
         stroke-width: 2;
       }
       .node-interactive[aria-expanded="true"] rect {
+        stroke: var(--color-accent);
         stroke-width: 2.25;
       }
       .node-interactive:focus {
         outline: none;
       }
       .node-interactive:focus-visible rect {
+        stroke: var(--color-link);
         stroke-width: 2.5;
         stroke-dasharray: 5 3;
       }
     }
 
-    /* Layer 2: Progressive Disclosure Drawer */
+    /* Layer 2: Progressive Disclosure Drawers + Collapsible Source Anchors */
     .disclosure-panel {
-      margin-top: 1rem;
-      padding: 1.1rem 1.25rem;
+      margin-top: 0.875rem;
+      padding: 1rem 1.15rem;
       background: var(--color-card);
       border: 1px solid var(--color-rule-solid);
       border-radius: 8px;
@@ -377,12 +452,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.45rem;
     }
 
     .disclosure-header h4 {
       margin: 0;
-      font-size: 1.0625rem;
+      font-size: 1rem;
       font-weight: var(--font-weight-semibold);
       line-height: 1.4;
       letter-spacing: -0.012em;
@@ -390,7 +465,7 @@
     }
 
     .disclosure-close {
-      padding: 0.3rem 0.65rem;
+      padding: 0.28rem 0.65rem;
       border-radius: 6px;
       border: 1px solid var(--color-rule-solid);
       background: var(--color-paper-2);
@@ -402,10 +477,10 @@
     }
 
     .disclosure-intro {
-      margin: 0 0 0.85rem;
+      margin: 0 0 0.75rem;
       color: var(--color-muted);
-      font-size: 0.9375rem;
-      line-height: 1.6;
+      font-size: 0.875rem;
+      line-height: 1.55;
       letter-spacing: -0.011em;
     }
 
@@ -417,14 +492,14 @@
     }
 
     .gateway-ledger > div {
-      padding: 0.75rem 0.85rem;
+      padding: 0.7rem 0.85rem;
       background: var(--color-paper);
       border: 1px solid var(--color-rule-solid);
       border-radius: 6px;
     }
 
     .gateway-ledger dt {
-      margin: 0 0 0.25rem;
+      margin: 0 0 0.2rem;
       color: var(--color-ink);
       font-weight: var(--font-weight-semibold);
     }
@@ -437,13 +512,37 @@
       letter-spacing: -0.013em;
     }
 
+    .source-anchors {
+      margin-top: 0.875rem;
+      padding: 0.75rem 1rem;
+      background: var(--color-card);
+      border: 1px solid var(--color-rule-solid);
+      border-radius: 6px;
+    }
+
+    .source-anchors summary {
+      cursor: pointer;
+      color: var(--color-ink);
+      font-size: 0.8125rem;
+      font-weight: var(--font-weight-medium);
+      letter-spacing: -0.01em;
+    }
+
+    .source-anchors ul {
+      margin: 0.65rem 0 0;
+      padding-left: 1.2rem;
+      color: var(--color-muted);
+      font-size: 0.8125rem;
+      line-height: 1.6;
+    }
+
     .page-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 0.75rem;
-      margin-top: 2rem;
+      margin-top: 1.5rem;
       padding-top: 1rem;
       border-top: 1px solid var(--color-rule-solid);
       color: var(--color-soft);
@@ -469,17 +568,11 @@
       border: 0;
     }
 
-    @media (max-width: 68rem) {
-      .comparison-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
-      .toolbar-hint {
-        margin-left: 0;
-        width: 100%;
-      }
-    }
-
     @media (max-width: 44rem) {
+      .walkthrough-step {
+        grid-template-columns: 1.85rem minmax(0, 1fr);
+        gap: 0.75rem;
+      }
       .framing-grid,
       .gateway-ledger {
         grid-template-columns: minmax(0, 1fr);
@@ -491,7 +584,7 @@
         color-scheme: light !important;
       }
       .theme-picker,
-      .comparison-toolbar,
+      .inspect-bar,
       .disclosure-close {
         display: none !important;
       }
@@ -501,11 +594,11 @@
       svg {
         min-width: 0;
       }
-      [data-diff-pane][hidden],
       [data-disclosure-panel][hidden] {
         display: block !important;
       }
-      .disclosure-panel {
+      .disclosure-panel,
+      .walkthrough-step {
         break-inside: avoid;
       }
     }
@@ -515,10 +608,9 @@
   <div class="page-shell">
     <header class="topbar">
       <nav class="suite-nav" aria-label="Walkthrough pages">
-        <a href="#overview" aria-current="page">1. Overview &amp; Gateway Coverage</a>
-        <a href="#price-drift">2. Multi-Tab Price Drift</a>
-        <a href="#cart-queue">3. Concurrent Cart Updates</a>
-        <a href="#hold-recovery">4. Seat Hold &amp; Reload Recovery</a>
+        <a href="#overview" aria-current="page">1. Multi-Tab Price Drift</a>
+        <a href="#cart-queue">2. Concurrent Cart Queueing</a>
+        <a href="#hold-recovery">3. Seat Hold &amp; Retry Recovery</a>
       </nav>
       <label class="theme-picker" for="page-theme">
         Theme
@@ -529,204 +621,395 @@
       </label>
     </header>
 
-    <main id="overview">
-      <header class="page-header">
-        <h1>Shared Checkout Guardrails Across Payment Gateways</h1>
-        <p class="page-summary" data-summary>Moving cart-version and total verification into the shared purchase base protects every payment gateway uniformly. Select any highlighted diagram box to inspect the concrete classes and gateway implementations.</p>
-      </header>
+    <main id="overview" data-walkthrough-root>
+      <h1>Shared Checkout Guardrails Across Payment Gateways</h1>
 
-      <section class="framing-grid" data-framing aria-label="Diagram context">
-        <div class="framing-col" data-what>
-          <h2 class="framing-label">What</h2>
-          <p>Side-by-side comparison of processor-specific checkout checks against shared base-layer cart and amount validation.</p>
-        </div>
-        <div class="framing-col" data-why>
-          <h2 class="framing-label">Why</h2>
-          <p>Enforcing cart consistency once in the shared base prevents silent price drift and retry lockouts across every active payment processor.</p>
-        </div>
+      <section class="purpose-block" data-purpose aria-labelledby="purpose-heading">
+        <h2 id="purpose-heading" class="purpose-label">Purpose</h2>
+        <p>Prevent concurrent checkout tabs from charging an outdated cart total or locking buyers out after a payment retry. Centralizing amount verification in one shared purchase layer protects every payment processor uniformly.</p>
       </section>
 
-      <figure class="walkthrough-figure" data-disclosure-group>
-        <div class="comparison-toolbar" data-pd-ui hidden role="toolbar" aria-label="Comparison view">
-          <button type="button" data-view-mode="split" aria-pressed="true">Side by side</button>
-          <button type="button" data-view-mode="problem" aria-pressed="false">Current problem</button>
-          <button type="button" data-view-mode="solution" aria-pressed="false">Proposed guardrail</button>
-          <span class="toolbar-hint">Click or press Enter on an interactive node to disclose concrete gateways and services.</span>
-        </div>
-
-        <div class="comparison-grid" data-comparison-view="split">
-          <!-- Left frame: Git-diff RED (Current problem) -->
-          <section class="diff-frame diff-frame-problem" data-diff-pane="problem" aria-labelledby="problem-pane-heading">
-            <header class="diff-frame-header">
-              <span class="diff-sign" aria-hidden="true">&minus;</span>
-              <h3 id="problem-pane-heading">Current problem</h3>
+      <div class="walkthrough-steps">
+        <!-- Step 1: Baseline Flow -->
+        <section class="walkthrough-step" data-substep="1" aria-labelledby="substep-1-heading">
+          <div class="step-rail" aria-hidden="true">
+            <span class="step-badge">01</span>
+            <span class="step-line"></span>
+          </div>
+          <div class="step-body">
+            <header class="step-header">
+              <span class="step-kicker">Step 1 of 4</span>
+              <h2 id="substep-1-heading">Baseline Flow</h2>
             </header>
-            <div class="diagram-container">
-              <svg viewBox="0 0 540 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-problem-title template-walkthrough-problem-desc">
-                <title id="template-walkthrough-problem-title">Current unguarded checkout path</title>
-                <desc id="template-walkthrough-problem-desc">Concurrent browser tabs submit stale cart state into isolated gateway handlers, allowing silent total mismatches.</desc>
-                <defs>
-                  <marker id="prob-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                    <polygon points="0 0, 8 3, 0 6" fill="var(--color-muted)"/>
-                  </marker>
-                  <marker id="prob-arrow-removed" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                    <polygon points="0 0, 8 3, 0 6" fill="var(--color-removed-border)"/>
-                  </marker>
-                </defs>
 
-                <rect width="100%" height="100%" fill="var(--color-paper)"/>
-
-                <!-- Connectors drawn before boxes -->
-                <line x1="140" y1="96" x2="140" y2="156" stroke="var(--color-muted)" stroke-width="1.2" marker-end="url(#prob-arrow)"/>
-                <rect x="150" y="118" width="76" height="12" rx="2" fill="var(--color-paper)"/>
-                <text x="188" y="127" fill="var(--color-soft)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">edits cart</text>
-
-                <line x1="244" y1="188" x2="324" y2="188" stroke="var(--color-removed-border)" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#prob-arrow-removed)"/>
-                <rect x="252" y="168" width="64" height="12" rx="2" fill="var(--color-paper)"/>
-                <text x="284" y="177" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">unchecked</text>
-
-                <!-- Node 1 -->
-                <rect x="36" y="40" width="208" height="56" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
-                <text x="140" y="65" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Two Open Checkout Tabs</text>
-                <text x="140" y="82" fill="var(--color-muted)" font-size="10" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="0" text-anchor="middle">No cross-tab state sync</text>
-
-                <!-- Node 2 (Interactive disclosure trigger) -->
-                <g class="node-interactive" data-disclose="panel-problem-gaps" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-problem-gaps">
-                  <rect x="36" y="156" width="208" height="64" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
-                  <text x="140" y="184" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Isolated Gateway Checks</text>
-                  <text x="140" y="203" fill="var(--color-removed)" font-size="10" font-weight="500" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="0" text-anchor="middle">Inspect processor gaps +</text>
-                </g>
-
-                <!-- Node 3 -->
-                <rect x="324" y="156" width="180" height="64" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
-                <text x="414" y="184" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Silent Price Mismatch</text>
-                <text x="414" y="203" fill="var(--color-muted)" font-size="10" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="0" text-anchor="middle">Wrong total captured</text>
-              </svg>
+            <div class="framing-grid" data-framing>
+              <div class="framing-col" data-what>
+                <h3 class="framing-label">What</h3>
+                <p>A buyer submits an active cart from the client to the API, which records the purchase against the store.</p>
+              </div>
+              <div class="framing-col" data-why>
+                <h3 class="framing-label">Why</h3>
+                <p>Tracing the normal three-node checkout path establishes where cart totals must match before any charge executes.</p>
+              </div>
             </div>
-          </section>
 
-          <!-- Right frame: Git-diff GREEN (Proposed guardrail) -->
-          <section class="diff-frame diff-frame-solution" data-diff-pane="solution" aria-labelledby="solution-pane-heading">
-            <header class="diff-frame-header">
-              <span class="diff-sign" aria-hidden="true">+</span>
-              <h3 id="solution-pane-heading">Proposed guardrail</h3>
+            <div class="diagram-card">
+              <div class="diagram-container">
+                <svg viewBox="0 0 960 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step1-title template-walkthrough-step1-desc">
+                  <title id="template-walkthrough-step1-title">Baseline three-node checkout flow</title>
+                  <desc id="template-walkthrough-step1-desc">Client submits a checkout request to the API, which persists the order in the Store.</desc>
+                  <defs>
+                    <marker id="s1-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                      <polygon points="0 0, 8 3, 0 6" fill="var(--color-muted)"/>
+                    </marker>
+                  </defs>
+
+                  <rect width="100%" height="100%" fill="var(--color-paper)"/>
+
+                  <!-- Connectors drawn before single-label node boxes -->
+                  <line x1="272" y1="92" x2="392" y2="92" stroke="var(--color-muted)" stroke-width="1.2" marker-end="url(#s1-arrow)"/>
+                  <rect x="296" y="72" width="72" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="332" y="81" fill="var(--color-soft)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">submits</text>
+
+                  <line x1="568" y1="92" x2="688" y2="92" stroke="var(--color-muted)" stroke-width="1.2" marker-end="url(#s1-arrow)"/>
+                  <rect x="592" y="72" width="72" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="628" y="81" fill="var(--color-soft)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">persists</text>
+
+                  <!-- Single-text nodes (strictly ONE <text> per node box) -->
+                  <rect x="96" y="68" width="176" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
+                  <text x="184" y="96" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Client</text>
+
+                  <rect x="392" y="68" width="176" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
+                  <text x="480" y="96" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">API</text>
+
+                  <rect x="688" y="68" width="176" height="48" rx="6" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1"/>
+                  <text x="776" y="96" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Store</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: Where It Breaks (git-diff RED) -->
+        <section class="walkthrough-step" data-substep="2" aria-labelledby="substep-2-heading">
+          <div class="step-rail" aria-hidden="true">
+            <span class="step-badge step-badge-removed">02</span>
+            <span class="step-line"></span>
+          </div>
+          <div class="step-body">
+            <header class="step-header">
+              <span class="step-kicker step-kicker-removed">&minus; Step 2 of 4</span>
+              <h2 id="substep-2-heading">Where It Breaks</h2>
             </header>
-            <div class="diagram-container">
-              <svg viewBox="0 0 540 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-solution-title template-walkthrough-solution-desc">
-                <title id="template-walkthrough-solution-title">Proposed shared base guardrail</title>
-                <desc id="template-walkthrough-solution-desc">Synchronized cart queue and shared base purchase service verify expected totals before every payment gateway.</desc>
-                <defs>
-                  <marker id="sol-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                    <polygon points="0 0, 8 3, 0 6" fill="var(--color-muted)"/>
-                  </marker>
-                  <marker id="sol-arrow-added" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                    <polygon points="0 0, 8 3, 0 6" fill="var(--color-added-border)"/>
-                  </marker>
-                </defs>
 
-                <rect width="100%" height="100%" fill="var(--color-paper)"/>
-
-                <!-- Connectors drawn before boxes -->
-                <line x1="140" y1="96" x2="140" y2="156" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#sol-arrow-added)"/>
-                <rect x="150" y="118" width="76" height="12" rx="2" fill="var(--color-paper)"/>
-                <text x="188" y="127" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">serializes</text>
-
-                <line x1="244" y1="188" x2="324" y2="188" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#sol-arrow-added)"/>
-                <rect x="252" y="168" width="64" height="12" rx="2" fill="var(--color-paper)"/>
-                <text x="284" y="177" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">verified</text>
-
-                <!-- Node 1 -->
-                <rect x="36" y="40" width="208" height="56" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
-                <text x="140" y="65" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Synchronized Cart Queue</text>
-                <text x="140" y="82" fill="var(--color-muted)" font-size="10" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="0" text-anchor="middle">Ordered tab updates</text>
-
-                <!-- Node 2 (Interactive disclosure trigger) -->
-                <g class="node-interactive" data-disclose="panel-base-guardrail" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-base-guardrail">
-                  <rect x="36" y="156" width="208" height="64" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                  <text x="140" y="184" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Shared Purchase Guardrail</text>
-                  <text x="140" y="203" fill="var(--color-added)" font-size="10" font-weight="500" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="0" text-anchor="middle">Inspect base services +</text>
-                </g>
-
-                <!-- Node 3 (Interactive disclosure trigger) -->
-                <g class="node-interactive" data-disclose="panel-all-gateways" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-gateways">
-                  <rect x="324" y="156" width="180" height="64" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                  <text x="414" y="184" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">All Gateways Protected</text>
-                  <text x="414" y="203" fill="var(--color-added)" font-size="10" font-weight="500" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="0" text-anchor="middle">Inspect all 4 gateways +</text>
-                </g>
-              </svg>
+            <div class="framing-grid" data-framing>
+              <div class="framing-col" data-what>
+                <h3 class="framing-label">What</h3>
+                <p>A second open tab edits ticket quantities while the first tab submits payment against a stale displayed amount.</p>
+              </div>
+              <div class="framing-col" data-why>
+                <h3 class="framing-label">Why</h3>
+                <p>Without comparing the buyer-reviewed amount against the authoritative store total, the API captures a silent price mismatch.</p>
+              </div>
             </div>
-          </section>
-        </div>
 
-        <p class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-disclosure-status></p>
+            <div class="diagram-card diagram-card-removed">
+              <div class="diagram-container">
+                <svg viewBox="0 0 960 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step2-title template-walkthrough-step2-desc">
+                  <title id="template-walkthrough-step2-title">Concurrent tab mutation causing silent overcharge</title>
+                  <desc id="template-walkthrough-step2-desc">A Second Tab edits the cart while Client submits a stale total to API, producing a Silent Overcharge.</desc>
+                  <defs>
+                    <marker id="s2-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                      <polygon points="0 0, 8 3, 0 6" fill="var(--color-muted)"/>
+                    </marker>
+                    <marker id="s2-arrow-removed" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                      <polygon points="0 0, 8 3, 0 6" fill="var(--color-removed-border)"/>
+                    </marker>
+                  </defs>
 
-        <!-- Layer 2 Progressive Disclosure Panels (visible without JS or in print; collapsed on interactive boot) -->
-        <section id="panel-problem-gaps" class="disclosure-panel" data-disclosure-panel aria-label="Isolated Gateway Checks details">
-          <header class="disclosure-header">
-            <h4>Why processor-only checks leave checkout gaps</h4>
-            <button type="button" class="disclosure-close" data-disclosure-close aria-label="Close details">Close</button>
-          </header>
-          <p class="disclosure-intro">When amount validation or retry recovery lives inside one processor branch instead of the shared purchase pipeline, sibling gateways diverge:</p>
-          <dl class="gateway-ledger">
-            <div>
-              <dt><code>StripePaymentGateway</code></dt>
-              <dd>Checks confirmed intent status locally while sibling gateways lack identical pre-capture amount fencing.</dd>
+                  <rect width="100%" height="100%" fill="var(--color-paper)"/>
+
+                  <!-- Baseline + broken-path connectors -->
+                  <line x1="272" y1="80" x2="392" y2="80" stroke="var(--color-removed-border)" stroke-width="1.2" marker-end="url(#s2-arrow-removed)"/>
+                  <rect x="288" y="60" width="88" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="332" y="69" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">- stale total</text>
+
+                  <line x1="568" y1="80" x2="688" y2="80" stroke="var(--color-muted)" stroke-width="1.2" marker-end="url(#s2-arrow)"/>
+                  <rect x="592" y="60" width="72" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="628" y="69" fill="var(--color-soft)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">reads cart</text>
+
+                  <path d="M 272 192 H 444 A 8 8 0 0 0 452 184 V 104" fill="none" stroke="var(--color-removed-border)" stroke-width="1.2" marker-end="url(#s2-arrow-removed)"/>
+                  <rect x="308" y="172" width="104" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="360" y="181" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">- mutates cart</text>
+
+                  <path d="M 508 104 V 184 A 8 8 0 0 0 516 192 H 688" fill="none" stroke="var(--color-removed-border)" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#s2-arrow-removed)"/>
+                  <rect x="548" y="172" width="104" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="600" y="181" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">- unverified</text>
+
+                  <!-- Single-text nodes -->
+                  <rect x="96" y="56" width="176" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
+                  <text x="184" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Client</text>
+
+                  <rect x="392" y="56" width="176" height="48" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
+                  <text x="480" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">API</text>
+
+                  <rect x="688" y="56" width="176" height="48" rx="6" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1"/>
+                  <text x="776" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Store</text>
+
+                  <rect x="96" y="168" width="176" height="48" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
+                  <text x="184" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Second Tab</text>
+
+                  <rect x="688" y="168" width="176" height="48" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
+                  <text x="776" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Silent Overcharge</text>
+                </svg>
+              </div>
             </div>
-            <div>
-              <dt><code>AuthorizeNetPaymentGateway</code> &amp; <code>BeanstreamPaymentGateway</code></dt>
-              <dd>Execute synchronous token capture against current server basket totals without verifying the tab's displayed total.</dd>
-            </div>
-          </dl>
+          </div>
         </section>
 
-        <section id="panel-base-guardrail" class="disclosure-panel" data-disclosure-panel aria-label="Shared Purchase Guardrail details">
-          <header class="disclosure-header">
-            <h4>Shared client and server base services</h4>
-            <button type="button" class="disclosure-close" data-disclosure-close aria-label="Close details">Close</button>
-          </header>
-          <p class="disclosure-intro">Four shared runtime and backend entrypoints serialize mutations and reject stale totals before capture:</p>
-          <dl class="gateway-ledger">
-            <div>
-              <dt><code>BasketRequestQueue</code> &amp; <code>PaymentManager</code></dt>
-              <dd>Serialize cart edits across tabs and attach expected minor-unit totals to every checkout submission.</dd>
+        <!-- Step 3: Shared Guardrail (git-diff GREEN) -->
+        <section class="walkthrough-step" data-substep="3" aria-labelledby="substep-3-heading">
+          <div class="step-rail" aria-hidden="true">
+            <span class="step-badge step-badge-added">03</span>
+            <span class="step-line"></span>
+          </div>
+          <div class="step-body">
+            <header class="step-header">
+              <span class="step-kicker step-kicker-added">+ Step 3 of 4</span>
+              <h2 id="substep-3-heading">Shared Guardrail</h2>
+            </header>
+
+            <div class="framing-grid" data-framing>
+              <div class="framing-col" data-what>
+                <h3 class="framing-label">What</h3>
+                <p>A client cart queue serializes tab edits while a shared purchase guardrail locks and verifies the expected total.</p>
+              </div>
+              <div class="framing-col" data-why>
+                <h3 class="framing-label">Why</h3>
+                <p>Rejecting mismatched totals before payment execution stops stale captures and prompts the buyer to confirm updated pricing.</p>
+              </div>
             </div>
-            <div>
-              <dt><code>BaseTicketBasketPurchaseService</code> &amp; <code>ResetTicketBasketCheckoutService</code></dt>
-              <dd>Acquire the basket lock, compare expected vs. authoritative totals, and preserve active holds on recoverable retries.</dd>
+
+            <div class="diagram-card diagram-card-added">
+              <div class="diagram-container">
+                <svg viewBox="0 0 960 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step3-title template-walkthrough-step3-desc">
+                  <title id="template-walkthrough-step3-title">Shared cart queue and purchase guardrail</title>
+                  <desc id="template-walkthrough-step3-desc">Client and Second Tab serialize edits through Cart Queue before Purchase Guardrail locks and verifies totals in Store.</desc>
+                  <defs>
+                    <marker id="s3-arrow-added" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                      <polygon points="0 0, 8 3, 0 6" fill="var(--color-added-border)"/>
+                    </marker>
+                  </defs>
+
+                  <rect width="100%" height="100%" fill="var(--color-paper)"/>
+
+                  <!-- Guardrail connectors -->
+                  <path d="M 216 80 H 384 A 8 8 0 0 1 392 88 V 112" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s3-arrow-added)"/>
+                  <rect x="252" y="60" width="96" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="300" y="69" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ queues</text>
+
+                  <path d="M 216 192 H 384 A 8 8 0 0 0 392 184 V 160" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s3-arrow-added)"/>
+                  <rect x="252" y="200" width="96" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="300" y="209" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ serializes</text>
+
+                  <line x1="472" y1="136" x2="568" y2="136" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s3-arrow-added)"/>
+                  <rect x="484" y="116" width="72" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="520" y="125" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ expected</text>
+
+                  <line x1="752" y1="136" x2="816" y2="136" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s3-arrow-added)"/>
+                  <rect x="756" y="116" width="56" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="784" y="125" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ locks</text>
+
+                  <!-- Single-text nodes -->
+                  <rect x="64" y="56" width="152" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
+                  <text x="140" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Client</text>
+
+                  <rect x="64" y="168" width="152" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
+                  <text x="140" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Second Tab</text>
+
+                  <rect x="312" y="112" width="160" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
+                  <text x="392" y="140" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Cart Queue</text>
+
+                  <rect x="568" y="112" width="184" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
+                  <text x="660" y="140" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Purchase Guardrail</text>
+
+                  <rect x="816" y="112" width="112" height="48" rx="6" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1"/>
+                  <text x="872" y="140" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Store</text>
+                </svg>
+              </div>
             </div>
-          </dl>
+          </div>
         </section>
 
-        <section id="panel-all-gateways" class="disclosure-panel" data-disclosure-panel aria-label="All Gateways Protected details">
-          <header class="disclosure-header">
-            <h4>Concrete gateways protected by the shared base</h4>
-            <button type="button" class="disclosure-close" data-disclosure-close aria-label="Close details">Close</button>
-          </header>
-          <p class="disclosure-intro">Every concrete <code>PaymentGateway</code> implementation inherits the same pre-capture total and state fence:</p>
-          <dl class="gateway-ledger">
-            <div>
-              <dt><code>StripePaymentGateway</code></dt>
-              <dd>Verifies minor-unit cart total consistency before confirming card or Express Checkout intents.</dd>
+        <!-- Step 4: Concrete Components & Interactive Inspection -->
+        <section class="walkthrough-step" data-substep="4" aria-labelledby="substep-4-heading">
+          <div class="step-rail" aria-hidden="true">
+            <span class="step-badge">04</span>
+            <span class="step-line"></span>
+          </div>
+          <div class="step-body" data-disclosure-group>
+            <header class="step-header">
+              <span class="step-kicker">Step 4 of 4</span>
+              <h2 id="substep-4-heading">Concrete Components &amp; Interactive Inspection</h2>
+            </header>
+
+            <div class="framing-grid" data-framing>
+              <div class="framing-col" data-what>
+                <h3 class="framing-label">What</h3>
+                <p>The shared guardrail unpacks into concrete client queue coordinators, the base purchase service, and all four payment gateways.</p>
+              </div>
+              <div class="framing-col" data-why>
+                <h3 class="framing-label">Why</h3>
+                <p>Placing verification in the shared base guarantees every payment processor inherits identical pre-capture protection without duplicate logic.</p>
+              </div>
             </div>
-            <div>
-              <dt><code>AuthorizeNetPaymentGateway</code></dt>
-              <dd>Blocks stale-cart opaque token charges and returns a structured refresh prompt instead of overcharging.</dd>
+
+            <div class="diagram-card">
+              <div class="inspect-bar" data-pd-ui hidden>
+                <span>Click or press Enter on any bordered component node to inspect its concrete methods and contract.</span>
+                <span class="inspect-pill">Interactive nodes</span>
+              </div>
+              <div class="diagram-container">
+                <svg viewBox="0 0 960 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step4-title template-walkthrough-step4-desc">
+                  <title id="template-walkthrough-step4-title">Concrete checkout services and payment gateways</title>
+                  <desc id="template-walkthrough-step4-desc">BasketRequestQueue and PaymentManager feed BaseTicketBasketPurchaseService ahead of Stripe, AuthorizeNet, Beanstream, and Showpass gateways.</desc>
+                  <defs>
+                    <marker id="s4-arrow-added" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                      <polygon points="0 0, 8 3, 0 6" fill="var(--color-added-border)"/>
+                    </marker>
+                  </defs>
+
+                  <rect width="100%" height="100%" fill="var(--color-paper)"/>
+
+                  <!-- Orthogonal fanned connectors drawn before boxes -->
+                  <path d="M 256 104 H 292 A 8 8 0 0 1 300 112 V 140 A 8 8 0 0 0 308 148 H 344" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4-arrow-added)"/>
+                  <path d="M 256 216 H 292 A 8 8 0 0 0 300 208 V 180 A 8 8 0 0 1 308 172 H 344" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4-arrow-added)"/>
+
+                  <path d="M 600 140 H 636 A 8 8 0 0 0 644 132 V 60 A 8 8 0 0 1 652 52 H 700" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4-arrow-added)"/>
+                  <path d="M 600 152 H 652 A 8 8 0 0 0 660 144 V 128 A 8 8 0 0 1 668 120 H 700" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4-arrow-added)"/>
+                  <path d="M 600 168 H 652 A 8 8 0 0 1 660 176 V 192 A 8 8 0 0 0 668 200 H 700" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4-arrow-added)"/>
+                  <path d="M 600 180 H 636 A 8 8 0 0 1 644 188 V 260 A 8 8 0 0 0 652 268 H 700" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4-arrow-added)"/>
+
+                  <!-- Clickable single-label nodes (strictly ONE <text> per node box; zero inner captions) -->
+                  <g class="node-interactive" data-disclose="panel-client-coordinators" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-client-coordinators">
+                    <rect x="48" y="80" width="208" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1.2"/>
+                    <text x="152" y="108" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">BasketRequestQueue</text>
+                  </g>
+
+                  <g class="node-interactive" data-disclose="panel-client-coordinators" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-client-coordinators">
+                    <rect x="48" y="192" width="208" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1.2"/>
+                    <text x="152" y="220" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">PaymentManager</text>
+                  </g>
+
+                  <g class="node-interactive" data-disclose="panel-purchase-base" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-purchase-base">
+                    <rect x="344" y="128" width="256" height="64" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
+                    <text x="472" y="164" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">BaseTicketBasketPurchaseService</text>
+                  </g>
+
+                  <g class="node-interactive" data-disclose="panel-all-gateways" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-gateways">
+                    <rect x="700" y="28" width="220" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
+                    <text x="810" y="56" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">StripePaymentGateway</text>
+                  </g>
+
+                  <g class="node-interactive" data-disclose="panel-all-gateways" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-gateways">
+                    <rect x="700" y="96" width="220" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
+                    <text x="810" y="124" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">AuthorizeNetPaymentGateway</text>
+                  </g>
+
+                  <g class="node-interactive" data-disclose="panel-all-gateways" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-gateways">
+                    <rect x="700" y="176" width="220" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
+                    <text x="810" y="204" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">BeanstreamPaymentGateway</text>
+                  </g>
+
+                  <g class="node-interactive" data-disclose="panel-all-gateways" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-gateways">
+                    <rect x="700" y="244" width="220" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
+                    <text x="810" y="272" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">ShowpassPaymentGateway</text>
+                  </g>
+                </svg>
+              </div>
             </div>
-            <div>
-              <dt><code>BeanstreamPaymentGateway</code></dt>
-              <dd>Enforces identical basket lock and expected-amount checks prior to Interac and card settlement.</dd>
-            </div>
-            <div>
-              <dt><code>ShowpassPaymentGateway</code></dt>
-              <dd>Applies the same cart-version fence to credit, voucher, and complimentary order completions.</dd>
-            </div>
-          </dl>
+
+            <p class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-disclosure-status></p>
+
+            <!-- Layer 2 Progressive Disclosure Drawers (visible without JS or in print; collapsed on interactive boot) -->
+            <section id="panel-client-coordinators" class="disclosure-panel" data-disclosure-panel aria-label="Client coordinator details">
+              <header class="disclosure-header">
+                <h4>Client queue and checkout coordination</h4>
+                <button type="button" class="disclosure-close" data-disclosure-close aria-label="Close details">Close</button>
+              </header>
+              <p class="disclosure-intro">Client-side coordinators serialize cart edits and bind expected totals to every payment submission:</p>
+              <dl class="gateway-ledger">
+                <div>
+                  <dt><code>BasketRequestQueue</code></dt>
+                  <dd>Queues concurrent basket mutations in FIFO order and broadcasts refreshed cart versions across open browser tabs.</dd>
+                </div>
+                <div>
+                  <dt><code>PaymentManager</code></dt>
+                  <dd>Awaits pending basket queue operations and attaches minor-unit <code>expected_amount</code> before invoking processor capture.</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section id="panel-purchase-base" class="disclosure-panel" data-disclosure-panel aria-label="Shared purchase base details">
+              <header class="disclosure-header">
+                <h4>Shared server purchase boundary</h4>
+                <button type="button" class="disclosure-close" data-disclosure-close aria-label="Close details">Close</button>
+              </header>
+              <p class="disclosure-intro">Backend purchase services enforce lock acquisition and amount verification before delegating to any gateway:</p>
+              <dl class="gateway-ledger">
+                <div>
+                  <dt><code>BaseTicketBasketPurchaseService</code></dt>
+                  <dd>Acquires the authoritative basket lock and compares client <code>expected_amount</code> against server totals prior to capture.</dd>
+                </div>
+                <div>
+                  <dt><code>ResetTicketBasketCheckoutService</code></dt>
+                  <dd>Restores recoverable checkout state on price-mismatch or processor retry without dropping active ticket holds.</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section id="panel-all-gateways" class="disclosure-panel" data-disclosure-panel aria-label="Protected payment gateways details">
+              <header class="disclosure-header">
+                <h4>Concrete gateways protected by the shared base</h4>
+                <button type="button" class="disclosure-close" data-disclosure-close aria-label="Close details">Close</button>
+              </header>
+              <p class="disclosure-intro">Every concrete <code>PaymentGateway</code> implementation inherits the same pre-capture total and state fence:</p>
+              <dl class="gateway-ledger">
+                <div>
+                  <dt><code>StripePaymentGateway</code></dt>
+                  <dd>Verifies minor-unit cart total consistency before confirming card or Express Checkout payment intents.</dd>
+                </div>
+                <div>
+                  <dt><code>AuthorizeNetPaymentGateway</code></dt>
+                  <dd>Blocks stale-cart opaque token charges and returns a structured refresh response instead of overcharging.</dd>
+                </div>
+                <div>
+                  <dt><code>BeanstreamPaymentGateway</code></dt>
+                  <dd>Enforces identical basket lock and expected-amount checks prior to Interac and card settlement.</dd>
+                </div>
+                <div>
+                  <dt><code>ShowpassPaymentGateway</code></dt>
+                  <dd>Applies the same cart-version fence to credit, voucher, and complimentary order completions.</dd>
+                </div>
+              </dl>
+            </section>
+
+            <details class="source-anchors">
+              <summary>Source anchors &amp; verification targets</summary>
+              <ul>
+                <li><code>web-app/src/checkout/basket-request-queue.ts</code> — FIFO mutation serialization and cross-tab broadcast synchronization.</li>
+                <li><code>web-app/src/checkout/payment-manager.ts</code> — pre-submit queue drain and <code>expected_amount</code> payload binding.</li>
+                <li><code>backend/purchases/services/base_ticket_basket_purchase.py</code> — shared basket lock and authoritative minor-unit amount comparison.</li>
+                <li><code>backend/payments/gateways/</code> — concrete <code>StripePaymentGateway</code>, <code>AuthorizeNetPaymentGateway</code>, <code>BeanstreamPaymentGateway</code>, and <code>ShowpassPaymentGateway</code> adapters.</li>
+              </ul>
+            </details>
+          </div>
         </section>
-      </figure>
+      </div>
 
       <footer class="page-footer">
-        <span>Page 1 of 4 · Overview &amp; Gateway Coverage</span>
-        <a href="#price-drift">Next: 2. Multi-Tab Price Drift &rarr;</a>
+        <span>Page 1 of 3 · Multi-Tab Price Drift</span>
+        <a href="#cart-queue">Next: 2. Concurrent Cart Queueing &rarr;</a>
       </footer>
     </main>
   </div>
@@ -755,6 +1038,21 @@
 
       document.querySelectorAll('[data-pd-ui]').forEach((el) => { el.hidden = false; });
 
+      const substeps = Array.from(document.querySelectorAll('[data-substep]'));
+      if (substeps.length > 0 && 'IntersectionObserver' in window) {
+        substeps[0].setAttribute('data-active', 'true');
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.setAttribute('data-active', 'true');
+            } else {
+              entry.target.removeAttribute('data-active');
+            }
+          });
+        }, { rootMargin: '-15% 0px -45% 0px', threshold: 0.1 });
+        substeps.forEach((step) => observer.observe(step));
+      }
+
       const panels = Array.from(document.querySelectorAll('[data-disclosure-panel]'));
       const triggers = Array.from(document.querySelectorAll('[data-disclose]'));
 
@@ -766,6 +1064,13 @@
         if (status) status.textContent = message;
       }
 
+      function syncTriggerState(scope, activeId) {
+        scope.querySelectorAll('[data-disclose]').forEach((t) => {
+          const matches = Boolean(activeId) && t.getAttribute('data-disclose') === activeId;
+          t.setAttribute('aria-expanded', String(matches));
+        });
+      }
+
       function togglePanel(trigger) {
         const targetId = trigger.getAttribute('data-disclose');
         const panel = targetId ? document.getElementById(targetId) : null;
@@ -774,14 +1079,14 @@
         const scope = trigger.closest('[data-disclosure-group]') || document;
 
         scope.querySelectorAll('[data-disclosure-panel]').forEach((p) => { p.hidden = true; });
-        scope.querySelectorAll('[data-disclose]').forEach((t) => { t.setAttribute('aria-expanded', 'false'); });
 
         if (willOpen) {
           panel.hidden = false;
-          trigger.setAttribute('aria-expanded', 'true');
+          syncTriggerState(scope, targetId);
           const heading = panel.querySelector('h3, h4')?.textContent?.trim() || targetId;
           announce(scope, `Expanded details: ${heading}`);
         } else {
+          syncTriggerState(scope, null);
           announce(scope, 'Collapsed details');
         }
       }
@@ -802,11 +1107,9 @@
           if (!panel) return;
           panel.hidden = true;
           const scope = panel.closest('[data-disclosure-group]') || document;
+          syncTriggerState(scope, null);
           const opener = scope.querySelector(`[data-disclose="${panel.id}"]`) || document.querySelector(`[data-disclose="${panel.id}"]`);
-          if (opener) {
-            opener.setAttribute('aria-expanded', 'false');
-            opener.focus();
-          }
+          if (opener) opener.focus();
           announce(scope, 'Collapsed details');
         });
       });
@@ -817,11 +1120,9 @@
           if (!panel.hidden) {
             panel.hidden = true;
             const scope = panel.closest('[data-disclosure-group]') || document;
+            syncTriggerState(scope, null);
             const opener = scope.querySelector(`[data-disclose="${panel.id}"]`) || document.querySelector(`[data-disclose="${panel.id}"]`);
-            if (opener) {
-              opener.setAttribute('aria-expanded', 'false');
-              opener.focus();
-            }
+            if (opener) opener.focus();
             announce(scope, 'Collapsed details');
           }
         });

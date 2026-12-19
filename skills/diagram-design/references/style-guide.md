@@ -22,7 +22,7 @@ Every token is referred to by **semantic role**, not by its hex value. Type refe
 | `ink` | Primary text, primary node stroke | `#1f2328` | `#f7f8f8` |
 | `ink-strong` | High-contrast text on dense accent fills | `#ffffff` | `#0b0c0e` |
 | `muted` | Secondary prose, default connector stroke, neutral borders | `#525866` | `#b4bcd0` |
-| `soft` | Optional plain sublabels, boundary captions, subtle metadata | `#5e6573` | `#8a8f98` |
+| `soft` | Boundary captions, axis ticks, subtle metadata | `#5e6573` | `#8a8f98` |
 | `rule` | Subtle section dividers and table row hairlines | `rgba(31,35,40,0.10)` | `rgba(247,248,248,0.10)` |
 | `rule-solid` | Card borders, frame outlines, container dividers | `#d8dce2` | `#2e3138` |
 | `accent` | Neutral focal stroke/text (non-diff diagrams, ≤2 nodes) | `#4b4ec4` (indigo) | `#8b8dff` |
@@ -83,7 +83,7 @@ A self-contained palette for the terminal-window primitive (see [primitive-termi
 | `terminal-bar` | `#1b1b1b` | Titlebar strip |
 | `terminal-border` | `#2b2b2b` | Window border, hairlines |
 | `terminal-ink` | `#f5f5f5` | Primary text, primary stroke |
-| `terminal-muted` | `#9a9a9a` | Secondary text, sublabels, ring stroke |
+| `terminal-muted` | `#9a9a9a` | Secondary text, axis labels, ring stroke |
 | `terminal-soft` | `#5c5c5c` | Tertiary — inactive dots, spokes |
 | `terminal-accent` | `#ff5a36` | The one accent — focal station, prompt sign, active dot |
 | `terminal-accent-tint` | `rgba(255,90,54,0.12)` | Fill for accent-bordered boxes |
@@ -97,11 +97,13 @@ Linear's brand typography (`Inter Variable` / `Inter` v4.1, zero serif display f
 | Role | Family | Size | Weight | Usage |
 |---|---|---|---|---|
 | `title` | Inter Variable, Inter | 2.0rem (`32px`) | 590 (`600` SVG), tracked `-0.022em` | Page H1 and diagram title |
-| `node-name` | Inter Variable, Inter | 12–13px | 600, tracked `-0.01em` | Human-readable node labels |
-| `sublabel` | Monaspace Neon | 9–10px | 400, tracked `0` | Optional technical port, protocol, URL, or SQL type (plain sublabels use Inter 11px) |
-| `eyebrow` | Inter Variable, Inter | 11px (`8px` SVG zone) | 600, tracked `0.06em`, uppercase | `WHAT` / `WHY` framing labels, comparison headers, zone captions |
+| `node-name` | Inter Variable, Inter | 12–13px | 600, tracked `-0.01em` | Single human-readable node label (strictly ONE `<text>` per node box) |
+| `code-slot` | Monaspace Neon | 9–10px | 400, tracked `0` | Schema columns, axis ticks, external metadata (never a caption/sublabel inside a node box) |
+| `eyebrow` | Inter Variable, Inter | 11px (`8px` SVG zone) | 600, tracked `0.06em`, uppercase | `WHAT` / `WHY` framing labels, zone captions (`Purpose` label uses `Monaspace Neon`) |
 | `arrow-label` | Monaspace Neon | 8–10px | 500, tracked `0` (`0.02em` Inter) | Concise connector verbs or protocol names |
 | `callout` | Inter Variable, Inter *italic* | 14px | 400, tracked `-0.011em` | Marginalia / editorial asides only |
+
+> **Single-text node rule:** Never put captions, sublabels, or `'Inspect +'` lines inside a node box. A node box (`rx="6"`, `height="48"` or `52`) holds **ONLY ONE `<text>` element** (`node-name`). If a node seems to need a caption, break the diagram into progressive sub-steps instead.
 
 ### Linear type scale and letter-spacing ramp
 
@@ -179,7 +181,7 @@ Use `system` when the user asks for offline output, system fonts, or zero networ
 
 Three rules follow from Hangul metrics:
 
-- **Technical sublabels stay Latin.** Ports, protocols, field types, and URLs stay Latin in `Monaspace Neon`.
+- **Technical identifiers stay Latin.** Ports, protocols, SQL field types, and URLs outside node boxes stay Latin in `Monaspace Neon`.
 - **Floor of 12px.** Hangul goes muddy below 12px. Cut the label rather than shrinking below 12px.
 - **Arrow labels, eyebrows, and legend text switch register.** Korean labels in those slots use 12px sans at weight 500 with `letter-spacing="0"` and no uppercase transform, with a 16px-tall mask rect.
 
@@ -191,7 +193,7 @@ Three rules follow from Hangul metrics:
 <text font-family="'Inter Variable', 'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif">請求項比對</text>
 ```
 
-`Noto Sans TC` ships in the default Google Fonts link. Full-width punctuation (`（）「」，。：`) costs 1em per character. The same three Hangul rules apply: keep Latin technical sublabels in `Monaspace Neon`, hold a 12px floor, and switch Chinese arrow/eyebrow/legend labels to 12px sans weight 500 with no tracking. Simplified Chinese uses `'Inter Variable', 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`.
+`Noto Sans TC` ships in the default Google Fonts link. Full-width punctuation (`（）「」，。：`) costs 1em per character. The same three Hangul rules apply: keep Latin technical identifiers in `Monaspace Neon`, hold a 12px floor, and switch Chinese arrow/eyebrow/legend labels to 12px sans weight 500 with no tracking. Simplified Chinese uses `'Inter Variable', 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif`.
 
 ### Cyrillic labels
 
@@ -245,5 +247,5 @@ Four options:
 - **Contrast**: every text token (`ink`, `muted`, `soft`, `link`, `accent`, `removed`, and `added`) must clear 4.5:1 on `paper` in both skins, and `removed-border` / `added-border` must clear 3:1. `scripts/verify-contrast.py` checks all of them.
 - **Git-diff semantics for comparisons**: problem/removed states always use git-diff RED (`removed*`) and proposed/added fixes always use git-diff GREEN (`added*`), paired with `−` / `+` or explicit text labels. Reserve neutral `accent` for ≤2 focal nodes in non-diff diagrams.
 - **Sans + mono only (zero serif)**: Linear `Inter` (`--font-sans`) + GitHub `Monaspace Neon` (`--font-mono`). Never introduce serif display fonts or any family from the permanent font ban list.
-- **No shadows, no category badges**: borders carry hierarchy; never add `box-shadow` or `rx=2` type-tag chips inside nodes.
+- **No shadows, no category badges, no node captions/sublabels**: borders carry hierarchy; never add `box-shadow`, `rx=2` type-tag chips, or secondary `<text>` captions/sublabels/`'Inspect +'` lines inside node boxes. If a node seems to need a caption, break the diagram into progressive sub-steps instead.
 - **CSS variables inside SVG**: bind SVG fills and strokes to `var(--color-...)` so Dark theme switches natively without hardcoded light hex overrides.

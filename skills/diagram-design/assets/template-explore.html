@@ -75,8 +75,7 @@
     [data-role="store"] { --node-color: var(--color-muted); }
     .glyph { fill: none; stroke: var(--node-color); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
     .name { fill: var(--color-ink); font: 600 16px var(--font-sans); letter-spacing: -0.01em; }
-    .purpose, .edge-label { fill: var(--color-muted); font: 12px var(--font-mono); }
-    .edge-label { fill: var(--connection); paint-order: stroke; stroke: var(--color-paper); stroke-width: 4px; stroke-linejoin: round; }
+    .edge-label { font: 12px var(--font-mono); fill: var(--connection); paint-order: stroke; stroke: var(--color-paper); stroke-width: 4px; stroke-linejoin: round; }
     [data-from] path { fill: none; stroke: var(--connection); stroke-width: 1.75; }
     [data-kind="kafka"] path { stroke-dasharray: 7 3; }
     [data-kind="sql"] path { stroke-dasharray: 2 3; }
@@ -170,38 +169,33 @@
           <text class="edge-label" x="678" y="80" text-anchor="middle">deliver</text>
         </g>
         <g data-from="api" data-to="database" data-kind="sql">
-          <path d="M 336 120 V 208" marker-end="url(#orders-arrow)"/>
-          <text class="edge-label" x="356" y="168" text-anchor="middle">SQL</text>
+          <path d="M 336 112 V 208" marker-end="url(#orders-arrow)"/>
+          <text class="edge-label" x="356" y="164" text-anchor="middle">SQL</text>
         </g>
         <g data-node="gateway" data-role="entry" aria-label="Gateway">
-          <rect class="node-box" x="32" y="56" width="152" height="64" rx="6"/>
-          <path class="glyph" transform="translate(44 68)" d="M2 10 H16 M10 4 L16 10 L10 16"/>
-          <text class="name" x="72" y="84">Gateway</text>
-          <text class="purpose" x="44" y="105">HTTP entry</text>
+          <rect class="node-box" x="32" y="64" width="152" height="48" rx="6"/>
+          <path class="glyph" transform="translate(44 78)" d="M2 10 H16 M10 4 L16 10 L10 16"/>
+          <text class="name" x="72" y="93">Gateway</text>
         </g>
         <g data-node="api" data-role="service" aria-label="API">
-          <rect class="node-box" x="260" y="56" width="152" height="64" rx="6"/>
-          <path class="glyph" transform="translate(272 68)" d="M7 4 L2 10 L7 16 M13 4 L18 10 L13 16"/>
-          <text class="name" x="300" y="84">API</text>
-          <text class="purpose" x="272" y="105">Order service</text>
+          <rect class="node-box" x="260" y="64" width="152" height="48" rx="6"/>
+          <path class="glyph" transform="translate(272 78)" d="M7 4 L2 10 L7 16 M13 4 L18 10 L13 16"/>
+          <text class="name" x="300" y="93">API</text>
         </g>
         <g data-node="kafka" data-role="broker" aria-label="Kafka">
-          <rect class="node-box" x="488" y="56" width="152" height="64" rx="6"/>
-          <path class="glyph" transform="translate(500 68)" d="M2 4 H18 M2 10 H18 M2 16 H18"/>
-          <text class="name" x="528" y="84">Kafka</text>
-          <text class="purpose" x="500" y="105">Event broker</text>
+          <rect class="node-box" x="488" y="64" width="152" height="48" rx="6"/>
+          <path class="glyph" transform="translate(500 78)" d="M2 4 H18 M2 10 H18 M2 16 H18"/>
+          <text class="name" x="528" y="93">Kafka</text>
         </g>
         <g data-node="worker" data-role="worker" aria-label="Worker">
-          <rect class="node-box" x="716" y="56" width="152" height="64" rx="6"/>
-          <path class="glyph" transform="translate(728 68)" d="M11 1 L3 12 H9 L8 19 L17 8 H11 Z"/>
-          <text class="name" x="756" y="84">Worker</text>
-          <text class="purpose" x="728" y="105">Fulfillment</text>
+          <rect class="node-box" x="716" y="64" width="152" height="48" rx="6"/>
+          <path class="glyph" transform="translate(728 78)" d="M11 1 L3 12 H9 L8 19 L17 8 H11 Z"/>
+          <text class="name" x="756" y="93">Worker</text>
         </g>
         <g data-node="database" data-role="store" aria-label="Database">
-          <rect class="node-box" x="260" y="208" width="152" height="64" rx="6"/>
-          <path class="glyph" transform="translate(272 220)" d="M2 5 C2 1 18 1 18 5 S2 9 2 5 Z M2 5 V15 C2 19 18 19 18 15 V5"/>
-          <text class="name" x="300" y="236">Database</text>
-          <text class="purpose" x="272" y="257">Order store</text>
+          <rect class="node-box" x="260" y="208" width="152" height="48" rx="6"/>
+          <path class="glyph" transform="translate(272 222)" d="M2 5 C2 1 18 1 18 5 S2 9 2 5 Z M2 5 V15 C2 19 18 19 18 15 V5"/>
+          <text class="name" x="300" y="237">Database</text>
         </g>
       </svg>
     </div>
