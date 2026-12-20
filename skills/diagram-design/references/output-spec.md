@@ -112,10 +112,10 @@ Pre-existing shipped example sizes below 7px or above 16px remain frozen in this
 | Level | Nodes on canvas | Edges | Progressive disclosure |
 |---|---|---|---|
 | `faithful` | ≤24, zoned | ≤32 | Concrete ports/types on canvas or in `[data-disclosure-panel]` |
-| `balanced` (default) | ≤9 (`≤12` import) | ≤12 (`≤16` import) | Plain-English *Why* on canvas; concrete classes/gateways (*What*) in click-to-disclose drawer |
+| `balanced` (default) | ≤9 (`≤12` import) | ≤12 (`≤16` import) | Plain-English *Why* on canvas; concrete classes/adapters (*What*) in click-to-disclose drawer |
 | `simplified` | ≤7 | ≤9 | Single-label capabilities and outcomes only; zero extra annotations |
 
-Above 9 nodes or >1 failure scenario, split into a multi-page HTML suite (`index.html` + `pages/*.html`).
+Above 9 nodes or >1 scenario or subsystem, split into a multi-page HTML suite (`index.html` + `pages/*.html`).
 
 ---
 
@@ -124,8 +124,8 @@ Above 9 nodes or >1 failure scenario, split into a multi-page HTML suite (`index
 | Layer | Labels | Allowed | Strictly banned |
 |---|---|---|---|
 | **Layer 0 (`Purpose` & What/Why)** | Plain English | `[data-purpose]` (1–2 sentences right under `<h1>`); 1-sentence **What** + 1-sentence **Why** per sub-step | Corporate executive-overview headers, `<code>` tags, class/method/flag soup |
-| **Layer 1 (Progressive sub-step canvases = `Why`)** | Single concise node names (`Client`, `Purchase Guardrail`, `StripePaymentGateway`) | Strictly ONE `<text>` per node box (`No captions in nodes — break into another progressive sub-step instead`), concise plain arrow verbs (`verifies`, `locks`), git-diff RED vs GREEN across `[data-substep]` sections | Secondary captions or `'Inspect +'` lines inside boxes, rectangular category badges (`CLIENT STATE`), `BASE FIX` meta-arrows |
-| **Layer 2 (Click-to-disclose panel = `What`)** | Exact engineering identifiers in `Monaspace Neon` | Every concrete class/gateway (`StripePaymentGateway`, `AuthorizeNetPaymentGateway`, `BeanstreamPaymentGateway`, `ShowpassPaymentGateway`), methods, endpoints, source lines | Hand-wavy omissions (`"various gateways"`) |
+| **Layer 1 (Progressive sub-step canvases = `Why`)** | Single concise node names (`Event Producer`, `Dispatch Guardrail`, `EmailAdapter`) | Strictly ONE `<text>` per node box (`No captions in nodes — break into another progressive sub-step instead`), concise plain arrow verbs (`publishes`, `claims key`), neutral or git-diff RED/GREEN matched to the §1 walkthrough archetype across `[data-substep]` sections | Secondary captions or `'Inspect +'` lines inside boxes, rectangular category badges (`CLIENT STATE`), `BASE FIX` meta-arrows |
+| **Layer 2 (Click-to-disclose panel = `What`)** | Exact engineering identifiers in `Monaspace Neon` | Every concrete class, module, or adapter (`NotificationDispatcher`, `EmailAdapter`, `PushAdapter`, `WebhookAdapter`, `SmsAdapter`), methods, endpoints, source lines | Hand-wavy omissions (`"various adapters"`) |
 
 ### Non-Latin labels
 

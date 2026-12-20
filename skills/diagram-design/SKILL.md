@@ -8,7 +8,7 @@ metadata:
 
 # Diagram Design
 
-Create crystal-clear diagrams and multi-page progressive-disclosure HTML walkthroughs with inline SVG, Linear `Inter` + GitHub `Monaspace Neon` typography, and git-diff Red/Green comparison semantics.
+Create crystal-clear diagrams and multi-page progressive-disclosure HTML walkthroughs with inline SVG, Linear `Inter` + GitHub `Monaspace Neon` typography, and semantic neutral or git-diff Red/Green comparison palettes.
 
 Fifty-four visual types. Semantic patterns describe behavior; type references describe layout.
 
@@ -33,15 +33,15 @@ Open [`references/style-guide.md`](references/style-guide.md) and check the defa
 **Minimal at first glance; progressive down the page; concrete on click or page navigation.**
 
 - **Layer 0 (First Glance + `Purpose`):** Every walkthrough page starts immediately below `<h1>` with a **`Purpose`** block (`<section class="purpose-block" data-purpose>` containing an uppercase `Monaspace Neon` label `Purpose` and a `<p>` of **1–2 plain-English sentences max** with **zero `<code>` tags**). Strictly ban `"Executive summary"` everywhere. Immediately before every sub-step diagram or interactive figure, render two crisp columns: **What** (1 sentence max, zero `<code>`) and **Why** (1 sentence max, zero `<code>`).
-- **Layer 1 ("Steps Within Steps" Progressive Build-Up = `Why`):** Instead of compressing baseline flow, failure modes, guardrails, and concrete classes into one crowded diagram at the top, build walkthrough pages vertically as **scrollable numbered sub-steps (`<section class="walkthrough-step" data-substep="1">`, `2`, `3`, `4`)** connected by a Linear-style vertical step indicator:
-  1. **Step 1 · Baseline Flow:** minimal 3-node SVG (`Client` → `API` → `Store`) establishing normal behavior.
-  2. **Step 2 · Where It Breaks:** redraws the baseline and adds **only** the broken path in git-diff RED (`−`).
-  3. **Step 3 · Shared Guardrail:** adds the architectural guardrail in git-diff GREEN (`+`).
-  4. **Step 4 · Concrete Components & Interactive Inspection:** unpacks high-level targets into concrete constituent single-label nodes (`[data-disclose]`) wired to `[data-disclosure-panel]` drawers and collapsible `<details>` source anchors.
+- **Layer 1 ("Steps Within Steps" Progressive Build-Up = `Why`):** Instead of compressing baseline flow, edge cases, changes, and concrete classes into one crowded diagram at the top, build walkthrough pages vertically as **scrollable numbered sub-steps (`<section class="walkthrough-step" data-substep="1">`, `2`, `3`, `4`)** connected by a Linear-style vertical step indicator. Match one of the **4 Universal Sub-Step Walkthrough Archetypes** so you never invent a fake red "bug" step when explaining a new feature or existing code:
+  1. **Bug Fix / Guardrail:** `Step 1` Baseline Flow (neutral, plain nouns) -> `Step 2` Failure Path (`−` git-diff RED) -> `Step 3` Shared Guardrail (`+` git-diff GREEN) -> `Step 4` Unpacked Concrete Classes.
+  2. **New Feature / Capability:** `Step 1` Current Flow (neutral) -> `Step 2` Missing Capability or Trigger (neutral or muted, zero fake red bug) -> `Step 3` Added Feature Path (`+` git-diff GREEN) -> `Step 4` Unpacked Concrete Modules, UI, and APIs.
+  3. **Subsystem Onboarding / "How X Works" (`pstack-how` / `pstack-teach`):** `Step 1` High-Level Entry-to-Outcome -> `Step 2` Core Domain Orchestration -> `Step 3` Persistence, Queues, and Edge Paths -> `Step 4` Unpacked Concrete Classes and Source Anchors (neutral palette throughout Steps 1–3; zero forced red or green diff colors when nothing changed).
+  4. **Migration / Refactor / Deprecation:** `Step 1` Current Callers (neutral) -> `Step 2` Retired Legacy Path (`−` git-diff RED) -> `Step 3` Target Architecture (`+` git-diff GREEN) -> `Step 4` Unpacked Callers, Adapters, and Cutover.
 - **Strictly One `<text>` Per Node Box (No Captions in Nodes):** Every node box holds **ONLY ONE `<text>` element** — its single concise name centered cleanly inside an `rx="6"` box (`height="48"` or `52`). **No captions in nodes. If a node seems to need a caption, break the diagram down into another progressive sub-step.** Never put secondary text, captions, or `'Inspect +'` lines inside a node box.
 - **Layer 2 (Interactive Disclosure = `What`):** Clicking a single-label interactive node (`[data-disclose]`, styled via border/pill affordance and an external hint bar — never a second `<text>` inside the node) or navigating across a **multi-page HTML suite** (`index.html` + `pages/*.html`) reveals concrete implementation classes, methods, endpoints, and `<details>` source anchors in `[data-disclosure-panel]` — never dimming unselected diagram nodes below `0.55` opacity!
 
-**Target density: ≤9 single-label nodes per diagram.** Above 9 nodes or >1 distinct failure scenario, split into progressive `[data-substep]` sections and a multi-page HTML suite (`assets/template-walkthrough.html`).
+**Target density: ≤9 single-label nodes per diagram.** Above 9 nodes or >1 distinct scenario, capability, or subsystem, split into progressive `[data-substep]` sections and a multi-page HTML suite (`assets/template-walkthrough.html`).
 
 ---
 
@@ -75,7 +75,7 @@ When behavior, state, enforcement, or risk carries the meaning, first load [`ref
 | One subject progresses through phases, waits, retries, cancellation, and terminal outcomes | **Lifecycle phase map** → State Machine |
 | An agreed problem needs investigation questions, shared information dependencies, and one integration decision | **Problem-investigation decomposition** → Dependency graph |
 
-Use [`assets/template-walkthrough.html`](assets/template-walkthrough.html) for Before/After problem-vs-guardrail walkthroughs and click-to-disclose architectural explainers. Use [`references/animation.md`](references/animation.md) only when time-ordered step playback inside a single diagram is requested.
+Use [`assets/template-walkthrough.html`](assets/template-walkthrough.html) for progressive walkthroughs across all four archetypes (bug fix, new feature, subsystem onboarding, and migration) with click-to-disclose architectural panels. Use [`references/animation.md`](references/animation.md) only when time-ordered step playback inside a single diagram is requested.
 
 ### Visual-type guide (54)
 
@@ -139,7 +139,7 @@ Use [`assets/template-walkthrough.html`](assets/template-walkthrough.html) for B
 Rules of thumb:
 
 - If a 3-column table communicates the same thing, pick the table.
-- If you exceed the complexity budget (§7) or cover multiple independent failures, split into a multi-page HTML suite (`index.html` + `pages/*.html`).
+- If you exceed the complexity budget (§7) or cover multiple independent scenarios or subsystems, split into a multi-page HTML suite (`index.html` + `pages/*.html`).
 
 **Always load the chosen type reference linked in the guide before drawing.**
 
@@ -157,7 +157,7 @@ These mark "AI slop" schematics and walkthroughs and are rejected by `self_check
 | Secondary captions, multi-line text, or `'Inspect +'` lines inside node boxes | Clutters nodes and substitutes shorthand for structure. No captions in nodes — if a node seems to need a caption, break the diagram down into another progressive sub-step. |
 | Single crowded top diagram without `[data-purpose]` or progressive `[data-substep]` build-up | Dumps every layer onto the reader at once. Start walkthroughs with `[data-purpose]` under `<h1>` and build understanding across ≥3 scrollable `[data-substep]` sections. |
 | Cross-comparison meta-arrows (`BASE FIX`, `FIXED BY`) between Before and After diagrams | Falsely depicts an architectural replacement as a runtime call between two separate state spaces. |
-| Omnibus multi-bug boxes (`Overcharge, Double Pay, Seat Leak`) or vague placeholder boxes (`Every Gateway Protected`) | Cramming hides causation. Give each distinct failure its own page in a multi-page suite, and unpack every real gateway/service class in the concrete sub-step and `[data-disclosure-panel]`. |
+| Omnibus multi-problem boxes (`Duplicate Send, Stale Cache, Dropped Event`) or vague placeholder boxes (`Every Adapter Protected`) | Cramming hides causation. Give each distinct scenario or subsystem its own page in a multi-page suite, and unpack every real adapter, handler, or service class in the concrete sub-step and `[data-disclosure-panel]`. |
 | Dimming unselected cards below `0.55` opacity | Makes valid diagram nodes look like broken disabled UI controls. |
 | Non-diff comparison hues or hardcoded light hexes in SVG | Confuses problem vs. solution and breaks Dark mode. Use git-diff RED (`removed*`) vs. GREEN (`added*`) via `var(--color-...)`. |
 | `min-width: 1280px` inside a narrower padded container or `overflow: hidden` | Clips the right edge of the diagram at `1280×800` desktop viewports. |
@@ -239,14 +239,14 @@ Per-type limits: [layout-budget.md § Complexity budget](references/layout-budge
 
 ## 8. Purpose & Progressive Sub-Step Layout
 
-Structure every walkthrough page top-to-bottom as: `<h1>` → **`Purpose`** (`<section class="purpose-block" data-purpose>`: uppercase `Monaspace Neon` label `Purpose` + 1–2 plain-English sentences max, zero `<code>` tags) → **Vertical Progressive Sub-Steps** (`Step 1` minimal baseline → `Step 2` git-diff red failure → `Step 3` git-diff green guardrail → `Step 4` unpacked concrete single-label components & interactive disclosure), each preceded by a **2-column What / Why framing grid** (`[data-what]`: 1 sentence max; `[data-why]`: 1 sentence max; zero `<code>` tags). Never stack multi-paragraph card walls or corporate executive headers. Full layout and markup: [layout-budget.md § Purpose and progressive sub-steps](references/layout-budget.md#purpose-and-progressive-sub-steps).
+Structure every walkthrough page top-to-bottom as: `<h1>` → **`Purpose`** (`<section class="purpose-block" data-purpose>`: uppercase `Monaspace Neon` label `Purpose` + 1–2 plain-English sentences max, zero `<code>` tags) → **Vertical Progressive Sub-Steps** (`Step 1` neutral baseline → `Step 2` and `Step 3` matched to the selected §1 archetype → `Step 4` unpacked concrete single-label components & interactive disclosure), each preceded by a **2-column What / Why framing grid** (`[data-what]`: 1 sentence max; `[data-why]`: 1 sentence max; zero `<code>` tags). Never stack multi-paragraph card walls or corporate executive headers. Full layout and markup: [layout-budget.md § Purpose and progressive sub-steps](references/layout-budget.md#purpose-and-progressive-sub-steps).
 
 ---
 
 ## 9. Pre-Output Checklist (Taste Gate)
 
 - [ ] **Typography:** Linear `Inter` (`--font-sans`, exact Linear `letter-spacing` ramp and OpenType `"cv01" 1, "ss03" 1`) + GitHub `Monaspace Neon` (`--font-mono`) only — zero banned serif or legacy sans/mono fonts anywhere?
-- [ ] **`Purpose` & "Steps Within Steps" build-up:** Walkthrough pages start right under `<h1>` with `[data-purpose]` (1–2 sentences, zero `<code>`), progress vertically through ≥3 `[data-substep]` sections each framed by 1-sentence **What** + **Why** columns, and split distinct failure scenarios into a multi-page HTML suite (`index.html` + `pages/*.html`)?
+- [ ] **`Purpose` & "Steps Within Steps" build-up:** Walkthrough pages start right under `<h1>` with `[data-purpose]` (1–2 sentences, zero `<code>`), progress vertically through ≥3 `[data-substep]` sections matched to the right §1 archetype and framed by 1-sentence **What** + **Why** columns, and split distinct scenarios or subsystems into a multi-page HTML suite (`index.html` + `pages/*.html`)?
 - [ ] **Strictly one `<text>` per node:** Every node box holds **ONLY ONE `<text>` element** — zero captions in nodes, zero `'Inspect +'` lines, zero category badges, and zero `BASE FIX` meta-arrows?
 - [ ] **Git-diff colors & Dark mode:** Problem/removed paths in git-diff RED (`removed*`) and proposed/added fixes in git-diff GREEN (`added*`), using `var(--color-...)` inside SVG so Light and Dark themes both pass ≥4.5:1 text contrast?
 - [ ] **Zero disabled-card opacity & zero clipping:** No node rendered below `0.55` opacity, and `viewBox` / `min-width` sized (`≤1080px` single) inside `.diagram-container { overflow-x: auto; }` so `1280×800` and `1440×900` viewports have zero horizontal clipping?
@@ -258,7 +258,7 @@ Structure every walkthrough page top-to-bottom as: `<h1>` → **`Purpose`** (`<s
 
 | Template | File | When to use |
 |---|---|---|
-| **Progressive-disclosure walkthrough (flagship)** | [`assets/template-walkthrough.html`](assets/template-walkthrough.html) | Architectural walkthroughs with `[data-purpose]` under `<h1>`, vertical Linear-style progressive sub-steps (`[data-substep="1".."4"]`: Baseline → Where It Breaks in git-diff RED → Shared Guardrail in git-diff GREEN → Concrete single-label `[data-disclose]` components + `[data-disclosure-panel]` drawers + `<details>` source anchors), Light/Dark theme, and **multi-page HTML suites** (`index.html` + `pages/*.html`). Uses `<script data-progressive-disclosure>`. |
+| **Progressive-disclosure walkthrough (flagship)** | [`assets/template-walkthrough.html`](assets/template-walkthrough.html) | Architectural walkthroughs across all four §1 archetypes (bug fix, new feature, subsystem onboarding, and migration) with `[data-purpose]` under `<h1>`, vertical Linear-style progressive sub-steps (`[data-substep="1".."4"]`), concrete single-label `[data-disclose]` components + `[data-disclosure-panel]` drawers + `<details>` source anchors, Light/Dark theme, and **multi-page HTML suites** (`index.html` + `pages/*.html`). Uses `<script data-progressive-disclosure>`. |
 | **Minimal light** | [`assets/template.html`](assets/template.html) | Single static diagram on light paper (single-label nodes). |
 | **Minimal dark** | [`assets/template-dark.html`](assets/template-dark.html) | Single static diagram on dark paper (single-label nodes). |
 | **Framed editorial** | [`assets/template-full.html`](assets/template-full.html) | Single static diagram with 2-column **What** / **Why** framing and single-label nodes. |
@@ -268,7 +268,7 @@ Structure every walkthrough page top-to-bottom as: `<h1>` → **`Purpose`** (`<s
 
 ### Creating a diagram or multi-page walkthrough
 
-1. Start from `assets/template-walkthrough.html` for interactive explainers, problem-vs-guardrail progressions, or multi-page HTML suites (`index.html` + `pages/01-<slug>.html`…), or `assets/template.html` for a single static diagram.
+1. Start from `assets/template-walkthrough.html` for interactive explainers, feature/onboarding/migration/guardrail walkthroughs, or multi-page HTML suites (`index.html` + `pages/01-<slug>.html`…), or `assets/template.html` for a single static diagram.
 2. Load the matching type reference linked in the §3 visual-type guide (and `references/semantic-patterns.md` if applicable).
 3. Place a 1–2 sentence `<code>`-free **`Purpose`** block (`[data-purpose]`) right under `<h1>`, then build understanding across numbered `[data-substep]` sections — each with 1-sentence **What** / **Why** framing and single-label `var(--color-...)` SVG nodes (strictly ONE `<text>` per node box). Unpack concrete classes in the final sub-step and wire `[data-disclose]` nodes (with external hint bar, never inner captions) to `[data-disclosure-panel]` drawers and `<details>` source anchors.
 4. Run `python3 scripts/self_check.py <file>` and `python3 scripts/verify_geometry.py <file>` on every `.html` page until zero findings remain.

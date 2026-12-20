@@ -595,7 +595,7 @@ def main() -> int:
     walkthrough = walkthrough_template.read_text(encoding="utf-8")
     check_fail(
         "broken walkthrough disclosure target",
-        walkthrough.replace('data-disclose="panel-all-gateways"', 'data-disclose="missing-panel"', 1),
+        walkthrough.replace('data-disclose="panel-all-adapters"', 'data-disclose="missing-panel"', 1),
         "does not match any data-disclosure-panel",
     )
     check_fail(
@@ -606,8 +606,8 @@ def main() -> int:
     check_fail(
         "code tag inside walkthrough purpose block",
         walkthrough.replace(
-            "Centralizing amount verification",
-            "Centralizing <code>BaseTicketBasketPurchaseService</code> verification",
+            "Enforcing idempotency keys",
+            "Enforcing <code>NotificationDispatcher</code> keys",
             1,
         ),
         "[data-purpose] section 1 must use plain English with 0 <code> tags",
@@ -622,8 +622,8 @@ def main() -> int:
     check_fail(
         "second caption text inside walkthrough node box",
         walkthrough.replace(
-            ">Client</text>",
-            '>Client</text><text x="184" y="108" font-size="9" font-family="\'Inter\', sans-serif" text-anchor="middle">Browser tab</text>',
+            ">Event Producer</text>",
+            '>Event Producer</text><text x="184" y="108" font-size="9" font-family="\'Inter\', sans-serif" text-anchor="middle">Domain service</text>',
             1,
         ),
         "strictly one <text> per node box is allowed",
@@ -631,8 +631,8 @@ def main() -> int:
     check_fail(
         "banned sublabel class inside walkthrough SVG",
         walkthrough.replace(
-            ">Client</text>",
-            ' class="sublabel">Client</text>',
+            ">Event Producer</text>",
+            ' class="sublabel">Event Producer</text>',
             1,
         ),
         "class 'sublabel' is banned inside walkthrough SVGs",

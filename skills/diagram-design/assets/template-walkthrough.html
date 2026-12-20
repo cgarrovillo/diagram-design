@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Shared Checkout Guardrail · Progressive Walkthrough</title>
+  <title>Shared Notification Deduplication · Progressive Walkthrough</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
@@ -484,27 +484,27 @@
       letter-spacing: -0.011em;
     }
 
-    .gateway-ledger {
+    .component-ledger {
       margin: 0;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.75rem;
     }
 
-    .gateway-ledger > div {
+    .component-ledger > div {
       padding: 0.7rem 0.85rem;
       background: var(--color-paper);
       border: 1px solid var(--color-rule-solid);
       border-radius: 6px;
     }
 
-    .gateway-ledger dt {
+    .component-ledger dt {
       margin: 0 0 0.2rem;
       color: var(--color-ink);
       font-weight: var(--font-weight-semibold);
     }
 
-    .gateway-ledger dd {
+    .component-ledger dd {
       margin: 0;
       color: var(--color-muted);
       font-size: 0.875rem;
@@ -574,7 +574,7 @@
         gap: 0.75rem;
       }
       .framing-grid,
-      .gateway-ledger {
+      .component-ledger {
         grid-template-columns: minmax(0, 1fr);
       }
     }
@@ -608,9 +608,9 @@
   <div class="page-shell">
     <header class="topbar">
       <nav class="suite-nav" aria-label="Walkthrough pages">
-        <a href="#overview" aria-current="page">1. Multi-Tab Price Drift</a>
-        <a href="#cart-queue">2. Concurrent Cart Queueing</a>
-        <a href="#hold-recovery">3. Seat Hold &amp; Retry Recovery</a>
+        <a href="#overview" aria-current="page">1. Duplicate Alert Retries</a>
+        <a href="#quiet-hours">2. Quiet-Hours Batching</a>
+        <a href="#retry-recovery">3. Dead-Letter Recovery</a>
       </nav>
       <label class="theme-picker" for="page-theme">
         Theme
@@ -622,11 +622,11 @@
     </header>
 
     <main id="overview" data-walkthrough-root>
-      <h1>Shared Checkout Guardrails Across Payment Gateways</h1>
+      <h1>Shared Notification Deduplication Across Delivery Channels</h1>
 
       <section class="purpose-block" data-purpose aria-labelledby="purpose-heading">
         <h2 id="purpose-heading" class="purpose-label">Purpose</h2>
-        <p>Prevent concurrent checkout tabs from charging an outdated cart total or locking buyers out after a payment retry. Centralizing amount verification in one shared purchase layer protects every payment processor uniformly.</p>
+        <p>Prevent worker retries from sending duplicate alerts to customers when downstream delivery channels time out. Enforcing idempotency keys in one shared dispatch layer protects every delivery adapter uniformly.</p>
       </section>
 
       <div class="walkthrough-steps">
@@ -645,19 +645,19 @@
             <div class="framing-grid" data-framing>
               <div class="framing-col" data-what>
                 <h3 class="framing-label">What</h3>
-                <p>A buyer submits an active cart from the client to the API, which records the purchase against the store.</p>
+                <p>An application service publishes a domain event to the worker, which delivers an alert through a channel.</p>
               </div>
               <div class="framing-col" data-why>
                 <h3 class="framing-label">Why</h3>
-                <p>Tracing the normal three-node checkout path establishes where cart totals must match before any charge executes.</p>
+                <p>Tracing the healthy three-node path clarifies where event retries enter before any external delivery runs.</p>
               </div>
             </div>
 
             <div class="diagram-card">
               <div class="diagram-container">
                 <svg viewBox="0 0 960 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step1-title template-walkthrough-step1-desc">
-                  <title id="template-walkthrough-step1-title">Baseline three-node checkout flow</title>
-                  <desc id="template-walkthrough-step1-desc">Client submits a checkout request to the API, which persists the order in the Store.</desc>
+                  <title id="template-walkthrough-step1-title">Baseline three-node notification flow</title>
+                  <desc id="template-walkthrough-step1-desc">Event Producer publishes an alert event to Dispatch Worker, which sends it through Delivery Channel.</desc>
                   <defs>
                     <marker id="s1-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
                       <polygon points="0 0, 8 3, 0 6" fill="var(--color-muted)"/>
@@ -669,21 +669,21 @@
                   <!-- Connectors drawn before single-label node boxes -->
                   <line x1="272" y1="92" x2="392" y2="92" stroke="var(--color-muted)" stroke-width="1.2" marker-end="url(#s1-arrow)"/>
                   <rect x="296" y="72" width="72" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="332" y="81" fill="var(--color-soft)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">submits</text>
+                  <text x="332" y="81" fill="var(--color-soft)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">publishes</text>
 
                   <line x1="568" y1="92" x2="688" y2="92" stroke="var(--color-muted)" stroke-width="1.2" marker-end="url(#s1-arrow)"/>
                   <rect x="592" y="72" width="72" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="628" y="81" fill="var(--color-soft)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">persists</text>
+                  <text x="628" y="81" fill="var(--color-soft)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">delivers</text>
 
                   <!-- Single-text nodes (strictly ONE <text> per node box) -->
                   <rect x="96" y="68" width="176" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
-                  <text x="184" y="96" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Client</text>
+                  <text x="184" y="96" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Event Producer</text>
 
                   <rect x="392" y="68" width="176" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
-                  <text x="480" y="96" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">API</text>
+                  <text x="480" y="96" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Dispatch Worker</text>
 
                   <rect x="688" y="68" width="176" height="48" rx="6" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1"/>
-                  <text x="776" y="96" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Store</text>
+                  <text x="776" y="96" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Delivery Channel</text>
                 </svg>
               </div>
             </div>
@@ -705,19 +705,19 @@
             <div class="framing-grid" data-framing>
               <div class="framing-col" data-what>
                 <h3 class="framing-label">What</h3>
-                <p>A second open tab edits ticket quantities while the first tab submits payment against a stale displayed amount.</p>
+                <p>A queue timeout triggers a worker retry while the first delivery attempt already succeeded downstream.</p>
               </div>
               <div class="framing-col" data-why>
                 <h3 class="framing-label">Why</h3>
-                <p>Without comparing the buyer-reviewed amount against the authoritative store total, the API captures a silent price mismatch.</p>
+                <p>Without recording delivery keys before external calls, every retry dispatches a duplicate alert to the recipient.</p>
               </div>
             </div>
 
             <div class="diagram-card diagram-card-removed">
               <div class="diagram-container">
                 <svg viewBox="0 0 960 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step2-title template-walkthrough-step2-desc">
-                  <title id="template-walkthrough-step2-title">Concurrent tab mutation causing silent overcharge</title>
-                  <desc id="template-walkthrough-step2-desc">A Second Tab edits the cart while Client submits a stale total to API, producing a Silent Overcharge.</desc>
+                  <title id="template-walkthrough-step2-title">Unchecked worker retry causing duplicate alert</title>
+                  <desc id="template-walkthrough-step2-desc">Timeout Retry redelivers a job to Dispatch Worker without an idempotency check, producing a Duplicate Alert.</desc>
                   <defs>
                     <marker id="s2-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
                       <polygon points="0 0, 8 3, 0 6" fill="var(--color-muted)"/>
@@ -732,35 +732,35 @@
                   <!-- Baseline + broken-path connectors -->
                   <line x1="272" y1="80" x2="392" y2="80" stroke="var(--color-removed-border)" stroke-width="1.2" marker-end="url(#s2-arrow-removed)"/>
                   <rect x="288" y="60" width="88" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="332" y="69" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">- stale total</text>
+                  <text x="332" y="69" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">- no key</text>
 
                   <line x1="568" y1="80" x2="688" y2="80" stroke="var(--color-muted)" stroke-width="1.2" marker-end="url(#s2-arrow)"/>
                   <rect x="592" y="60" width="72" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="628" y="69" fill="var(--color-soft)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">reads cart</text>
+                  <text x="628" y="69" fill="var(--color-soft)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">delivers</text>
 
                   <path d="M 272 192 H 444 A 8 8 0 0 0 452 184 V 104" fill="none" stroke="var(--color-removed-border)" stroke-width="1.2" marker-end="url(#s2-arrow-removed)"/>
                   <rect x="308" y="172" width="104" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="360" y="181" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">- mutates cart</text>
+                  <text x="360" y="181" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">- retries job</text>
 
                   <path d="M 508 104 V 184 A 8 8 0 0 0 516 192 H 688" fill="none" stroke="var(--color-removed-border)" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#s2-arrow-removed)"/>
                   <rect x="548" y="172" width="104" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="600" y="181" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">- unverified</text>
+                  <text x="600" y="181" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">- duplicate</text>
 
                   <!-- Single-text nodes -->
                   <rect x="96" y="56" width="176" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
-                  <text x="184" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Client</text>
+                  <text x="184" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Event Producer</text>
 
                   <rect x="392" y="56" width="176" height="48" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
-                  <text x="480" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">API</text>
+                  <text x="480" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Dispatch Worker</text>
 
                   <rect x="688" y="56" width="176" height="48" rx="6" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1"/>
-                  <text x="776" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Store</text>
+                  <text x="776" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Delivery Channel</text>
 
                   <rect x="96" y="168" width="176" height="48" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
-                  <text x="184" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Second Tab</text>
+                  <text x="184" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Timeout Retry</text>
 
                   <rect x="688" y="168" width="176" height="48" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
-                  <text x="776" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Silent Overcharge</text>
+                  <text x="776" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Duplicate Alert</text>
                 </svg>
               </div>
             </div>
@@ -782,19 +782,19 @@
             <div class="framing-grid" data-framing>
               <div class="framing-col" data-what>
                 <h3 class="framing-label">What</h3>
-                <p>A client cart queue serializes tab edits while a shared purchase guardrail locks and verifies the expected total.</p>
+                <p>A dedupe ledger claims each event key once before the shared dispatch guardrail invokes any channel.</p>
               </div>
               <div class="framing-col" data-why>
                 <h3 class="framing-label">Why</h3>
-                <p>Rejecting mismatched totals before payment execution stops stale captures and prompts the buyer to confirm updated pricing.</p>
+                <p>Short-circuiting already-claimed keys upstream suppresses duplicate sends across email, push, webhook, and text channels.</p>
               </div>
             </div>
 
             <div class="diagram-card diagram-card-added">
               <div class="diagram-container">
                 <svg viewBox="0 0 960 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step3-title template-walkthrough-step3-desc">
-                  <title id="template-walkthrough-step3-title">Shared cart queue and purchase guardrail</title>
-                  <desc id="template-walkthrough-step3-desc">Client and Second Tab serialize edits through Cart Queue before Purchase Guardrail locks and verifies totals in Store.</desc>
+                  <title id="template-walkthrough-step3-title">Shared dedupe ledger and dispatch guardrail</title>
+                  <desc id="template-walkthrough-step3-desc">Event Producer and Timeout Retry pass through Dedupe Ledger before Dispatch Guardrail sends to Channel.</desc>
                   <defs>
                     <marker id="s3-arrow-added" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
                       <polygon points="0 0, 8 3, 0 6" fill="var(--color-added-border)"/>
@@ -806,35 +806,35 @@
                   <!-- Guardrail connectors -->
                   <path d="M 216 80 H 384 A 8 8 0 0 1 392 88 V 112" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s3-arrow-added)"/>
                   <rect x="252" y="60" width="96" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="300" y="69" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ queues</text>
+                  <text x="300" y="69" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ claims key</text>
 
                   <path d="M 216 192 H 384 A 8 8 0 0 0 392 184 V 160" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s3-arrow-added)"/>
                   <rect x="252" y="200" width="96" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="300" y="209" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ serializes</text>
+                  <text x="300" y="209" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ skips seen</text>
 
                   <line x1="472" y1="136" x2="568" y2="136" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s3-arrow-added)"/>
                   <rect x="484" y="116" width="72" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="520" y="125" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ expected</text>
+                  <text x="520" y="125" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ verified</text>
 
                   <line x1="752" y1="136" x2="816" y2="136" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s3-arrow-added)"/>
                   <rect x="756" y="116" width="56" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="784" y="125" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ locks</text>
+                  <text x="784" y="125" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ sends</text>
 
                   <!-- Single-text nodes -->
                   <rect x="64" y="56" width="152" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
-                  <text x="140" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Client</text>
+                  <text x="140" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Event Producer</text>
 
                   <rect x="64" y="168" width="152" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
-                  <text x="140" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Second Tab</text>
+                  <text x="140" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Timeout Retry</text>
 
                   <rect x="312" y="112" width="160" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                  <text x="392" y="140" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Cart Queue</text>
+                  <text x="392" y="140" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Dedupe Ledger</text>
 
                   <rect x="568" y="112" width="184" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                  <text x="660" y="140" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Purchase Guardrail</text>
+                  <text x="660" y="140" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Dispatch Guardrail</text>
 
                   <rect x="816" y="112" width="112" height="48" rx="6" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1"/>
-                  <text x="872" y="140" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Store</text>
+                  <text x="872" y="140" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Channel</text>
                 </svg>
               </div>
             </div>
@@ -856,11 +856,11 @@
             <div class="framing-grid" data-framing>
               <div class="framing-col" data-what>
                 <h3 class="framing-label">What</h3>
-                <p>The shared guardrail unpacks into concrete client queue coordinators, the base purchase service, and all four payment gateways.</p>
+                <p>The shared guardrail unpacks into concrete queue consumers, the central notification dispatcher, and all four channel adapters.</p>
               </div>
               <div class="framing-col" data-why>
                 <h3 class="framing-label">Why</h3>
-                <p>Placing verification in the shared base guarantees every payment processor inherits identical pre-capture protection without duplicate logic.</p>
+                <p>Placing key claims in the central dispatcher guarantees every delivery adapter inherits identical retry protection without duplicate code.</p>
               </div>
             </div>
 
@@ -871,8 +871,8 @@
               </div>
               <div class="diagram-container">
                 <svg viewBox="0 0 960 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step4-title template-walkthrough-step4-desc">
-                  <title id="template-walkthrough-step4-title">Concrete checkout services and payment gateways</title>
-                  <desc id="template-walkthrough-step4-desc">BasketRequestQueue and PaymentManager feed BaseTicketBasketPurchaseService ahead of Stripe, AuthorizeNet, Beanstream, and Showpass gateways.</desc>
+                  <title id="template-walkthrough-step4-title">Concrete dispatch services and delivery adapters</title>
+                  <desc id="template-walkthrough-step4-desc">OutboxPoller and RetryConsumer feed NotificationDispatcher ahead of EmailAdapter, PushAdapter, WebhookAdapter, and SmsAdapter.</desc>
                   <defs>
                     <marker id="s4-arrow-added" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
                       <polygon points="0 0, 8 3, 0 6" fill="var(--color-added-border)"/>
@@ -891,39 +891,39 @@
                   <path d="M 600 180 H 636 A 8 8 0 0 1 644 188 V 260 A 8 8 0 0 0 652 268 H 700" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4-arrow-added)"/>
 
                   <!-- Clickable single-label nodes (strictly ONE <text> per node box; zero inner captions) -->
-                  <g class="node-interactive" data-disclose="panel-client-coordinators" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-client-coordinators">
+                  <g class="node-interactive" data-disclose="panel-event-consumers" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-event-consumers">
                     <rect x="48" y="80" width="208" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1.2"/>
-                    <text x="152" y="108" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">BasketRequestQueue</text>
+                    <text x="152" y="108" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">OutboxPoller</text>
                   </g>
 
-                  <g class="node-interactive" data-disclose="panel-client-coordinators" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-client-coordinators">
+                  <g class="node-interactive" data-disclose="panel-event-consumers" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-event-consumers">
                     <rect x="48" y="192" width="208" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1.2"/>
-                    <text x="152" y="220" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">PaymentManager</text>
+                    <text x="152" y="220" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">RetryConsumer</text>
                   </g>
 
-                  <g class="node-interactive" data-disclose="panel-purchase-base" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-purchase-base">
+                  <g class="node-interactive" data-disclose="panel-dispatch-core" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-dispatch-core">
                     <rect x="344" y="128" width="256" height="64" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                    <text x="472" y="164" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">BaseTicketBasketPurchaseService</text>
+                    <text x="472" y="164" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">NotificationDispatcher</text>
                   </g>
 
-                  <g class="node-interactive" data-disclose="panel-all-gateways" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-gateways">
+                  <g class="node-interactive" data-disclose="panel-all-adapters" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-adapters">
                     <rect x="700" y="28" width="220" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                    <text x="810" y="56" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">StripePaymentGateway</text>
+                    <text x="810" y="56" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">EmailAdapter</text>
                   </g>
 
-                  <g class="node-interactive" data-disclose="panel-all-gateways" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-gateways">
+                  <g class="node-interactive" data-disclose="panel-all-adapters" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-adapters">
                     <rect x="700" y="96" width="220" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                    <text x="810" y="124" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">AuthorizeNetPaymentGateway</text>
+                    <text x="810" y="124" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">PushAdapter</text>
                   </g>
 
-                  <g class="node-interactive" data-disclose="panel-all-gateways" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-gateways">
+                  <g class="node-interactive" data-disclose="panel-all-adapters" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-adapters">
                     <rect x="700" y="176" width="220" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                    <text x="810" y="204" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">BeanstreamPaymentGateway</text>
+                    <text x="810" y="204" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">WebhookAdapter</text>
                   </g>
 
-                  <g class="node-interactive" data-disclose="panel-all-gateways" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-gateways">
+                  <g class="node-interactive" data-disclose="panel-all-adapters" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-adapters">
                     <rect x="700" y="244" width="220" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                    <text x="810" y="272" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">ShowpassPaymentGateway</text>
+                    <text x="810" y="272" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">SmsAdapter</text>
                   </g>
                 </svg>
               </div>
@@ -932,64 +932,64 @@
             <p class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-disclosure-status></p>
 
             <!-- Layer 2 Progressive Disclosure Drawers (visible without JS or in print; collapsed on interactive boot) -->
-            <section id="panel-client-coordinators" class="disclosure-panel" data-disclosure-panel aria-label="Client coordinator details">
+            <section id="panel-event-consumers" class="disclosure-panel" data-disclosure-panel aria-label="Event consumer details">
               <header class="disclosure-header">
-                <h4>Client queue and checkout coordination</h4>
+                <h4>Outbox polling and retry consumption</h4>
                 <button type="button" class="disclosure-close" data-disclosure-close aria-label="Close details">Close</button>
               </header>
-              <p class="disclosure-intro">Client-side coordinators serialize cart edits and bind expected totals to every payment submission:</p>
-              <dl class="gateway-ledger">
+              <p class="disclosure-intro">Upstream queue consumers attach stable event keys to every dispatch attempt:</p>
+              <dl class="component-ledger">
                 <div>
-                  <dt><code>BasketRequestQueue</code></dt>
-                  <dd>Queues concurrent basket mutations in FIFO order and broadcasts refreshed cart versions across open browser tabs.</dd>
+                  <dt><code>OutboxPoller</code></dt>
+                  <dd>Reads committed domain events in sequence and forwards deterministic <code>idempotency_key</code> headers to workers.</dd>
                 </div>
                 <div>
-                  <dt><code>PaymentManager</code></dt>
-                  <dd>Awaits pending basket queue operations and attaches minor-unit <code>expected_amount</code> before invoking processor capture.</dd>
+                  <dt><code>RetryConsumer</code></dt>
+                  <dd>Replays timed-out delivery jobs with exponential backoff while preserving the original event key.</dd>
                 </div>
               </dl>
             </section>
 
-            <section id="panel-purchase-base" class="disclosure-panel" data-disclosure-panel aria-label="Shared purchase base details">
+            <section id="panel-dispatch-core" class="disclosure-panel" data-disclosure-panel aria-label="Shared dispatch boundary details">
               <header class="disclosure-header">
-                <h4>Shared server purchase boundary</h4>
+                <h4>Shared notification dispatch boundary</h4>
                 <button type="button" class="disclosure-close" data-disclosure-close aria-label="Close details">Close</button>
               </header>
-              <p class="disclosure-intro">Backend purchase services enforce lock acquisition and amount verification before delegating to any gateway:</p>
-              <dl class="gateway-ledger">
+              <p class="disclosure-intro">Core dispatch services claim delivery keys atomically before calling any external transport:</p>
+              <dl class="component-ledger">
                 <div>
-                  <dt><code>BaseTicketBasketPurchaseService</code></dt>
-                  <dd>Acquires the authoritative basket lock and compares client <code>expected_amount</code> against server totals prior to capture.</dd>
+                  <dt><code>NotificationDispatcher</code></dt>
+                  <dd>Acquires the per-channel key lease and skips external transport calls when a receipt already exists.</dd>
                 </div>
                 <div>
-                  <dt><code>ResetTicketBasketCheckoutService</code></dt>
-                  <dd>Restores recoverable checkout state on price-mismatch or processor retry without dropping active ticket holds.</dd>
+                  <dt><code>DeliveryReceiptStore</code></dt>
+                  <dd>Persists terminal delivery receipts and releases expired leases cleanly when an adapter fails before send.</dd>
                 </div>
               </dl>
             </section>
 
-            <section id="panel-all-gateways" class="disclosure-panel" data-disclosure-panel aria-label="Protected payment gateways details">
+            <section id="panel-all-adapters" class="disclosure-panel" data-disclosure-panel aria-label="Protected delivery adapters details">
               <header class="disclosure-header">
-                <h4>Concrete gateways protected by the shared base</h4>
+                <h4>Concrete adapters protected by the shared dispatcher</h4>
                 <button type="button" class="disclosure-close" data-disclosure-close aria-label="Close details">Close</button>
               </header>
-              <p class="disclosure-intro">Every concrete <code>PaymentGateway</code> implementation inherits the same pre-capture total and state fence:</p>
-              <dl class="gateway-ledger">
+              <p class="disclosure-intro">Every concrete channel adapter inherits the same pre-send key lease and receipt recording contract:</p>
+              <dl class="component-ledger">
                 <div>
-                  <dt><code>StripePaymentGateway</code></dt>
-                  <dd>Verifies minor-unit cart total consistency before confirming card or Express Checkout payment intents.</dd>
+                  <dt><code>EmailAdapter</code></dt>
+                  <dd>Forwards claimed idempotency headers to the mail transport and records provider message identifiers.</dd>
                 </div>
                 <div>
-                  <dt><code>AuthorizeNetPaymentGateway</code></dt>
-                  <dd>Blocks stale-cart opaque token charges and returns a structured refresh response instead of overcharging.</dd>
+                  <dt><code>PushAdapter</code></dt>
+                  <dd>Suppresses duplicate mobile push payloads on worker retry and prunes invalidated device tokens.</dd>
                 </div>
                 <div>
-                  <dt><code>BeanstreamPaymentGateway</code></dt>
-                  <dd>Enforces identical basket lock and expected-amount checks prior to Interac and card settlement.</dd>
+                  <dt><code>WebhookAdapter</code></dt>
+                  <dd>Signs outbound webhook deliveries with stable delivery IDs so subscriber endpoints deduplicate safely.</dd>
                 </div>
                 <div>
-                  <dt><code>ShowpassPaymentGateway</code></dt>
-                  <dd>Applies the same cart-version fence to credit, voucher, and complimentary order completions.</dd>
+                  <dt><code>SmsAdapter</code></dt>
+                  <dd>Applies identical lease verification before carrier dispatch to prevent duplicate text messages.</dd>
                 </div>
               </dl>
             </section>
@@ -997,10 +997,10 @@
             <details class="source-anchors">
               <summary>Source anchors &amp; verification targets</summary>
               <ul>
-                <li><code>web-app/src/checkout/basket-request-queue.ts</code> — FIFO mutation serialization and cross-tab broadcast synchronization.</li>
-                <li><code>web-app/src/checkout/payment-manager.ts</code> — pre-submit queue drain and <code>expected_amount</code> payload binding.</li>
-                <li><code>backend/purchases/services/base_ticket_basket_purchase.py</code> — shared basket lock and authoritative minor-unit amount comparison.</li>
-                <li><code>backend/payments/gateways/</code> — concrete <code>StripePaymentGateway</code>, <code>AuthorizeNetPaymentGateway</code>, <code>BeanstreamPaymentGateway</code>, and <code>ShowpassPaymentGateway</code> adapters.</li>
+                <li><code>src/notifications/poller/outbox_poller.py</code> — committed event polling and deterministic key propagation.</li>
+                <li><code>src/notifications/workers/retry_consumer.py</code> — backoff scheduling with preserved event identifiers.</li>
+                <li><code>src/notifications/dispatch/notification_dispatcher.py</code> — atomic key lease acquisition and receipt check.</li>
+                <li><code>src/notifications/adapters/</code> — concrete <code>EmailAdapter</code>, <code>PushAdapter</code>, <code>WebhookAdapter</code>, and <code>SmsAdapter</code> implementations.</li>
               </ul>
             </details>
           </div>
@@ -1008,8 +1008,8 @@
       </div>
 
       <footer class="page-footer">
-        <span>Page 1 of 3 · Multi-Tab Price Drift</span>
-        <a href="#cart-queue">Next: 2. Concurrent Cart Queueing &rarr;</a>
+        <span>Page 1 of 3 · Duplicate Alert Retries</span>
+        <a href="#quiet-hours">Next: 2. Quiet-Hours Batching &rarr;</a>
       </footer>
     </main>
   </div>

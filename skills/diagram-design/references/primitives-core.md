@@ -86,12 +86,12 @@ These six rules are **non-negotiable**. Run `python3 scripts/verify_geometry.py 
 When a concrete or high-level node wires `data-disclose` to a `[data-disclosure-panel]` drawer (`assets/template-walkthrough.html`), keep **strictly ONE `<text>` element** inside the node box. Indicate clickability via CSS border/pill hover affordance and an external `.inspect-hint` bar outside the `<svg>` — **never** a second `<text>` (`"Inspect ... +"`) inside the node:
 
 ```svg
-<g class="node-interactive" data-disclose="panel-stripe-gateway"
-   role="button" tabindex="0" aria-expanded="false" aria-controls="panel-stripe-gateway">
+<g class="node-interactive" data-disclose="panel-email-adapter"
+   role="button" tabindex="0" aria-expanded="false" aria-controls="panel-email-adapter">
   <rect x="X" y="Y" width="W" height="48" rx="6"
         fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
   <text x="CX" y="Y+28" fill="var(--color-ink)" font-size="12" font-weight="600"
-        font-family="{node-name}" letter-spacing="-0.01em" text-anchor="middle">StripePaymentGateway</text>
+        font-family="{node-name}" letter-spacing="-0.01em" text-anchor="middle">EmailAdapter</text>
 </g>
 ```
 
@@ -106,7 +106,7 @@ When a concrete or high-level node wires `data-disclose` to a `[data-disclosure-
 
 Rules:
 
-- Concise plain-English verb (`verifies`, `locks cart`) or real protocol (`HTTPS`, `SQL`), centered on segment midpoint. Never cryptic slop (`CARD K1 · 400`, `FALSE FLAGS`).
+- Concise plain-English verb (`verifies`, `claims key`) or real protocol (`HTTPS`, `SQL`), centered on segment midpoint. Never cryptic slop (`CARD K1 · 400`, `FALSE FLAGS`).
 - **Mandatory 6–10px gap** between the mask rect and the arrow stroke.
 - Never `writing-mode` vertical.
 
