@@ -72,7 +72,7 @@ Every interactive `step` figure provides native buttons for **Play, Pause, Repla
 ## Progressive disclosure vs. motion
 
 - Use **motion** (`assets/template-motion.html`) only for time-ordered steps within a **single** diagram, with strictly one `<text>` element per node box.
-- Use **progressive disclosure** (`assets/template-walkthrough.html` with `<script data-progressive-disclosure>`) for architectural walkthroughs: open with `<h1>` + `Purpose` (`[data-purpose]`), unfold understanding vertically across scrollable `[data-substep]` sections (`Step 1` baseline → `Step 2` git-diff RED failure → `Step 3` git-diff GREEN guardrail → `Step 4` unpacked concrete single-label `[data-disclose]` nodes), and reveal concrete classes, gateways, and `<details>` source anchors in `[data-disclosure-panel]`. In print and no-JS, disclosure panels remain visible so exported PDFs stay complete.
+- Use **progressive disclosure** (`assets/template-walkthrough.html` with `<script data-progressive-disclosure>`) for architectural walkthroughs: open with `<h1>` + `Purpose` (`[data-purpose]`), unfold understanding vertically across scrollable `S_1 .. S_N` `[data-substep]` sections (`S_1` baseline → `S_2 .. S_{N-1}` one conceptual delta per step in archetype palette → `S_N` unpacked concrete single-label `[data-disclose]` nodes), and reveal concrete classes, gateways, and `<details>` source anchors in `[data-disclosure-panel]`. In print and no-JS, disclosure panels remain visible so exported PDFs stay complete.
 
 ## Anti-patterns
 

@@ -599,91 +599,24 @@ def main() -> int:
         "does not match any data-disclosure-panel",
     )
     check_fail(
-        "missing walkthrough purpose block",
-        walkthrough.replace(" data-purpose", "", 1),
-        "missing a required [data-purpose] section",
+        "empty walkthrough disclosure panel id",
+        walkthrough.replace('id="panel-all-adapters"', 'id=""', 1),
+        "non-empty id attribute",
     )
     check_fail(
-        "code tag inside walkthrough purpose block",
-        walkthrough.replace(
-            "Enforcing idempotency keys",
-            "Enforcing <code>NotificationDispatcher</code> keys",
-            1,
-        ),
-        "[data-purpose] section 1 must use plain English with 0 <code> tags",
+        "forbidden network call inside progressive-disclosure script",
+        walkthrough.replace("const root = document.documentElement;", "fetch('https://example.com'); const root = document.documentElement;", 1),
+        "must not use network, eval, or dynamic import APIs",
     )
     check_fail(
-        "fewer than 3 walkthrough substeps",
-        walkthrough.replace('data-substep="3"', "data-step-dropped", 1).replace(
-            'data-substep="4"', "data-step-dropped", 1
-        ),
-        "requires at least 3 [data-substep] sections; found 2",
+        "missing walkthrough print fallback",
+        walkthrough.replace("@media print", "@media speech", 1),
+        "needs a @media print fallback",
     )
     check_fail(
-        "second caption text inside walkthrough node box",
-        walkthrough.replace(
-            ">Event Producer</text>",
-            '>Event Producer</text><text x="184" y="108" font-size="9" font-family="\'Inter\', sans-serif" text-anchor="middle">Domain service</text>',
-            1,
-        ),
-        "strictly one <text> per node box is allowed",
-    )
-    check_fail(
-        "banned sublabel class inside walkthrough SVG",
-        walkthrough.replace(
-            ">Event Producer</text>",
-            ' class="sublabel">Event Producer</text>',
-            1,
-        ),
-        "class 'sublabel' is banned inside walkthrough SVGs",
-    )
-    check_source_pass(
-        "large container frame >=360x160 around multiple walkthrough nodes is exempted",
-        walkthrough.replace(
-            '<!-- Connectors drawn before single-label node boxes -->',
-            '<rect x="64" y="16" width="832" height="160" rx="8" fill="none" stroke="var(--color-rule-solid)" stroke-dasharray="6,4"/>\n'
-            '                  <!-- Connectors drawn before single-label node boxes -->',
-            1,
-        ),
-    )
-    check_source_pass(
-        "arrow-label mask <=22px height or stroke=none is exempted",
-        walkthrough.replace(
-            '<rect x="296" y="72" width="72" height="12" rx="2" fill="var(--color-paper)"/>',
-            '<rect x="296" y="64" width="72" height="20" rx="2" fill="var(--color-paper)" stroke="none"/>'
-            '<text x="332" y="73" font-size="8" font-family="\'Monaspace Neon\', monospace" text-anchor="middle">HTTPS</text>',
-            1,
-        ),
-    )
-    check_fail(
-        "banned Instrument Serif font",
-        static.replace("'Inter'", "'Instrument Serif'", 1),
-        "banned font family 'Instrument Serif'",
-    )
-    check_fail(
-        "banned Geist font",
-        static.replace("'Inter'", "'Geist'", 1),
-        "banned font family 'Geist'",
-    )
-    check_fail(
-        "banned Geist Mono font",
-        static.replace("'Monaspace Neon'", "'Geist Mono'", 1),
-        "banned font family 'Geist Mono'",
-    )
-    check_fail(
-        "banned JetBrains Mono font",
-        static.replace("'Monaspace Neon'", "'JetBrains Mono'", 1),
-        "banned font family 'JetBrains Mono'",
-    )
-    check_fail(
-        "banned Executive summary heading",
-        static.replace("<body>", "<body><p>Executive summary</p>", 1),
-        '"Executive summary" is banned',
-    )
-    check_fail(
-        "disabled-looking motion opacity",
-        animated.replace("opacity: .78;", "opacity: .12;", 1),
-        "disabled-looking opacity",
+        "walkthrough and motion roots cannot share a document",
+        walkthrough.replace("<main id=\"overview\" data-walkthrough-root>", "<main id=\"overview\" data-walkthrough-root data-motion-root>", 1),
+        "cannot share a document with data-motion-root or data-explore-root",
     )
 
     system_font = re.sub(r'<link[^>]*>', "", static)

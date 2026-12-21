@@ -626,11 +626,11 @@
 
       <section class="purpose-block" data-purpose aria-labelledby="purpose-heading">
         <h2 id="purpose-heading" class="purpose-label">Purpose</h2>
-        <p>Prevent worker retries from sending duplicate alerts to customers when downstream delivery channels time out. Enforcing idempotency keys in one shared dispatch layer protects every delivery adapter uniformly.</p>
+        <p>Prevent worker retries from sending duplicate alerts while avoiding dropped messages when a worker crashes before send. Claiming an expiring lease and recording terminal receipts in one shared dispatcher protects every channel uniformly.</p>
       </section>
 
       <div class="walkthrough-steps">
-        <!-- Step 1: Baseline Flow -->
+        <!-- Step 1 of 5: Zero-prerequisite baseline anchor -->
         <section class="walkthrough-step" data-substep="1" aria-labelledby="substep-1-heading">
           <div class="step-rail" aria-hidden="true">
             <span class="step-badge">01</span>
@@ -638,7 +638,7 @@
           </div>
           <div class="step-body">
             <header class="step-header">
-              <span class="step-kicker">Step 1 of 4</span>
+              <span class="step-kicker">Step 1 of 5</span>
               <h2 id="substep-1-heading">Baseline Flow</h2>
             </header>
 
@@ -690,7 +690,7 @@
           </div>
         </section>
 
-        <!-- Step 2: Where It Breaks (git-diff RED) -->
+        <!-- Step 2 of 5: Failure Branch A (git-diff RED) -->
         <section class="walkthrough-step" data-substep="2" aria-labelledby="substep-2-heading">
           <div class="step-rail" aria-hidden="true">
             <span class="step-badge step-badge-removed">02</span>
@@ -698,8 +698,8 @@
           </div>
           <div class="step-body">
             <header class="step-header">
-              <span class="step-kicker step-kicker-removed">&minus; Step 2 of 4</span>
-              <h2 id="substep-2-heading">Where It Breaks</h2>
+              <span class="step-kicker step-kicker-removed">&minus; Step 2 of 5</span>
+              <h2 id="substep-2-heading">Failure Branch A: Post-Send Timeout Duplicates Alert</h2>
             </header>
 
             <div class="framing-grid" data-framing>
@@ -767,36 +767,112 @@
           </div>
         </section>
 
-        <!-- Step 3: Shared Guardrail (git-diff GREEN) -->
+        <!-- Step 3 of 5: Failure Branch B (git-diff RED) -->
         <section class="walkthrough-step" data-substep="3" aria-labelledby="substep-3-heading">
           <div class="step-rail" aria-hidden="true">
-            <span class="step-badge step-badge-added">03</span>
+            <span class="step-badge step-badge-removed">03</span>
             <span class="step-line"></span>
           </div>
           <div class="step-body">
             <header class="step-header">
-              <span class="step-kicker step-kicker-added">+ Step 3 of 4</span>
-              <h2 id="substep-3-heading">Shared Guardrail</h2>
+              <span class="step-kicker step-kicker-removed">&minus; Step 3 of 5</span>
+              <h2 id="substep-3-heading">Failure Branch B: Pre-Send Crash Strands Naive Lock</h2>
             </header>
 
             <div class="framing-grid" data-framing>
               <div class="framing-col" data-what>
                 <h3 class="framing-label">What</h3>
-                <p>A dedupe ledger claims each event key once before the shared dispatch guardrail invokes any channel.</p>
+                <p>Marking an event key permanently seen before calling the provider strands the key if the worker crashes mid-flight.</p>
               </div>
               <div class="framing-col" data-why>
                 <h3 class="framing-label">Why</h3>
-                <p>Short-circuiting already-claimed keys upstream suppresses duplicate sends across email, push, webhook, and text channels.</p>
+                <p>Subsequent retries see the orphaned lock and skip delivery even though the recipient never received the alert.</p>
+              </div>
+            </div>
+
+            <div class="diagram-card diagram-card-removed">
+              <div class="diagram-container">
+                <svg viewBox="0 0 960 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step3-title template-walkthrough-step3-desc">
+                  <title id="template-walkthrough-step3-title">Pre-send worker crash stranding a permanent key lock</title>
+                  <desc id="template-walkthrough-step3-desc">Pre-Send Crash leaves Stuck Key Flag set, causing Timeout Retry to end in Dropped Alert.</desc>
+                  <defs>
+                    <marker id="s3b-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                      <polygon points="0 0, 8 3, 0 6" fill="var(--color-muted)"/>
+                    </marker>
+                    <marker id="s3b-arrow-removed" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                      <polygon points="0 0, 8 3, 0 6" fill="var(--color-removed-border)"/>
+                    </marker>
+                  </defs>
+
+                  <rect width="100%" height="100%" fill="var(--color-paper)"/>
+
+                  <line x1="272" y1="80" x2="392" y2="80" stroke="var(--color-muted)" stroke-width="1.2" marker-end="url(#s3b-arrow)"/>
+                  <rect x="296" y="60" width="72" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="332" y="69" fill="var(--color-soft)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">publishes</text>
+
+                  <line x1="480" y1="104" x2="480" y2="168" stroke="var(--color-removed-border)" stroke-width="1.2" marker-end="url(#s3b-arrow-removed)"/>
+                  <rect x="492" y="130" width="88" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="536" y="139" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">- locks key</text>
+
+                  <line x1="272" y1="192" x2="392" y2="192" stroke="var(--color-removed-border)" stroke-width="1.2" marker-end="url(#s3b-arrow-removed)"/>
+                  <rect x="288" y="172" width="88" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="332" y="181" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">- retries job</text>
+
+                  <line x1="568" y1="192" x2="688" y2="192" stroke="var(--color-removed-border)" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#s3b-arrow-removed)"/>
+                  <rect x="584" y="172" width="88" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="628" y="181" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">- skips send</text>
+
+                  <!-- Single-text nodes -->
+                  <rect x="96" y="56" width="176" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
+                  <text x="184" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Event Producer</text>
+
+                  <rect x="392" y="56" width="176" height="48" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
+                  <text x="480" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Pre-Send Crash</text>
+
+                  <rect x="96" y="168" width="176" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
+                  <text x="184" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Timeout Retry</text>
+
+                  <rect x="392" y="168" width="176" height="48" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
+                  <text x="480" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Stuck Key Flag</text>
+
+                  <rect x="688" y="168" width="176" height="48" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
+                  <text x="776" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Dropped Alert</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 4 of 5: Shared Guardrail (git-diff GREEN) -->
+        <section class="walkthrough-step" data-substep="4" aria-labelledby="substep-4-heading">
+          <div class="step-rail" aria-hidden="true">
+            <span class="step-badge step-badge-added">04</span>
+            <span class="step-line"></span>
+          </div>
+          <div class="step-body">
+            <header class="step-header">
+              <span class="step-kicker step-kicker-added">+ Step 4 of 5</span>
+              <h2 id="substep-4-heading">Shared Guardrail: Expiring Key Lease &amp; Receipt Ledger</h2>
+            </header>
+
+            <div class="framing-grid" data-framing>
+              <div class="framing-col" data-what>
+                <h3 class="framing-label">What</h3>
+                <p>A shared gate claims a short-lived key lease before send and writes a terminal receipt only after delivery succeeds.</p>
+              </div>
+              <div class="framing-col" data-why>
+                <h3 class="framing-label">Why</h3>
+                <p>Completed receipts suppress duplicate retries while expired pre-send leases let crashed jobs recover safely.</p>
               </div>
             </div>
 
             <div class="diagram-card diagram-card-added">
               <div class="diagram-container">
-                <svg viewBox="0 0 960 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step3-title template-walkthrough-step3-desc">
-                  <title id="template-walkthrough-step3-title">Shared dedupe ledger and dispatch guardrail</title>
-                  <desc id="template-walkthrough-step3-desc">Event Producer and Timeout Retry pass through Dedupe Ledger before Dispatch Guardrail sends to Channel.</desc>
+                <svg viewBox="0 0 960 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step4-title template-walkthrough-step4-desc">
+                  <title id="template-walkthrough-step4-title">Shared expiring lease and receipt ledger guardrail</title>
+                  <desc id="template-walkthrough-step4-desc">Event Producer and Timeout Retry pass through Expiring Key Lease and Receipt Guardrail before sending to Channel.</desc>
                   <defs>
-                    <marker id="s3-arrow-added" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                    <marker id="s4g-arrow-added" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
                       <polygon points="0 0, 8 3, 0 6" fill="var(--color-added-border)"/>
                     </marker>
                   </defs>
@@ -804,19 +880,19 @@
                   <rect width="100%" height="100%" fill="var(--color-paper)"/>
 
                   <!-- Guardrail connectors -->
-                  <path d="M 216 80 H 384 A 8 8 0 0 1 392 88 V 112" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s3-arrow-added)"/>
+                  <path d="M 216 80 H 384 A 8 8 0 0 1 392 88 V 112" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4g-arrow-added)"/>
                   <rect x="252" y="60" width="96" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="300" y="69" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ claims key</text>
+                  <text x="300" y="69" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ claims ttl</text>
 
-                  <path d="M 216 192 H 384 A 8 8 0 0 0 392 184 V 160" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s3-arrow-added)"/>
+                  <path d="M 216 192 H 384 A 8 8 0 0 0 392 184 V 160" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4g-arrow-added)"/>
                   <rect x="252" y="200" width="96" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="300" y="209" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ skips seen</text>
+                  <text x="300" y="209" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ checks key</text>
 
-                  <line x1="472" y1="136" x2="568" y2="136" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s3-arrow-added)"/>
+                  <line x1="472" y1="136" x2="568" y2="136" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4g-arrow-added)"/>
                   <rect x="484" y="116" width="72" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="520" y="125" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ verified</text>
+                  <text x="520" y="125" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ leased</text>
 
-                  <line x1="752" y1="136" x2="816" y2="136" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s3-arrow-added)"/>
+                  <line x1="752" y1="136" x2="816" y2="136" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4g-arrow-added)"/>
                   <rect x="756" y="116" width="56" height="12" rx="2" fill="var(--color-paper)"/>
                   <text x="784" y="125" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ sends</text>
 
@@ -828,10 +904,10 @@
                   <text x="140" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Timeout Retry</text>
 
                   <rect x="312" y="112" width="160" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                  <text x="392" y="140" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Dedupe Ledger</text>
+                  <text x="392" y="140" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Expiring Lease</text>
 
                   <rect x="568" y="112" width="184" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                  <text x="660" y="140" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Dispatch Guardrail</text>
+                  <text x="660" y="140" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Receipt Guardrail</text>
 
                   <rect x="816" y="112" width="112" height="48" rx="6" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1"/>
                   <text x="872" y="140" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Channel</text>
@@ -841,16 +917,16 @@
           </div>
         </section>
 
-        <!-- Step 4: Concrete Components & Interactive Inspection -->
-        <section class="walkthrough-step" data-substep="4" aria-labelledby="substep-4-heading">
+        <!-- Step 5 of 5: Terminal Leaf Code Refinement & Interactive Inspection -->
+        <section class="walkthrough-step" data-substep="5" aria-labelledby="substep-5-heading">
           <div class="step-rail" aria-hidden="true">
-            <span class="step-badge">04</span>
+            <span class="step-badge">05</span>
             <span class="step-line"></span>
           </div>
           <div class="step-body" data-disclosure-group>
             <header class="step-header">
-              <span class="step-kicker">Step 4 of 4</span>
-              <h2 id="substep-4-heading">Concrete Components &amp; Interactive Inspection</h2>
+              <span class="step-kicker">Step 5 of 5</span>
+              <h2 id="substep-5-heading">Concrete Components &amp; Interactive Inspection</h2>
             </header>
 
             <div class="framing-grid" data-framing>
@@ -870,11 +946,11 @@
                 <span class="inspect-pill">Interactive nodes</span>
               </div>
               <div class="diagram-container">
-                <svg viewBox="0 0 960 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step4-title template-walkthrough-step4-desc">
-                  <title id="template-walkthrough-step4-title">Concrete dispatch services and delivery adapters</title>
-                  <desc id="template-walkthrough-step4-desc">OutboxPoller and RetryConsumer feed NotificationDispatcher ahead of EmailAdapter, PushAdapter, WebhookAdapter, and SmsAdapter.</desc>
+                <svg viewBox="0 0 960 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step5-title template-walkthrough-step5-desc">
+                  <title id="template-walkthrough-step5-title">Concrete dispatch services and delivery adapters</title>
+                  <desc id="template-walkthrough-step5-desc">OutboxPoller and RetryConsumer feed NotificationDispatcher ahead of EmailAdapter, PushAdapter, WebhookAdapter, and SmsAdapter.</desc>
                   <defs>
-                    <marker id="s4-arrow-added" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                    <marker id="s5-arrow-added" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
                       <polygon points="0 0, 8 3, 0 6" fill="var(--color-added-border)"/>
                     </marker>
                   </defs>
@@ -882,48 +958,48 @@
                   <rect width="100%" height="100%" fill="var(--color-paper)"/>
 
                   <!-- Orthogonal fanned connectors drawn before boxes -->
-                  <path d="M 256 104 H 292 A 8 8 0 0 1 300 112 V 140 A 8 8 0 0 0 308 148 H 344" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4-arrow-added)"/>
-                  <path d="M 256 216 H 292 A 8 8 0 0 0 300 208 V 180 A 8 8 0 0 1 308 172 H 344" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4-arrow-added)"/>
+                  <path d="M 256 104 H 292 A 8 8 0 0 1 300 112 V 140 A 8 8 0 0 0 308 148 H 344" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
+                  <path d="M 256 216 H 292 A 8 8 0 0 0 300 208 V 180 A 8 8 0 0 1 308 172 H 344" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
 
-                  <path d="M 600 140 H 636 A 8 8 0 0 0 644 132 V 60 A 8 8 0 0 1 652 52 H 700" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4-arrow-added)"/>
-                  <path d="M 600 152 H 652 A 8 8 0 0 0 660 144 V 128 A 8 8 0 0 1 668 120 H 700" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4-arrow-added)"/>
-                  <path d="M 600 168 H 652 A 8 8 0 0 1 660 176 V 192 A 8 8 0 0 0 668 200 H 700" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4-arrow-added)"/>
-                  <path d="M 600 180 H 636 A 8 8 0 0 1 644 188 V 260 A 8 8 0 0 0 652 268 H 700" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4-arrow-added)"/>
+                  <path d="M 600 140 H 636 A 8 8 0 0 0 644 132 V 60 A 8 8 0 0 1 652 52 H 700" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
+                  <path d="M 600 152 H 652 A 8 8 0 0 0 660 144 V 128 A 8 8 0 0 1 668 120 H 700" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
+                  <path d="M 600 168 H 652 A 8 8 0 0 1 660 176 V 192 A 8 8 0 0 0 668 200 H 700" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
+                  <path d="M 600 180 H 636 A 8 8 0 0 1 644 188 V 260 A 8 8 0 0 0 652 268 H 700" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
 
-                  <!-- Clickable single-label nodes (strictly ONE <text> per node box; zero inner captions) -->
+                  <!-- Clickable single-label nodes (strictly ONE <text> per node box; Monaspace Neon at S_N) -->
                   <g class="node-interactive" data-disclose="panel-event-consumers" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-event-consumers">
                     <rect x="48" y="80" width="208" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1.2"/>
-                    <text x="152" y="108" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">OutboxPoller</text>
+                    <text x="152" y="108" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">OutboxPoller</text>
                   </g>
 
                   <g class="node-interactive" data-disclose="panel-event-consumers" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-event-consumers">
                     <rect x="48" y="192" width="208" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1.2"/>
-                    <text x="152" y="220" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">RetryConsumer</text>
+                    <text x="152" y="220" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">RetryConsumer</text>
                   </g>
 
                   <g class="node-interactive" data-disclose="panel-dispatch-core" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-dispatch-core">
                     <rect x="344" y="128" width="256" height="64" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                    <text x="472" y="164" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">NotificationDispatcher</text>
+                    <text x="472" y="164" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">NotificationDispatcher</text>
                   </g>
 
                   <g class="node-interactive" data-disclose="panel-all-adapters" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-adapters">
                     <rect x="700" y="28" width="220" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                    <text x="810" y="56" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">EmailAdapter</text>
+                    <text x="810" y="56" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">EmailAdapter</text>
                   </g>
 
                   <g class="node-interactive" data-disclose="panel-all-adapters" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-adapters">
                     <rect x="700" y="96" width="220" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                    <text x="810" y="124" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">PushAdapter</text>
+                    <text x="810" y="124" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">PushAdapter</text>
                   </g>
 
                   <g class="node-interactive" data-disclose="panel-all-adapters" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-adapters">
                     <rect x="700" y="176" width="220" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                    <text x="810" y="204" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">WebhookAdapter</text>
+                    <text x="810" y="204" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">WebhookAdapter</text>
                   </g>
 
                   <g class="node-interactive" data-disclose="panel-all-adapters" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-adapters">
                     <rect x="700" y="244" width="220" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                    <text x="810" y="272" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">SmsAdapter</text>
+                    <text x="810" y="272" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">SmsAdapter</text>
                   </g>
                 </svg>
               </div>
