@@ -267,7 +267,7 @@ class DiagramParser(HTMLParser):
                 self.explore_statuses.append(data)
             if tag == "input" and data.get("type", "").lower() == "checkbox" and "data-filter" in data:
                 self.explore_filters.append(data["data-filter"])
-            if tag == "svg" and self._svg_depth == 0:
+            if tag == "svg" and self._svg_depth == 0 and data.get("aria-hidden", "").casefold() != "true":
                 self.explore_svgs += 1
             if tag == "g" and self._svg_depth:
                 if "data-node" in data:

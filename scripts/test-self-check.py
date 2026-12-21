@@ -593,6 +593,23 @@ def main() -> int:
     walkthrough_template = ASSET_DIR / "template-walkthrough.html"
     check_pass("shipped walkthrough template", walkthrough_template)
     walkthrough = walkthrough_template.read_text(encoding="utf-8")
+    for required_hook in ("data-prompt-panel", "data-prompt-toggle", "data-broad-prompt", "data-copy-all-prompts"):
+        if required_hook not in walkthrough:
+            failures.append(f"template-walkthrough.html missing {required_hook}")
+        if required_hook not in explore:
+            failures.append(f"template-explore.html missing {required_hook}")
+    motion_source = TEMPLATE.read_text(encoding="utf-8")
+    for required_hook in ("data-prompt-panel", "data-prompt-toggle", "data-broad-prompt", "data-copy-all-prompts"):
+        if required_hook not in motion_source:
+            failures.append(f"template-motion.html missing {required_hook}")
+    check_source_pass(
+        "explore root ignores aria-hidden decorative icon SVG",
+        explore.replace(
+            '<header class="page-heading">',
+            '<header class="page-heading"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 2h12v12H2z"/></svg>',
+            1,
+        ),
+    )
     check_fail(
         "broken walkthrough disclosure target",
         walkthrough.replace('data-disclose="panel-all-adapters"', 'data-disclose="missing-panel"', 1),
