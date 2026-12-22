@@ -506,34 +506,412 @@
       if (!staticOverride) {
         const promptPanel = document.querySelector('[data-prompt-panel]');
         if (promptPanel) {
+          const panelRoot = document.documentElement;
           const toggleButtons = Array.from(document.querySelectorAll('[data-prompt-toggle]'));
           const closeButtons = Array.from(promptPanel.querySelectorAll('[data-prompt-close]'));
           const cardsContainer = promptPanel.querySelector('[data-prompt-cards]');
           const emptyHint = promptPanel.querySelector('[data-prompt-empty]');
           const countLabel = promptPanel.querySelector('[data-prompt-count]');
+          const broadContextBar = promptPanel.querySelector('[data-broad-context]');
           const broadInput = promptPanel.querySelector('[data-broad-prompt]');
           const copyAllBtn = promptPanel.querySelector('[data-copy-all-prompts]');
           const feedbackEl = promptPanel.querySelector('[data-copy-feedback]');
           const SVG_NS = 'http://www.w3.org/2000/svg';
           const WINDOW_NAME_PREFIX = '__pdPromptStore:';
+          const STOP_WORDS = new Set([
+            'how', 'the', 'and', 'for', 'with', 'from', 'into', 'onto', 'work',
+            'works', 'flow', 'flows', 'page', 'pages', 'html', 'now', 'our', 'via',
+          ]);
+
+          function collapseWs(value) {
+            return String(value || '').replace(/\s+/g, ' ').trim();
+          }
+
+          function safeDecodePath(pathname) {
+            try {
+              return decodeURIComponent(pathname || '');
+            } catch (_e) {
+              return String(pathname || '');
+            }
+          }
+
+          function basenameOfPath(pathValue) {
+            const clean = String(pathValue || '').split('#')[0].split('?')[0];
+            const parts = clean.split('/').filter(Boolean);
+            return parts.length > 0 ? parts[parts.length - 1] : 'index.html';
+          }
+
+          function shortenText(value, maxLen) {
+            const clean = collapseWs(value);
+            if (clean.length <= maxLen) return clean;
+            return `${clean.slice(0, Math.max(1, maxLen - 1)).trimEnd()}…`;
+          }
+
+          const currentFilePath =
+            location.protocol === 'file:'
+              ? safeDecodePath(location.pathname)
+              : String(location.href || '').split('#')[0];
+          const currentFileName = basenameOfPath(currentFilePath);
+          const currentH1 = collapseWs(document.querySelector('h1')?.textContent || '');
+          const activeSuiteLink = document.querySelector('.suite-nav a[aria-current="page"]');
+          const pageLabel = collapseWs(
+            activeSuiteLink?.textContent || document.title || currentH1 || currentFileName
+          );
 
           const explicitSuite =
-            docRoot.dataset.suiteKey ||
+            panelRoot.dataset.suiteKey ||
             (document.body && document.body.dataset.suiteKey) ||
             promptPanel.dataset.suiteKey ||
             document.querySelector('[data-suite-key]')?.getAttribute('data-suite-key') ||
             '';
-          const derivedSuite = decodeURIComponent(location.pathname || 'default')
-            .replace(/\/pages\/[^/]+$/, '')
-            .replace(/\/[^/]+$/, '') || 'default';
-          const storageKey = `pd-prompt:v1:${explicitSuite || derivedSuite}`;
-          const pageLabel = (document.querySelector('h1')?.textContent || document.title || '').trim();
+          const derivedSuite =
+            safeDecodePath(location.pathname || 'default')
+              .replace(/\/pages\/[^/]+$/, '')
+              .replace(/\/[^/]+$/, '') || 'default';
+          const suiteId = explicitSuite || derivedSuite;
+          const storageKey = `pd-prompt:v1:${suiteId}`;
+          const legacyDashStorageKey = `pd-prompt-v1:${suiteId}`;
 
+          let hasLegacyDashAlias = false;
           let lastCardCreatedAt = 0;
           let lastConsumedQuote = '';
           let activeSelectionConsumed = false;
           let feedbackTimer = 0;
           let cardSeq = 0;
+
+          function tokenizeForMatch(text) {
+            return collapseWs(text)
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, ' ')
+              .split(' ')
+              .map((tok) => (tok.length > 4 && tok.endsWith('s') ? tok.slice(0, -1) : tok))
+              .filter((tok) => tok.length >= 3 && !STOP_WORDS.has(tok));
+          }
+
+          function collectSuiteNavEntries() {
+            const anchors = Array.from(document.querySelectorAll('.suite-nav a[href]'));
+            return anchors.map((a) => {
+              const rawHref = (a.getAttribute('href') || '').trim();
+              const navText = collapseWs(a.textContent || '');
+              const isHashOnly = rawHref.startsWith('#');
+              const resolvedPath = isHashOnly
+                ? currentFilePath
+                : a.protocol === 'file:'
+                  ? safeDecodePath(a.pathname)
+                  : String(a.href || '').split('#')[0];
+              const resolvedName = basenameOfPath(resolvedPath);
+              const hashAnchor = isHashOnly
+                ? rawHref.slice(1)
+                : String(a.hash || '').replace(/^#/, '');
+              return {
+                rawHref,
+                navText,
+                isHashOnly,
+                filePath: resolvedPath,
+                fileName: resolvedName,
+                anchorId: hashAnchor,
+                tokens: tokenizeForMatch(`${navText} ${resolvedName.replace(/\.html?$/i, '')}`),
+              };
+            });
+          }
+
+          const suiteNavEntries = collectSuiteNavEntries();
+
+          function matchSuiteNavEntry(rawPage) {
+            const clean = collapseWs(rawPage);
+            if (!clean || suiteNavEntries.length === 0) return null;
+            const lower = clean.toLowerCase();
+
+            for (const entry of suiteNavEntries) {
+              if (
+                entry.navText.toLowerCase() === lower ||
+                entry.fileName.toLowerCase() === lower
+              ) {
+                return entry;
+              }
+            }
+
+            for (const entry of suiteNavEntries) {
+              const navLower = entry.navText.toLowerCase();
+              if (navLower.length >= 4 && (lower.includes(navLower) || navLower.includes(lower))) {
+                return entry;
+              }
+            }
+
+            const queryTokens = new Set(tokenizeForMatch(clean));
+            if (queryTokens.size > 0) {
+              let bestEntry = null;
+              let bestScore = 0;
+              for (const entry of suiteNavEntries) {
+                const uniqueEntryTokens = new Set(entry.tokens);
+                let score = 0;
+                queryTokens.forEach((tok) => {
+                  if (uniqueEntryTokens.has(tok)) score += 1;
+                });
+                if (score > bestScore) {
+                  bestScore = score;
+                  bestEntry = entry;
+                }
+              }
+              if (bestEntry && bestScore >= 2) {
+                return bestEntry;
+              }
+            }
+
+            if (/\b(?:overview|walkthrough\s+suite|suite|hub|tldr)\b/i.test(clean)) {
+              const hub = suiteNavEntries.find(
+                (entry) =>
+                  entry.fileName === 'index.html' ||
+                  /(?:overview|tldr|walkthrough)\.html?$/i.test(entry.fileName) ||
+                  /^overview\b/i.test(entry.navText)
+              );
+              if (hub) return hub;
+            }
+
+            return null;
+          }
+
+          function toElement(node) {
+            if (!node) return null;
+            return node.nodeType === 1 ? node : node.parentElement;
+          }
+
+          function extractElementContext(el) {
+            if (!el || typeof el.closest !== 'function') {
+              return { section: '', shortSection: '', anchorId: '' };
+            }
+
+            const substep = el.closest('[data-substep]');
+            if (substep) {
+              const kicker = collapseWs(substep.querySelector('.step-kicker')?.textContent || '');
+              const stepHeading = substep.querySelector('.step-header h2, h2');
+              const h2Text = collapseWs(stepHeading?.textContent || '');
+              const stepPrefix =
+                kicker || (substep.dataset.substep ? `Step ${substep.dataset.substep}` : '');
+              const baseParts = [stepPrefix, h2Text].filter(Boolean);
+              let section = baseParts.join(' · ');
+              let shortSection =
+                stepPrefix && h2Text ? `${stepPrefix} · ${shortenText(h2Text, 34)}` : section;
+              let anchorId = stepHeading?.id || substep.id || '';
+
+              const drawer = el.closest('[data-disclosure-panel]');
+              const sourceAnchors = el.closest('details.source-anchors, details');
+              const svgEl = el.closest('svg');
+              const whatCol = el.closest('[data-what]');
+              const whyCol = el.closest('[data-why]');
+
+              if (drawer) {
+                const drawerHeading = collapseWs(drawer.querySelector('h4, h3')?.textContent || '');
+                const drawerSuffix = drawerHeading ? `Drawer: ${drawerHeading}` : 'Drawer';
+                section = section ? `${section} · ${drawerSuffix}` : drawerSuffix;
+                shortSection = stepPrefix ? `${stepPrefix} · ${drawerSuffix}` : drawerSuffix;
+                if (drawer.id) anchorId = drawer.id;
+              } else if (sourceAnchors) {
+                section = section ? `${section} · Source anchors` : 'Source anchors';
+                shortSection = stepPrefix ? `${stepPrefix} · Source anchors` : 'Source anchors';
+                if (sourceAnchors.id) anchorId = sourceAnchors.id;
+              } else if (svgEl) {
+                section = section ? `${section} · Diagram` : 'Diagram';
+                shortSection = stepPrefix ? `${stepPrefix} · Diagram` : 'Diagram';
+              } else if (whatCol) {
+                section = section ? `${section} · What` : 'What';
+                shortSection = stepPrefix ? `${stepPrefix} · What` : 'What';
+              } else if (whyCol) {
+                section = section ? `${section} · Why` : 'Why';
+                shortSection = stepPrefix ? `${stepPrefix} · Why` : 'Why';
+              }
+
+              return { section, shortSection, anchorId };
+            }
+
+            const purposeEl = el.closest('[data-purpose]');
+            if (purposeEl) {
+              const purposeAnchor = purposeEl.id || purposeEl.querySelector('[id]')?.id || '';
+              return { section: 'Purpose', shortSection: 'Purpose', anchorId: purposeAnchor };
+            }
+
+            const detailRow = el.closest('[data-detail]');
+            if (detailRow) {
+              const dtText = collapseWs(
+                detailRow.querySelector('dt')?.textContent || detailRow.dataset.detail || ''
+              );
+              let nearestH2 = '';
+              const dl = detailRow.closest('dl');
+              const prev = dl?.previousElementSibling;
+              if (prev && /^H[23]$/.test(prev.tagName)) {
+                nearestH2 = collapseWs(prev.textContent || '');
+              }
+              const section = [nearestH2, dtText].filter(Boolean).join(' · ');
+              return {
+                section,
+                shortSection: section,
+                anchorId: detailRow.id || prev?.id || '',
+              };
+            }
+
+            if (el.closest('[data-what]')) {
+              return { section: 'What', shortSection: 'What', anchorId: '' };
+            }
+            if (el.closest('[data-why]')) {
+              return { section: 'Why', shortSection: 'Why', anchorId: '' };
+            }
+
+            const svgEl = el.closest('svg');
+            if (svgEl) {
+              const svgTitle = collapseWs(svgEl.querySelector('title')?.textContent || '');
+              const label = svgTitle ? `Diagram: ${svgTitle}` : 'Diagram';
+              return { section: label, shortSection: svgTitle || 'Diagram', anchorId: '' };
+            }
+
+            const sectionEl = el.closest('section, article, main');
+            if (sectionEl) {
+              const heading = sectionEl.querySelector('h2, h3');
+              const hText = collapseWs(heading?.textContent || '');
+              if (hText) {
+                return {
+                  section: hText,
+                  shortSection: shortenText(hText, 38),
+                  anchorId: heading?.id || sectionEl.id || '',
+                };
+              }
+            }
+
+            return { section: '', shortSection: '', anchorId: '' };
+          }
+
+          function extractSelectionContext(sel) {
+            let startNode = sel ? sel.anchorNode : null;
+            if (sel && sel.rangeCount > 0) {
+              startNode = sel.getRangeAt(0).startContainer || startNode;
+            }
+            const el = toElement(startNode);
+            const { section, shortSection, anchorId } = extractElementContext(el);
+            return {
+              filePath: currentFilePath,
+              fileName: currentFileName,
+              page: pageLabel,
+              h1: currentH1,
+              section,
+              shortSection,
+              anchorId,
+            };
+          }
+
+          function inferCurrentPageSection(quote) {
+            const lines = String(quote || '')
+              .split('\n')
+              .map((line) => collapseWs(line))
+              .filter((line) => line.length >= 2);
+            if (lines.length === 0) return { section: '', shortSection: '', anchorId: '' };
+            const selectorGroups = [
+              '[data-disclosure-panel]',
+              'details.source-anchors',
+              '[data-substep] svg',
+              '[data-what]',
+              '[data-why]',
+              '[data-substep]',
+              '[data-purpose]',
+              '[data-detail]',
+              'main svg',
+            ];
+            for (const selGroup of selectorGroups) {
+              for (const scope of document.querySelectorAll(selGroup)) {
+                const hay = collapseWs(scope.textContent || '');
+                if (lines.every((line) => hay.includes(line))) {
+                  return extractElementContext(scope);
+                }
+              }
+            }
+            return { section: '', shortSection: '', anchorId: '' };
+          }
+
+          function hydrateLegacyCard(rawCard) {
+            const card = {
+              id: rawCard.id,
+              quote: rawCard.quote,
+              note: rawCard.note || '',
+              page: collapseWs(rawCard.page || ''),
+              h1: collapseWs(rawCard.h1 || ''),
+              filePath: String(rawCard.filePath || '').trim(),
+              fileName: String(rawCard.fileName || '').trim(),
+              section: collapseWs(rawCard.section || ''),
+              shortSection: collapseWs(rawCard.shortSection || ''),
+              anchorId: String(rawCard.anchorId || '').trim(),
+            };
+            let changed = false;
+
+            const normPage = card.page.toLowerCase();
+            const isCurrentPage =
+              (card.filePath && card.filePath === currentFilePath) ||
+              (!card.filePath &&
+                normPage &&
+                (normPage === pageLabel.toLowerCase() ||
+                  (currentH1 && normPage === currentH1.toLowerCase()) ||
+                  normPage === collapseWs(document.title).toLowerCase()));
+
+            if (isCurrentPage) {
+              if (card.filePath !== currentFilePath) {
+                card.filePath = currentFilePath;
+                changed = true;
+              }
+              if (card.fileName !== currentFileName) {
+                card.fileName = currentFileName;
+                changed = true;
+              }
+              if (!card.h1 && currentH1) {
+                card.h1 = currentH1;
+                changed = true;
+              }
+              if (!card.page || (currentH1 && card.page === currentH1 && pageLabel !== currentH1)) {
+                card.page = pageLabel;
+                changed = true;
+              }
+              if (!card.section) {
+                const inferred = inferCurrentPageSection(card.quote);
+                if (inferred.section) {
+                  card.section = inferred.section;
+                  card.shortSection = inferred.shortSection || inferred.section;
+                  if (!card.anchorId && inferred.anchorId) card.anchorId = inferred.anchorId;
+                  changed = true;
+                }
+              }
+            } else if (!card.filePath && card.page) {
+              const matched = matchSuiteNavEntry(card.page);
+              if (matched) {
+                card.filePath = matched.filePath;
+                card.fileName = matched.fileName;
+                if (!card.anchorId && matched.anchorId) {
+                  card.anchorId = matched.anchorId;
+                }
+                if (
+                  matched.navText &&
+                  card.page.toLowerCase() !== matched.navText.toLowerCase() &&
+                  !card.h1
+                ) {
+                  card.h1 = card.page;
+                  card.page = matched.navText;
+                }
+                changed = true;
+              }
+            }
+
+            if (card.filePath && !card.fileName) {
+              card.fileName = basenameOfPath(card.filePath);
+              changed = true;
+            }
+            if (!card.page && card.fileName) {
+              const byFile = suiteNavEntries.find(
+                (e) => e.filePath === card.filePath || e.fileName === card.fileName
+              );
+              card.page = byFile?.navText || card.fileName;
+              changed = true;
+            }
+            if (card.section && !card.shortSection) {
+              card.shortSection = shortenText(card.section, 42);
+            }
+
+            return { card, changed };
+          }
 
           function readWindowStore() {
             try {
@@ -566,6 +944,12 @@
                     quote: c.quote,
                     note: typeof c.note === 'string' ? c.note : '',
                     page: typeof c.page === 'string' ? c.page : '',
+                    h1: typeof c.h1 === 'string' ? c.h1 : '',
+                    filePath: typeof c.filePath === 'string' ? c.filePath : '',
+                    fileName: typeof c.fileName === 'string' ? c.fileName : '',
+                    section: typeof c.section === 'string' ? c.section : '',
+                    shortSection: typeof c.shortSection === 'string' ? c.shortSection : '',
+                    anchorId: typeof c.anchorId === 'string' ? c.anchorId : '',
                   }))
               : [];
             return {
@@ -577,19 +961,61 @@
             };
           }
 
+          function pickNewerState(a, b) {
+            if (!a) return b;
+            if (!b) return a;
+            const aHasContent = a.cards.length > 0 || Boolean(a.broadPrompt.trim());
+            const bHasContent = b.cards.length > 0 || Boolean(b.broadPrompt.trim());
+            if (b.updatedAt === 0 && bHasContent && a.updatedAt > 0) return b;
+            if (a.updatedAt === 0 && aHasContent && b.updatedAt > 0) return a;
+            if (b.updatedAt !== a.updatedAt) return b.updatedAt > a.updatedAt ? b : a;
+            return bHasContent && !aHasContent ? b : a;
+          }
+
           function loadState() {
-            let fromLocal = null;
+            let fromPrimary = null;
+            let fromAlias = null;
             try {
-              const raw = window.localStorage.getItem(storageKey);
-              if (raw) fromLocal = normalizeState(JSON.parse(raw));
+              const rawPrimary = window.localStorage.getItem(storageKey);
+              if (rawPrimary) fromPrimary = normalizeState(JSON.parse(rawPrimary));
             } catch (_e) {
-              fromLocal = null;
+              fromPrimary = null;
             }
-            const fromWin = normalizeState(readWindowStore()[storageKey]);
-            if (fromLocal && fromWin) {
-              return fromWin.updatedAt > fromLocal.updatedAt ? fromWin : fromLocal;
+            try {
+              const rawAlias = window.localStorage.getItem(legacyDashStorageKey);
+              hasLegacyDashAlias = rawAlias !== null;
+              if (rawAlias) fromAlias = normalizeState(JSON.parse(rawAlias));
+            } catch (_e) {
+              fromAlias = null;
             }
-            return fromLocal || fromWin || { version: 1, updatedAt: 0, open: false, broadPrompt: '', cards: [] };
+            const winStore = readWindowStore();
+            const fromWinPrimary = normalizeState(winStore[storageKey]);
+            const fromWinAlias = normalizeState(winStore[legacyDashStorageKey]);
+            const fromLocal = pickNewerState(fromPrimary, fromAlias);
+            const fromWin = pickNewerState(fromWinPrimary, fromWinAlias);
+            const chosen =
+              pickNewerState(fromLocal, fromWin) ||
+              { version: 1, updatedAt: 0, open: false, broadPrompt: '', cards: [] };
+
+            let didHydrate = false;
+            chosen.cards = chosen.cards.map((c) => {
+              const { card, changed } = hydrateLegacyCard(c);
+              if (changed) didHydrate = true;
+              return card;
+            });
+            if (didHydrate) {
+              chosen.updatedAt = Date.now();
+              try {
+                window.localStorage.setItem(storageKey, JSON.stringify(chosen));
+                if (hasLegacyDashAlias) {
+                  window.localStorage.setItem(legacyDashStorageKey, JSON.stringify(chosen));
+                }
+              } catch (_e) {
+                /* Fallback persisted in window.name below */
+              }
+              writeWindowStore(chosen);
+            }
+            return chosen;
           }
 
           let state = loadState();
@@ -598,6 +1024,9 @@
             state.updatedAt = Date.now();
             try {
               window.localStorage.setItem(storageKey, JSON.stringify(state));
+              if (hasLegacyDashAlias) {
+                window.localStorage.setItem(legacyDashStorageKey, JSON.stringify(state));
+              }
             } catch (_e) {
               /* Fallback persisted in window.name below */
             }
@@ -619,21 +1048,67 @@
               .join('\n');
           }
 
+          function formatCardSourceLine(card) {
+            const pathPart = card.filePath || card.fileName || '';
+            const metaParts = [];
+            if (card.page) metaParts.push('`' + card.page + '`');
+            if (card.section) metaParts.push('`' + card.section + '`');
+            if (pathPart && metaParts.length > 0) {
+              return 'Source: `' + pathPart + '` (' + metaParts.join(' · ') + ')';
+            }
+            if (pathPart) {
+              return 'Source: `' + pathPart + '`';
+            }
+            if (metaParts.length > 0) {
+              return 'Source: ' + metaParts.join(' · ');
+            }
+            return '';
+          }
+
           function formatCardMarkdown(card) {
+            const sourceLine = formatCardSourceLine(card);
             const quoted = formatBlockquote(card.quote);
+            const headerAndQuote = sourceLine ? `${sourceLine}\n${quoted}` : quoted;
             const note = String(card.note || '').trim();
-            return note ? `${quoted}\n\n${note}` : quoted;
+            return note ? `${headerAndQuote}\n\n${note}` : headerAndQuote;
+          }
+
+          function formatContextHeader(validCards) {
+            const titleSummary =
+              currentH1 && currentH1 !== pageLabel
+                ? `${pageLabel} — ${currentH1}`
+                : pageLabel || currentH1 || currentFileName;
+            const lines = [
+              'Context:',
+              '- Active HTML page: `' + currentFilePath + '` (`' + titleSummary + '`)',
+            ];
+            const referencedPaths = Array.from(
+              new Set(
+                validCards
+                  .map((c) => c.filePath)
+                  .filter((p) => Boolean(p) && p !== currentFilePath)
+              )
+            );
+            if (referencedPaths.length > 0) {
+              const formattedRefs = referencedPaths.map((p) => '`' + p + '`').join(', ');
+              lines.push('- Referenced HTML pages: ' + formattedRefs);
+            }
+            return lines.join('\n');
           }
 
           function formatAllMarkdown() {
-            const blocks = state.cards
-              .filter((c) => String(c.quote || '').trim().length > 0)
-              .map(formatCardMarkdown);
+            const validCards = state.cards.filter((c) => String(c.quote || '').trim().length > 0);
+            const blocks = validCards.map(formatCardMarkdown);
             const broad = String(state.broadPrompt || '').trim();
-            const parts = [];
-            if (blocks.length > 0) parts.push(blocks.join('\n\n---\n\n'));
-            if (broad) parts.push(broad);
-            return parts.join('\n\n');
+            if (blocks.length === 0 && !broad) return '';
+            const contextHeader = formatContextHeader(validCards);
+            if (blocks.length === 0) {
+              return `${contextHeader}\n\n---\n\n${broad}`;
+            }
+            const body = blocks.join('\n\n---\n\n');
+            return broad
+              ? `${contextHeader}\n\n${body}\n\n---\n\n${broad}`
+              : `${contextHeader}\n\n${body}`;
           }
 
           function execCommandCopy(text) {
@@ -665,7 +1140,7 @@
 
           function copyText(text) {
             if (!text) return Promise.resolve(false);
-            docRoot.dataset.lastCopiedPrompt = text;
+            panelRoot.dataset.lastCopiedPrompt = text;
             if (location.protocol === 'file:') {
               const syncOk = execCommandCopy(text);
               if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -715,9 +1190,9 @@
             const count = state.cards.length;
             promptPanel.hidden = !state.open;
             if (state.open) {
-              docRoot.dataset.promptOpen = 'true';
+              panelRoot.dataset.promptOpen = 'true';
             } else {
-              delete docRoot.dataset.promptOpen;
+              delete panelRoot.dataset.promptOpen;
             }
             toggleButtons.forEach((btn) => {
               btn.hidden = false;
@@ -731,6 +1206,23 @@
             if (emptyHint) {
               emptyHint.hidden = count > 0;
             }
+            if (broadContextBar) {
+              const extraPaths = Array.from(
+                new Set(
+                  state.cards
+                    .map((c) => c.filePath)
+                    .filter((p) => Boolean(p) && p !== currentFilePath)
+                )
+              );
+              if (extraPaths.length > 0) {
+                const suffix = extraPaths.length === 1 ? '1 page' : `${extraPaths.length} pages`;
+                broadContextBar.textContent = `Context: ${currentFileName} + ${suffix}`;
+                broadContextBar.title = `Active HTML page: ${currentFilePath}\nReferenced HTML pages: ${extraPaths.join(', ')}`;
+              } else {
+                broadContextBar.textContent = `Context: ${currentFileName}`;
+                broadContextBar.title = `Active HTML page: ${currentFilePath}`;
+              }
+            }
             if (state.open) {
               promptPanel.querySelectorAll('.prompt-card-input').forEach((ta) => autoResize(ta, 44, 192));
               autoResize(broadInput, 60, 160);
@@ -743,17 +1235,105 @@
             syncChrome();
           }
 
+          function resolveCardHref(card) {
+            if (card.filePath && card.filePath === currentFilePath) {
+              return card.anchorId ? `#${card.anchorId}` : '#';
+            }
+            const navMatch = suiteNavEntries.find(
+              (entry) =>
+                (card.filePath && entry.filePath === card.filePath) ||
+                (card.fileName && entry.fileName === card.fileName)
+            );
+            if (navMatch && navMatch.rawHref) {
+              const baseHref = navMatch.rawHref.split('#')[0];
+              if (!baseHref) {
+                return card.anchorId ? `#${card.anchorId}` : navMatch.rawHref;
+              }
+              return card.anchorId ? `${baseHref}#${card.anchorId}` : baseHref;
+            }
+            if (card.filePath && /^https?:\/\//i.test(card.filePath)) {
+              return card.anchorId ? `${card.filePath}#${card.anchorId}` : card.filePath;
+            }
+            return '';
+          }
+
+          function jumpToAnchorOnCurrentPage(anchorId) {
+            if (!anchorId) {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              return;
+            }
+            const target = document.getElementById(anchorId);
+            if (!target) return;
+            const hiddenPanel = target.matches('[data-disclosure-panel]')
+              ? target
+              : target.closest('[data-disclosure-panel]');
+            if (hiddenPanel && hiddenPanel.hidden) {
+              const trigger = document.querySelector(`[data-disclose="${CSS.escape(hiddenPanel.id)}"]`);
+              if (trigger) {
+                trigger.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+              }
+              if (hiddenPanel.hidden) hiddenPanel.hidden = false;
+            }
+            const closedDetails = target.matches('details') ? target : target.closest('details');
+            if (closedDetails && !closedDetails.open) {
+              closedDetails.open = true;
+            }
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+
+          function formatCardContextLabel(card) {
+            const left = card.page || card.fileName || pageLabel;
+            const right = card.shortSection || card.section || card.fileName || '';
+            if (right && right.toLowerCase() !== left.toLowerCase()) {
+              return `${left} · ${right}`;
+            }
+            return left;
+          }
+
+          function formatCardContextTooltip(card) {
+            const parts = [];
+            if (card.filePath) parts.push(card.filePath);
+            else if (card.fileName) parts.push(card.fileName);
+            if (card.page) parts.push(card.page);
+            if (card.section) parts.push(card.section);
+            return parts.join(' — ');
+          }
+
+          function buildCardContextElement(card) {
+            const href = resolveCardHref(card);
+            const ctxEl = document.createElement(href ? 'a' : 'div');
+            ctxEl.className = 'prompt-card-context';
+            ctxEl.setAttribute('data-card-context', '');
+            ctxEl.textContent = formatCardContextLabel(card);
+            const tooltip = formatCardContextTooltip(card);
+            if (tooltip) ctxEl.title = tooltip;
+            if (href) {
+              ctxEl.setAttribute('href', href);
+              ctxEl.addEventListener('click', (event) => {
+                saveState();
+                if (!card.filePath || card.filePath === currentFilePath || href.startsWith('#')) {
+                  event.preventDefault();
+                  jumpToAnchorOnCurrentPage(card.anchorId);
+                }
+              });
+            }
+            return ctxEl;
+          }
+
           function buildCardElement(card) {
             const article = document.createElement('article');
             article.className = 'prompt-card';
             article.setAttribute('data-prompt-card', '');
             article.dataset.cardId = card.id;
 
+            const ctxEl = buildCardContextElement(card);
+
             const quoteEl = document.createElement('blockquote');
             quoteEl.className = 'prompt-card-quote';
             quoteEl.setAttribute('data-card-quote', '');
             quoteEl.textContent = card.quote;
-            if (card.page) quoteEl.title = card.page;
+            const tooltip = formatCardContextTooltip(card);
+            if (tooltip) quoteEl.title = tooltip;
 
             const inputEl = document.createElement('textarea');
             inputEl.className = 'prompt-card-input';
@@ -814,6 +1394,7 @@
 
             actionsEl.appendChild(copyBtn);
             actionsEl.appendChild(deleteBtn);
+            article.appendChild(ctxEl);
             article.appendChild(quoteEl);
             article.appendChild(inputEl);
             article.appendChild(actionsEl);
@@ -843,11 +1424,6 @@
             });
           }
 
-          function toElement(node) {
-            if (!node) return null;
-            return node.nodeType === 1 ? node : node.parentElement;
-          }
-
           function isIgnoredNode(node) {
             const el = toElement(node);
             if (!el || typeof el.closest !== 'function') return false;
@@ -873,26 +1449,39 @@
             const quote = cleanSelectionText(sel.toString());
             if (quote.length < 2) return;
             const now = Date.now();
-            docRoot.dataset.promptSelectionAt = String(now);
+            panelRoot.dataset.promptSelectionAt = String(now);
             if (activeSelectionConsumed && quote === lastConsumedQuote) return;
 
             activeSelectionConsumed = true;
             lastConsumedQuote = quote;
+            const ctx = extractSelectionContext(sel);
             const lastCard = state.cards.length > 0 ? state.cards[state.cards.length - 1] : null;
             const canCoalesce =
               Boolean(lastCard) &&
               now - lastCardCreatedAt < 450 &&
               String(lastCard.note || '').trim() === '' &&
+              lastCard.filePath === ctx.filePath &&
               (quote.includes(lastCard.quote) || lastCard.quote.includes(quote));
 
             if (canCoalesce && lastCard && cardsContainer) {
               lastCard.quote = quote;
+              if (ctx.section) {
+                lastCard.section = ctx.section;
+                lastCard.shortSection = ctx.shortSection;
+              }
+              if (ctx.anchorId) lastCard.anchorId = ctx.anchorId;
               lastCardCreatedAt = now;
               state.open = true;
               saveState();
               syncChrome();
               const existingEl = cardsContainer.querySelector(`[data-card-id="${CSS.escape(lastCard.id)}"]`);
               if (existingEl) {
+                const cEl = existingEl.querySelector('[data-card-context]');
+                if (cEl) {
+                  cEl.textContent = formatCardContextLabel(lastCard);
+                  const tip = formatCardContextTooltip(lastCard);
+                  if (tip) cEl.title = tip;
+                }
                 const qEl = existingEl.querySelector('[data-card-quote]');
                 if (qEl) qEl.textContent = quote;
                 const inEl = existingEl.querySelector('[data-card-input]');
@@ -905,7 +1494,13 @@
               id: `card-${now}-${++cardSeq}`,
               quote,
               note: '',
-              page: pageLabel,
+              page: ctx.page,
+              h1: ctx.h1,
+              filePath: ctx.filePath,
+              fileName: ctx.fileName,
+              section: ctx.section,
+              shortSection: ctx.shortSection,
+              anchorId: ctx.anchorId,
             };
             state.cards.push(newCard);
             state.open = true;
@@ -980,11 +1575,32 @@
           });
 
           window.addEventListener('storage', (event) => {
-            if (event.key === storageKey) {
+            if (event.key === storageKey || event.key === legacyDashStorageKey) {
               state = loadState();
               renderAllCards();
             }
           });
+
+          if (location.hash && location.hash.length > 1) {
+            const initialHashTarget = safeDecodePath(location.hash.slice(1));
+            const hashEl = document.getElementById(initialHashTarget);
+            if (hashEl) {
+              const hashPanel = hashEl.matches('[data-disclosure-panel]')
+                ? hashEl
+                : hashEl.closest('[data-disclosure-panel]');
+              if (hashPanel && hashPanel.hidden) {
+                const hashTrigger = document.querySelector(
+                  `[data-disclose="${CSS.escape(hashPanel.id)}"]`
+                );
+                if (hashTrigger) {
+                  hashTrigger.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+                }
+                if (hashPanel.hidden) hashPanel.hidden = false;
+              }
+              const hashDetails = hashEl.matches('details') ? hashEl : hashEl.closest('details');
+              if (hashDetails && !hashDetails.open) hashDetails.open = true;
+            }
+          }
 
           renderAllCards();
         }
