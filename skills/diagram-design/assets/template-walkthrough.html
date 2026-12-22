@@ -958,7 +958,7 @@
       </section>
 
       <div class="walkthrough-steps">
-        <!-- Step 1 of 5: Zero-prerequisite baseline anchor -->
+        <!-- Step 1 of 5: Layer stack (type-layers.md) — Zero-prerequisite baseline stack -->
         <section class="walkthrough-step" data-substep="1" aria-labelledby="substep-1-heading">
           <div class="step-rail" aria-hidden="true">
             <span class="step-badge">01</span>
@@ -967,58 +967,57 @@
           <div class="step-body">
             <header class="step-header">
               <span class="step-kicker">Step 1 of 5</span>
-              <h2 id="substep-1-heading">Baseline Flow</h2>
+              <h2 id="substep-1-heading">Baseline Four-Layer Delivery Stack</h2>
             </header>
 
             <div class="framing-grid" data-framing>
               <div class="framing-col" data-what>
                 <h3 class="framing-label">What</h3>
-                <p>An application service publishes a domain event to the worker, which delivers an alert through a channel.</p>
+                <p>Notification delivery traverses four stacked layers from application event publishers down through durable queues and workers to external transports.</p>
               </div>
               <div class="framing-col" data-why>
                 <h3 class="framing-label">Why</h3>
-                <p>Tracing the healthy three-node path clarifies where event retries enter before any external delivery runs.</p>
+                <p>Mapping the vertical stack first shows that background workers sit directly above external transports with no shared deduplication layer.</p>
               </div>
             </div>
 
             <div class="diagram-card">
               <div class="diagram-container">
-                <svg viewBox="0 0 960 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step1-title template-walkthrough-step1-desc">
-                  <title id="template-walkthrough-step1-title">Baseline three-node notification flow</title>
-                  <desc id="template-walkthrough-step1-desc">Event Producer publishes an alert event to Dispatch Worker, which sends it through Delivery Channel.</desc>
-                  <defs>
-                    <marker id="s1-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                      <polygon points="0 0, 8 3, 0 6" fill="var(--color-muted)"/>
-                    </marker>
-                  </defs>
+                <svg viewBox="0 0 960 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step1-title template-walkthrough-step1-desc">
+                  <title id="template-walkthrough-step1-title">Baseline four-layer notification delivery stack</title>
+                  <desc id="template-walkthrough-step1-desc">Layer stack ordered from L4 Application Event Publishers through L3 Durable Outbox and Retry Queue and L2 Notification Worker Pool down to L1 External Channel Transports.</desc>
 
                   <rect width="100%" height="100%" fill="var(--color-paper)"/>
 
-                  <!-- Connectors drawn before single-label node boxes -->
-                  <line x1="272" y1="92" x2="392" y2="92" stroke="var(--color-muted)" stroke-width="1.2" marker-end="url(#s1-arrow)"/>
-                  <rect x="296" y="72" width="72" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="332" y="81" fill="var(--color-soft)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">publishes</text>
+                  <!-- Left-margin direction axis (type-layers.md: outside stacked bands) -->
+                  <text x="68" y="44" fill="var(--color-muted)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.12em" text-anchor="middle">INGRESS</text>
+                  <line x1="68" y1="56" x2="68" y2="224" stroke="var(--color-rule-solid)" stroke-width="1"/>
+                  <polygon points="64,220 72,220 68,228" fill="var(--color-muted)"/>
+                  <text x="68" y="244" fill="var(--color-muted)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.12em" text-anchor="middle">TRANSPORT</text>
 
-                  <line x1="568" y1="92" x2="688" y2="92" stroke="var(--color-muted)" stroke-width="1.2" marker-end="url(#s1-arrow)"/>
-                  <rect x="592" y="72" width="72" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="628" y="81" fill="var(--color-soft)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">delivers</text>
+                  <!-- Left-margin layer indices outside bands (x=128) + full-width horizontal bands (x=144, width=768, 1 <text> per band) -->
+                  <text x="128" y="60" fill="var(--color-muted)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.12em" text-anchor="end">L4</text>
+                  <rect x="144" y="32" width="768" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
+                  <text x="528" y="60" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Application Event Publishers</text>
 
-                  <!-- Single-text nodes (strictly ONE <text> per node box) -->
-                  <rect x="96" y="68" width="176" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
-                  <text x="184" y="96" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Event Producer</text>
+                  <text x="128" y="116" fill="var(--color-muted)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.12em" text-anchor="end">L3</text>
+                  <rect x="144" y="88" width="768" height="48" rx="6" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1"/>
+                  <text x="528" y="116" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Durable Outbox &amp; Retry Queue</text>
 
-                  <rect x="392" y="68" width="176" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
-                  <text x="480" y="96" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Dispatch Worker</text>
+                  <text x="128" y="172" fill="var(--color-muted)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.12em" text-anchor="end">L2</text>
+                  <rect x="144" y="144" width="768" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
+                  <text x="528" y="172" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Notification Worker Pool</text>
 
-                  <rect x="688" y="68" width="176" height="48" rx="6" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1"/>
-                  <text x="776" y="96" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Delivery Channel</text>
+                  <text x="128" y="228" fill="var(--color-muted)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.12em" text-anchor="end">L1</text>
+                  <rect x="144" y="200" width="768" height="48" rx="6" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1"/>
+                  <text x="528" y="228" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">External Channel Transports</text>
                 </svg>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Step 2 of 5: Failure Branch A (git-diff RED) -->
+        <!-- Step 2 of 5: Layer stack (type-layers.md) — Broken naive boolean layer seam (git-diff RED) -->
         <section class="walkthrough-step" data-substep="2" aria-labelledby="substep-2-heading">
           <div class="step-rail" aria-hidden="true">
             <span class="step-badge step-badge-removed">02</span>
@@ -1027,75 +1026,60 @@
           <div class="step-body">
             <header class="step-header">
               <span class="step-kicker step-kicker-removed">&minus; Step 2 of 5</span>
-              <h2 id="substep-2-heading">Failure Branch A: Post-Send Timeout Duplicates Alert</h2>
+              <h2 id="substep-2-heading">Broken Layer Seam: Naive Boolean Key Flag</h2>
             </header>
 
             <div class="framing-grid" data-framing>
               <div class="framing-col" data-what>
                 <h3 class="framing-label">What</h3>
-                <p>A queue timeout triggers a worker retry while the first delivery attempt already succeeded downstream.</p>
+                <p>Inserting a static boolean seen-flag layer beneath the worker pool either omits pre-send locking or strands crashed keys permanently.</p>
               </div>
               <div class="framing-col" data-why>
                 <h3 class="framing-label">Why</h3>
-                <p>Without recording delivery keys before external calls, every retry dispatches a duplicate alert to the recipient.</p>
+                <p>A timeless boolean layer cannot distinguish an in-flight worker that crashed before send from a transport call that already succeeded.</p>
               </div>
             </div>
 
             <div class="diagram-card diagram-card-removed">
               <div class="diagram-container">
-                <svg viewBox="0 0 960 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step2-title template-walkthrough-step2-desc">
-                  <title id="template-walkthrough-step2-title">Unchecked worker retry causing duplicate alert</title>
-                  <desc id="template-walkthrough-step2-desc">Timeout Retry redelivers a job to Dispatch Worker without an idempotency check, producing a Duplicate Alert.</desc>
-                  <defs>
-                    <marker id="s2-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                      <polygon points="0 0, 8 3, 0 6" fill="var(--color-muted)"/>
-                    </marker>
-                    <marker id="s2-arrow-removed" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                      <polygon points="0 0, 8 3, 0 6" fill="var(--color-removed-border)"/>
-                    </marker>
-                  </defs>
+                <svg viewBox="0 0 960 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step2-title template-walkthrough-step2-desc">
+                  <title id="template-walkthrough-step2-title">Naive boolean key layer inserted into delivery stack</title>
+                  <desc id="template-walkthrough-step2-desc">Five-band layer stack preserving x and width while highlighting L2 Naive Permanent Key Flag in git-diff red between workers and external transports.</desc>
 
                   <rect width="100%" height="100%" fill="var(--color-paper)"/>
 
-                  <!-- Baseline + broken-path connectors -->
-                  <line x1="272" y1="80" x2="392" y2="80" stroke="var(--color-removed-border)" stroke-width="1.2" marker-end="url(#s2-arrow-removed)"/>
-                  <rect x="288" y="60" width="88" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="332" y="69" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">- no key</text>
+                  <text x="68" y="44" fill="var(--color-muted)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.12em" text-anchor="middle">INGRESS</text>
+                  <line x1="68" y1="56" x2="68" y2="280" stroke="var(--color-rule-solid)" stroke-width="1"/>
+                  <polygon points="64,276 72,276 68,284" fill="var(--color-muted)"/>
+                  <text x="68" y="300" fill="var(--color-muted)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.12em" text-anchor="middle">TRANSPORT</text>
 
-                  <line x1="568" y1="80" x2="688" y2="80" stroke="var(--color-muted)" stroke-width="1.2" marker-end="url(#s2-arrow)"/>
-                  <rect x="592" y="60" width="72" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="628" y="69" fill="var(--color-soft)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">delivers</text>
+                  <!-- Same x=144, width=768 band anchor as Step 1, adding strictly 1 conceptual delta band at L2 -->
+                  <text x="128" y="60" fill="var(--color-muted)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.12em" text-anchor="end">L5</text>
+                  <rect x="144" y="32" width="768" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
+                  <text x="528" y="60" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Application Event Publishers</text>
 
-                  <path d="M 272 192 H 444 A 8 8 0 0 0 452 184 V 104" fill="none" stroke="var(--color-removed-border)" stroke-width="1.2" marker-end="url(#s2-arrow-removed)"/>
-                  <rect x="308" y="172" width="104" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="360" y="181" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">- retries job</text>
+                  <text x="128" y="116" fill="var(--color-muted)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.12em" text-anchor="end">L4</text>
+                  <rect x="144" y="88" width="768" height="48" rx="6" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1"/>
+                  <text x="528" y="116" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Durable Outbox &amp; Retry Queue</text>
 
-                  <path d="M 508 104 V 184 A 8 8 0 0 0 516 192 H 688" fill="none" stroke="var(--color-removed-border)" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#s2-arrow-removed)"/>
-                  <rect x="548" y="172" width="104" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="600" y="181" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">- duplicate</text>
+                  <text x="128" y="172" fill="var(--color-muted)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.12em" text-anchor="end">L3</text>
+                  <rect x="144" y="144" width="768" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
+                  <text x="528" y="172" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Notification Worker Pool</text>
 
-                  <!-- Single-text nodes -->
-                  <rect x="96" y="56" width="176" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
-                  <text x="184" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Event Producer</text>
+                  <text x="128" y="228" fill="var(--color-removed)" font-size="8" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.12em" text-anchor="end">L2</text>
+                  <rect x="144" y="200" width="768" height="48" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.3"/>
+                  <text x="528" y="228" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Naive Permanent Key Flag</text>
 
-                  <rect x="392" y="56" width="176" height="48" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
-                  <text x="480" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Dispatch Worker</text>
-
-                  <rect x="688" y="56" width="176" height="48" rx="6" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1"/>
-                  <text x="776" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Delivery Channel</text>
-
-                  <rect x="96" y="168" width="176" height="48" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
-                  <text x="184" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Timeout Retry</text>
-
-                  <rect x="688" y="168" width="176" height="48" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
-                  <text x="776" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Duplicate Alert</text>
+                  <text x="128" y="284" fill="var(--color-muted)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.12em" text-anchor="end">L1</text>
+                  <rect x="144" y="256" width="768" height="48" rx="6" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1"/>
+                  <text x="528" y="284" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">External Channel Transports</text>
                 </svg>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Step 3 of 5: Failure Branch B (git-diff RED) -->
+        <!-- Step 3 of 5: Sequence diagram (type-sequence.md) — Runtime trigger & retry races (git-diff RED) -->
         <section class="walkthrough-step" data-substep="3" aria-labelledby="substep-3-heading">
           <div class="step-rail" aria-hidden="true">
             <span class="step-badge step-badge-removed">03</span>
@@ -1104,74 +1088,98 @@
           <div class="step-body">
             <header class="step-header">
               <span class="step-kicker step-kicker-removed">&minus; Step 3 of 5</span>
-              <h2 id="substep-3-heading">Failure Branch B: Pre-Send Crash Strands Naive Lock</h2>
+              <h2 id="substep-3-heading">Runtime Sequence: Timeout Duplicate vs. Crash Drop</h2>
             </header>
 
             <div class="framing-grid" data-framing>
               <div class="framing-col" data-what>
                 <h3 class="framing-label">What</h3>
-                <p>Marking an event key permanently seen before calling the provider strands the key if the worker crashes mid-flight.</p>
+                <p>When a queue trigger replays an unacknowledged job, missing pre-send leases duplicate alerts while permanent pre-send flags drop crashed jobs.</p>
               </div>
               <div class="framing-col" data-why>
                 <h3 class="framing-label">Why</h3>
-                <p>Subsequent retries see the orphaned lock and skip delivery even though the recipient never received the alert.</p>
+                <p>Tracing actor lifelines over time exposes why delivery timing defeats both naive ordering choices.</p>
               </div>
             </div>
 
             <div class="diagram-card diagram-card-removed">
               <div class="diagram-container">
-                <svg viewBox="0 0 960 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step3-title template-walkthrough-step3-desc">
-                  <title id="template-walkthrough-step3-title">Pre-send worker crash stranding a permanent key lock</title>
-                  <desc id="template-walkthrough-step3-desc">Pre-Send Crash leaves Stuck Key Flag set, causing Timeout Retry to end in Dropped Alert.</desc>
+                <svg viewBox="0 0 960 392" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step3-title template-walkthrough-step3-desc">
+                  <title id="template-walkthrough-step3-title">Runtime sequence of duplicate retry and crash drop races</title>
+                  <desc id="template-walkthrough-step3-desc">Sequence diagram across Retry Queue, Dispatch Worker, Key Ledger, and Channel Provider with an ALT fragment showing post-send timeout duplicate delivery versus pre-send crash drop.</desc>
                   <defs>
-                    <marker id="s3b-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                    <marker id="s3-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
                       <polygon points="0 0, 8 3, 0 6" fill="var(--color-muted)"/>
                     </marker>
-                    <marker id="s3b-arrow-removed" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                    <marker id="s3-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                      <polygon points="0 0, 8 3, 0 6" fill="var(--color-link)"/>
+                    </marker>
+                    <marker id="s3-arrow-removed" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
                       <polygon points="0 0, 8 3, 0 6" fill="var(--color-removed-border)"/>
                     </marker>
                   </defs>
 
                   <rect width="100%" height="100%" fill="var(--color-paper)"/>
 
-                  <line x1="272" y1="80" x2="392" y2="80" stroke="var(--color-muted)" stroke-width="1.2" marker-end="url(#s3b-arrow)"/>
-                  <rect x="296" y="60" width="72" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="332" y="69" fill="var(--color-soft)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">publishes</text>
+                  <!-- Lifelines (cx = 144, 368, 592, 816) -->
+                  <line x1="144" y1="80" x2="144" y2="364" stroke="var(--color-rule-solid)" stroke-width="1" stroke-dasharray="3,3"/>
+                  <line x1="368" y1="80" x2="368" y2="364" stroke="var(--color-rule-solid)" stroke-width="1" stroke-dasharray="3,3"/>
+                  <line x1="592" y1="80" x2="592" y2="364" stroke="var(--color-rule-solid)" stroke-width="1" stroke-dasharray="3,3"/>
+                  <line x1="816" y1="80" x2="816" y2="364" stroke="var(--color-rule-solid)" stroke-width="1" stroke-dasharray="3,3"/>
 
-                  <line x1="480" y1="104" x2="480" y2="168" stroke="var(--color-removed-border)" stroke-width="1.2" marker-end="url(#s3b-arrow-removed)"/>
-                  <rect x="492" y="130" width="88" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="536" y="139" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">- locks key</text>
+                  <!-- Worker activation bar -->
+                  <rect x="364" y="108" width="8" height="236" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="0.8"/>
 
-                  <line x1="272" y1="192" x2="392" y2="192" stroke="var(--color-removed-border)" stroke-width="1.2" marker-end="url(#s3b-arrow-removed)"/>
-                  <rect x="288" y="172" width="88" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="332" y="181" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">- retries job</text>
+                  <!-- ALT combined fragment (type-sequence.md: spans participating lifelines 144..816 with >=12px inset) -->
+                  <rect x="124" y="136" width="712" height="216" rx="4" fill="var(--color-removed-tint)" stroke="var(--color-rule-solid)" stroke-width="1"/>
+                  <rect x="124" y="136" width="40" height="16" rx="2" fill="var(--color-paper)" stroke="var(--color-rule-solid)" stroke-width="1"/>
+                  <text x="144" y="147" fill="var(--color-muted)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.12em" text-anchor="middle">ALT</text>
+                  <text x="136" y="166" fill="var(--color-muted)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.04em">[no lease, ack times out]</text>
+                  <line x1="132" y1="252" x2="828" y2="252" stroke="var(--color-rule-solid)" stroke-width="1" stroke-dasharray="4,3"/>
+                  <text x="136" y="270" fill="var(--color-muted)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.04em">[else: crash after flag]</text>
 
-                  <line x1="568" y1="192" x2="688" y2="192" stroke="var(--color-removed-border)" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#s3b-arrow-removed)"/>
-                  <rect x="584" y="172" width="88" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="628" y="181" fill="var(--color-removed)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">- skips send</text>
+                  <!-- Time-ordered messages (top -> down) -->
+                  <line x1="144" y1="116" x2="364" y2="116" stroke="var(--color-link)" stroke-width="1.2" marker-end="url(#s3-arrow-link)"/>
+                  <line x1="372" y1="196" x2="816" y2="196" stroke="var(--color-muted)" stroke-width="1.2" marker-end="url(#s3-arrow)"/>
+                  <line x1="144" y1="232" x2="816" y2="232" stroke="var(--color-removed-border)" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#s3-arrow-removed)"/>
+                  <line x1="372" y1="300" x2="592" y2="300" stroke="var(--color-removed-border)" stroke-width="1.3" marker-end="url(#s3-arrow-removed)"/>
+                  <line x1="144" y1="336" x2="364" y2="336" stroke="var(--color-removed-border)" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#s3-arrow-removed)"/>
 
-                  <!-- Single-text nodes -->
-                  <rect x="96" y="56" width="176" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
-                  <text x="184" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Event Producer</text>
+                  <!-- Masked message labels placed in clear inter-lifeline spans -->
+                  <rect x="184" y="100" width="140" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="254" y="109" fill="var(--color-link)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.04em" text-anchor="middle">1. poll(event_key)</text>
 
-                  <rect x="392" y="56" width="176" height="48" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
-                  <text x="480" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Pre-Send Crash</text>
+                  <rect x="644" y="180" width="120" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="704" y="189" fill="var(--color-muted)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.04em" text-anchor="middle">2. send(alert)</text>
 
-                  <rect x="96" y="168" width="176" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
-                  <text x="184" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Timeout Retry</text>
+                  <rect x="628" y="216" width="152" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="704" y="225" fill="var(--color-removed)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.04em" text-anchor="middle">- retry duplicates send</text>
 
-                  <rect x="392" y="168" width="176" height="48" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
-                  <text x="480" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Stuck Key Flag</text>
+                  <rect x="408" y="284" width="148" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="482" y="293" fill="var(--color-removed)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.04em" text-anchor="middle">- set seen=1 (crashes)</text>
 
-                  <rect x="688" y="168" width="176" height="48" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
-                  <text x="776" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Dropped Alert</text>
+                  <rect x="180" y="320" width="148" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="254" y="329" fill="var(--color-removed)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.04em" text-anchor="middle">- retry drops alert</text>
+
+                  <!-- Single-text actor header boxes (strictly ONE <text> per actor box) -->
+                  <rect x="64" y="32" width="160" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
+                  <text x="144" y="60" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Retry Queue</text>
+
+                  <rect x="288" y="32" width="160" height="48" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
+                  <text x="368" y="60" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Dispatch Worker</text>
+
+                  <rect x="512" y="32" width="160" height="48" rx="6" fill="var(--color-removed-surface)" stroke="var(--color-removed-border)" stroke-width="1.2"/>
+                  <text x="592" y="60" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Key Ledger</text>
+
+                  <rect x="736" y="32" width="160" height="48" rx="6" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1"/>
+                  <text x="816" y="60" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Channel Provider</text>
                 </svg>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Step 4 of 5: Shared Guardrail (git-diff GREEN) -->
+        <!-- Step 4 of 5: Sequence diagram (type-sequence.md) — Guarded lease & receipt protocol (git-diff GREEN) -->
         <section class="walkthrough-step" data-substep="4" aria-labelledby="substep-4-heading">
           <div class="step-rail" aria-hidden="true">
             <span class="step-badge step-badge-added">04</span>
@@ -1180,26 +1188,32 @@
           <div class="step-body">
             <header class="step-header">
               <span class="step-kicker step-kicker-added">+ Step 4 of 5</span>
-              <h2 id="substep-4-heading">Shared Guardrail: Expiring Key Lease &amp; Receipt Ledger</h2>
+              <h2 id="substep-4-heading">Guarded Sequence: Expiring Key Lease &amp; Terminal Receipt</h2>
             </header>
 
             <div class="framing-grid" data-framing>
               <div class="framing-col" data-what>
                 <h3 class="framing-label">What</h3>
-                <p>A shared gate claims a short-lived key lease before send and writes a terminal receipt only after delivery succeeds.</p>
+                <p>The worker claims an expiring lease in the key ledger before calling the provider and records a permanent receipt after success.</p>
               </div>
               <div class="framing-col" data-why>
                 <h3 class="framing-label">Why</h3>
-                <p>Completed receipts suppress duplicate retries while expired pre-send leases let crashed jobs recover safely.</p>
+                <p>Committed receipts short-circuit post-send retries while expired pre-send leases let crashed jobs recover safely.</p>
               </div>
             </div>
 
             <div class="diagram-card diagram-card-added">
               <div class="diagram-container">
-                <svg viewBox="0 0 960 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step4-title template-walkthrough-step4-desc">
-                  <title id="template-walkthrough-step4-title">Shared expiring lease and receipt ledger guardrail</title>
-                  <desc id="template-walkthrough-step4-desc">Event Producer and Timeout Retry pass through Expiring Key Lease and Receipt Guardrail before sending to Channel.</desc>
+                <svg viewBox="0 0 960 368" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step4-title template-walkthrough-step4-desc">
+                  <title id="template-walkthrough-step4-title">Guarded sequence with expiring lease and receipt</title>
+                  <desc id="template-walkthrough-step4-desc">Sequence diagram preserving the same four actor lifelines while adding pre-send TTL lease acquisition and post-200 terminal receipt persistence.</desc>
                   <defs>
+                    <marker id="s4g-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                      <polygon points="0 0, 8 3, 0 6" fill="var(--color-muted)"/>
+                    </marker>
+                    <marker id="s4g-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                      <polygon points="0 0, 8 3, 0 6" fill="var(--color-link)"/>
+                    </marker>
                     <marker id="s4g-arrow-added" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
                       <polygon points="0 0, 8 3, 0 6" fill="var(--color-added-border)"/>
                     </marker>
@@ -1207,45 +1221,63 @@
 
                   <rect width="100%" height="100%" fill="var(--color-paper)"/>
 
-                  <!-- Guardrail connectors -->
-                  <path d="M 216 80 H 384 A 8 8 0 0 1 392 88 V 112" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4g-arrow-added)"/>
-                  <rect x="252" y="60" width="96" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="300" y="69" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ claims ttl</text>
+                  <!-- Exact same actor lifeline x-columns (144, 368, 592, 816) preserved from Step 3 -->
+                  <line x1="144" y1="80" x2="144" y2="344" stroke="var(--color-rule-solid)" stroke-width="1" stroke-dasharray="3,3"/>
+                  <line x1="368" y1="80" x2="368" y2="344" stroke="var(--color-rule-solid)" stroke-width="1" stroke-dasharray="3,3"/>
+                  <line x1="592" y1="80" x2="592" y2="344" stroke="var(--color-rule-solid)" stroke-width="1" stroke-dasharray="3,3"/>
+                  <line x1="816" y1="80" x2="816" y2="344" stroke="var(--color-rule-solid)" stroke-width="1" stroke-dasharray="3,3"/>
 
-                  <path d="M 216 192 H 384 A 8 8 0 0 0 392 184 V 160" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4g-arrow-added)"/>
-                  <rect x="252" y="200" width="96" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="300" y="209" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ checks key</text>
+                  <!-- Activation bars -->
+                  <rect x="364" y="108" width="8" height="224" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="0.8"/>
+                  <rect x="588" y="152" width="8" height="20" fill="var(--color-added-tint)" stroke="var(--color-added-border)" stroke-width="0.8"/>
+                  <rect x="812" y="196" width="8" height="48" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="0.8"/>
+                  <rect x="588" y="280" width="8" height="20" fill="var(--color-added-tint)" stroke="var(--color-added-border)" stroke-width="0.8"/>
 
-                  <line x1="472" y1="136" x2="568" y2="136" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4g-arrow-added)"/>
-                  <rect x="484" y="116" width="72" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="520" y="125" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ leased</text>
+                  <!-- Guarded message exchange (top -> down; dashed returns keep filled markers per type-sequence.md) -->
+                  <line x1="144" y1="116" x2="364" y2="116" stroke="var(--color-link)" stroke-width="1.2" marker-end="url(#s4g-arrow-link)"/>
+                  <line x1="372" y1="160" x2="588" y2="160" stroke="var(--color-added-border)" stroke-width="1.3" marker-end="url(#s4g-arrow-added)"/>
+                  <line x1="372" y1="200" x2="812" y2="200" stroke="var(--color-muted)" stroke-width="1.2" marker-end="url(#s4g-arrow)"/>
+                  <line x1="812" y1="240" x2="372" y2="240" stroke="var(--color-muted)" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#s4g-arrow)"/>
+                  <line x1="372" y1="288" x2="588" y2="288" stroke="var(--color-added-border)" stroke-width="1.3" marker-end="url(#s4g-arrow-added)"/>
+                  <line x1="364" y1="324" x2="144" y2="324" stroke="var(--color-added-border)" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#s4g-arrow-added)"/>
 
-                  <line x1="752" y1="136" x2="816" y2="136" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s4g-arrow-added)"/>
-                  <rect x="756" y="116" width="56" height="12" rx="2" fill="var(--color-paper)"/>
-                  <text x="784" y="125" fill="var(--color-added)" font-size="9" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">+ sends</text>
+                  <rect x="184" y="100" width="140" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="254" y="109" fill="var(--color-link)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.04em" text-anchor="middle">1. poll(event_key)</text>
 
-                  <!-- Single-text nodes -->
-                  <rect x="64" y="56" width="152" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
-                  <text x="140" y="84" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Event Producer</text>
+                  <rect x="408" y="144" width="144" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="480" y="153" fill="var(--color-added)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.04em" text-anchor="middle">+ 2. claimLease(ttl)</text>
 
-                  <rect x="64" y="168" width="152" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
-                  <text x="140" y="196" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Timeout Retry</text>
+                  <rect x="644" y="184" width="120" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="704" y="193" fill="var(--color-muted)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.04em" text-anchor="middle">3. send(alert)</text>
 
-                  <rect x="312" y="112" width="160" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                  <text x="392" y="140" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Expiring Lease</text>
+                  <rect x="640" y="224" width="128" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="704" y="233" fill="var(--color-muted)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.04em" text-anchor="middle">200 message_id</text>
 
-                  <rect x="568" y="112" width="184" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                  <text x="660" y="140" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Receipt Guardrail</text>
+                  <rect x="404" y="272" width="152" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="480" y="281" fill="var(--color-added)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.04em" text-anchor="middle">+ 4. writeReceipt(id)</text>
 
-                  <rect x="816" y="112" width="112" height="48" rx="6" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1"/>
-                  <text x="872" y="140" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Channel</text>
+                  <rect x="184" y="308" width="140" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="254" y="317" fill="var(--color-added)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.04em" text-anchor="middle">+ ack (deduped)</text>
+
+                  <!-- Single-text actor header boxes -->
+                  <rect x="64" y="32" width="160" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1"/>
+                  <text x="144" y="60" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Retry Queue</text>
+
+                  <rect x="288" y="32" width="160" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
+                  <text x="368" y="60" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Dispatch Worker</text>
+
+                  <rect x="512" y="32" width="160" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
+                  <text x="592" y="60" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Key Ledger</text>
+
+                  <rect x="736" y="32" width="160" height="48" rx="6" fill="var(--color-paper-2)" stroke="var(--color-muted)" stroke-width="1"/>
+                  <text x="816" y="60" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Inter Variable', 'Inter', sans-serif" letter-spacing="-0.01em" text-anchor="middle">Channel Provider</text>
                 </svg>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Step 5 of 5: Terminal Leaf Code Refinement & Interactive Inspection -->
+        <!-- Step 5 of 5: Zoned Architecture (type-architecture.md) — Concrete Components & Interactive Inspection -->
         <section class="walkthrough-step" data-substep="5" aria-labelledby="substep-5-heading">
           <div class="step-rail" aria-hidden="true">
             <span class="step-badge">05</span>
@@ -1260,11 +1292,11 @@
             <div class="framing-grid" data-framing>
               <div class="framing-col" data-what>
                 <h3 class="framing-label">What</h3>
-                <p>The shared guardrail unpacks into concrete queue consumers, the central notification dispatcher, and all four channel adapters.</p>
+                <p>The stack layers and sequence actors unpack into concrete queue consumers, the central lease dispatcher and receipt store, and four channel adapters.</p>
               </div>
               <div class="framing-col" data-why>
                 <h3 class="framing-label">Why</h3>
-                <p>Placing key claims in the central dispatcher guarantees every delivery adapter inherits identical retry protection without duplicate code.</p>
+                <p>Enforcing key leases in one shared dispatch boundary guarantees every transport adapter inherits identical retry protection without duplicate code.</p>
               </div>
             </div>
 
@@ -1274,9 +1306,9 @@
                 <span class="inspect-pill">Interactive nodes</span>
               </div>
               <div class="diagram-container">
-                <svg viewBox="0 0 960 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step5-title template-walkthrough-step5-desc">
-                  <title id="template-walkthrough-step5-title">Concrete dispatch services and delivery adapters</title>
-                  <desc id="template-walkthrough-step5-desc">OutboxPoller and RetryConsumer feed NotificationDispatcher ahead of EmailAdapter, PushAdapter, WebhookAdapter, and SmsAdapter.</desc>
+                <svg viewBox="0 0 960 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="template-walkthrough-step5-title template-walkthrough-step5-desc">
+                  <title id="template-walkthrough-step5-title">Concrete zoned dispatch services and channel adapters</title>
+                  <desc id="template-walkthrough-step5-desc">Zoned architecture grouping OutboxPoller and RetryConsumer, NotificationDispatcher and DeliveryReceiptStore, and EmailAdapter, PushAdapter, WebhookAdapter, and SmsAdapter.</desc>
                   <defs>
                     <marker id="s5-arrow-added" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
                       <polygon points="0 0, 8 3, 0 6" fill="var(--color-added-border)"/>
@@ -1285,49 +1317,69 @@
 
                   <rect width="100%" height="100%" fill="var(--color-paper)"/>
 
-                  <!-- Orthogonal fanned connectors drawn before boxes -->
-                  <path d="M 256 104 H 292 A 8 8 0 0 1 300 112 V 140 A 8 8 0 0 0 308 148 H 344" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
-                  <path d="M 256 216 H 292 A 8 8 0 0 0 300 208 V 180 A 8 8 0 0 1 308 172 H 344" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
+                  <!-- Three tier zones (type-architecture.md: bg -> zones -> zone masks/eyebrows -> connectors -> nodes) -->
+                  <rect x="32" y="20" width="240" height="320" rx="8" fill="var(--color-paper-2)" stroke="var(--color-rule-solid)" stroke-width="1"/>
+                  <rect x="328" y="20" width="280" height="320" rx="8" fill="var(--color-added-tint)" stroke="var(--color-added-border)" stroke-width="1"/>
+                  <rect x="664" y="20" width="264" height="320" rx="8" fill="var(--color-paper-2)" stroke="var(--color-rule-solid)" stroke-width="1"/>
 
-                  <path d="M 600 140 H 636 A 8 8 0 0 0 644 132 V 60 A 8 8 0 0 1 652 52 H 700" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
-                  <path d="M 600 152 H 652 A 8 8 0 0 0 660 144 V 128 A 8 8 0 0 1 668 120 H 700" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
-                  <path d="M 600 168 H 652 A 8 8 0 0 1 660 176 V 192 A 8 8 0 0 0 668 200 H 700" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
-                  <path d="M 600 180 H 636 A 8 8 0 0 1 644 188 V 260 A 8 8 0 0 0 652 268 H 700" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
+                  <rect x="52" y="14" width="136" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="120" y="23" fill="var(--color-soft)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.12em" text-anchor="middle">QUEUE CONSUMERS</text>
+
+                  <rect x="348" y="14" width="144" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="420" y="23" fill="var(--color-added)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.12em" text-anchor="middle">LEASE GUARDRAIL</text>
+
+                  <rect x="684" y="14" width="144" height="12" rx="2" fill="var(--color-paper)"/>
+                  <text x="756" y="23" fill="var(--color-soft)" font-size="8" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0.12em" text-anchor="middle">CHANNEL ADAPTERS</text>
+
+                  <!-- Orthogonal fanned connectors drawn before boxes -->
+                  <line x1="252" y1="112" x2="348" y2="112" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
+                  <path d="M 252 228 H 292 A 8 8 0 0 0 300 220 V 152 A 8 8 0 0 1 308 144 H 348" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
+                  <line x1="468" y1="160" x2="468" y2="220" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
+
+                  <path d="M 588 108 H 612 A 8 8 0 0 0 620 100 V 88 A 8 8 0 0 1 628 80 H 684" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
+                  <path d="M 588 122 H 644 A 8 8 0 0 1 652 130 V 140 A 8 8 0 0 0 660 148 H 684" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
+                  <path d="M 588 136 H 628 A 8 8 0 0 1 636 144 V 208 A 8 8 0 0 0 644 216 H 684" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
+                  <path d="M 588 148 H 612 A 8 8 0 0 1 620 156 V 276 A 8 8 0 0 0 628 284 H 684" fill="none" stroke="var(--color-added-border)" stroke-width="1.2" marker-end="url(#s5-arrow-added)"/>
 
                   <!-- Clickable single-label nodes (strictly ONE <text> per node box; Monaspace Neon at S_N) -->
                   <g class="node-interactive" data-disclose="panel-event-consumers" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-event-consumers">
-                    <rect x="48" y="80" width="208" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1.2"/>
-                    <text x="152" y="108" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">OutboxPoller</text>
+                    <rect x="52" y="88" width="200" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1.2"/>
+                    <text x="152" y="116" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">OutboxPoller</text>
                   </g>
 
                   <g class="node-interactive" data-disclose="panel-event-consumers" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-event-consumers">
-                    <rect x="48" y="192" width="208" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1.2"/>
-                    <text x="152" y="220" fill="var(--color-ink)" font-size="12" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">RetryConsumer</text>
+                    <rect x="52" y="204" width="200" height="48" rx="6" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="1.2"/>
+                    <text x="152" y="232" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">RetryConsumer</text>
                   </g>
 
                   <g class="node-interactive" data-disclose="panel-dispatch-core" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-dispatch-core">
-                    <rect x="344" y="128" width="256" height="64" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                    <text x="472" y="164" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">NotificationDispatcher</text>
+                    <rect x="348" y="96" width="240" height="64" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.3"/>
+                    <text x="468" y="132" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">NotificationDispatcher</text>
+                  </g>
+
+                  <g class="node-interactive" data-disclose="panel-dispatch-core" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-dispatch-core">
+                    <rect x="348" y="220" width="240" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.3"/>
+                    <text x="468" y="248" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">DeliveryReceiptStore</text>
                   </g>
 
                   <g class="node-interactive" data-disclose="panel-all-adapters" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-adapters">
-                    <rect x="700" y="28" width="220" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                    <text x="810" y="56" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">EmailAdapter</text>
+                    <rect x="684" y="56" width="224" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
+                    <text x="796" y="84" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">EmailAdapter</text>
                   </g>
 
                   <g class="node-interactive" data-disclose="panel-all-adapters" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-adapters">
-                    <rect x="700" y="96" width="220" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                    <text x="810" y="124" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">PushAdapter</text>
+                    <rect x="684" y="124" width="224" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
+                    <text x="796" y="152" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">PushAdapter</text>
                   </g>
 
                   <g class="node-interactive" data-disclose="panel-all-adapters" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-adapters">
-                    <rect x="700" y="176" width="220" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                    <text x="810" y="204" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">WebhookAdapter</text>
+                    <rect x="684" y="192" width="224" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
+                    <text x="796" y="220" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">WebhookAdapter</text>
                   </g>
 
                   <g class="node-interactive" data-disclose="panel-all-adapters" role="button" tabindex="0" aria-expanded="false" aria-controls="panel-all-adapters">
-                    <rect x="700" y="244" width="220" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
-                    <text x="810" y="272" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">SmsAdapter</text>
+                    <rect x="684" y="260" width="224" height="48" rx="6" fill="var(--color-added-surface)" stroke="var(--color-added-border)" stroke-width="1.2"/>
+                    <text x="796" y="288" fill="var(--color-ink)" font-size="11" font-weight="600" font-family="'Monaspace Neon', ui-monospace, SFMono-Regular, Menlo, monospace" letter-spacing="0" text-anchor="middle">SmsAdapter</text>
                   </g>
                 </svg>
               </div>
